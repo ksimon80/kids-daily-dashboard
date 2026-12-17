@@ -1420,18 +1420,34 @@ function updateParentLocation(role) {
     return;
   }
   showToast('📍 현재 위치를 가져오는 중...');
+  const onSuccess = (pos) => {
+    localStorage.setItem(`${role}_lat`, pos.coords.latitude.toFixed(6));
+    localStorage.setItem(`${role}_lng`, pos.coords.longitude.toFixed(6));
+    localStorage.setItem(`${role}_loc_time`, `${todayKey()} ${nowTimeStr()}`);
+    showToast(`📍 ${role === 'dad' ? '아빠' : '엄마'} 위치가 지도에 공유되었어요!`);
+    renderTab();
+  };
+  const onFinalError = (err) => {
+    if (err && err.code === 1) {
+      showToast('위치 권한이 꺼져 있어요. Safari/기기 설정에서 위치를 허용해 주세요.');
+    } else {
+      showToast('실내 등 위치 신호가 약해 좌표를 가져오지 못했어요. 잠시 후 다시 눌러 주세요.');
+    }
+  };
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      localStorage.setItem(`${role}_lat`, pos.coords.latitude.toFixed(6));
-      localStorage.setItem(`${role}_lng`, pos.coords.longitude.toFixed(6));
-      localStorage.setItem(`${role}_loc_time`, `${todayKey()} ${nowTimeStr()}`);
-      showToast(`📍 ${role === 'dad' ? '아빠' : '엄마'} 위치가 지도에 공유되었어요!`);
-      renderTab();
+    onSuccess,
+    (err) => {
+      if (err && err.code === 1) {
+        onFinalError(err);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+        enableHighAccuracy: false,
+        timeout: 12000,
+        maximumAge: 60000
+      });
     },
-    () => {
-      showToast('위치 권한이 거절되었거나 위치를 가져올 수 없어요.');
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
   );
 }
 
@@ -1490,10 +1506,10 @@ function renderParentTab(role) {
 
   const mapBlock = (lat && lng)
     ? `
-      <iframe src="embed/googlemap/${lat},${lng},15" style="width:100%;height:230px;border:0;border-radius:14px;margin-top:10px;"></iframe>
+      <iframe src="https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:230px;border:0;border-radius:14px;margin-top:10px;"></iframe>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);">
         <span>마지막 위치 공유: ${locTime}</span>
-        <a href="https://maps.google.com/?q=${lat},${lng}" style="color:var(--primary);font-weight:700;text-decoration:none;">지도 앱에서 열기 →</a>
+        <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:none;">지도 앱에서 열기 →</a>
       </div>
     `
     : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;">아직 공유된 위치가 없어요. ${label}가 아래 버튼을 누르면 지도에 위치가 떠요!</div>`;
