@@ -1515,7 +1515,10 @@ function renderParentTab(role) {
     : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;">아직 공유된 위치가 없어요. ${label}가 아래 버튼을 누르면 지도에 위치가 떠요!</div>`;
 
   const callBtn = phone
-    ? `<a href="tel:${phone}" class="btn-primary" style="text-decoration:none;background:#16A34A;">📞 ${label}에게 전화 걸기</a>`
+    ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+         <a href="facetime-audio:${phone}" class="btn-primary" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
+         <a href="tel:${phone}" class="btn-sm" style="text-decoration:none;background:#F1F5F9;color:var(--text);">📞 일반 전화</a>
+       </div>`
     : `<div style="display:flex;gap:6px;align-items:center;">
          <input id="momPhoneInput" class="txt-input" style="width:130px;padding:6px 8px;font-size:12px;" placeholder="엄마 번호 010..." />
          <button class="btn-sm" onclick="saveMomPhone()">번호 저장</button>
