@@ -378,6 +378,22 @@
     background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
     padding: 6px 10px; line-height: 1.4;
   }
+  /* 정적 prompt: 링크 (피클 채팅으로 바로 묻기) — 아빠/엄마 탭에서만 보임 */
+  .ask-pickle-bar { display: none; }
+  .ask-pickle-bar.show { display: flex; }
+  .ask-pickle-bar .btn-ask-pickle { display: none; }
+  .ask-pickle-bar.show[data-tab="dad"] .btn-ask-pickle[data-ask="dad"],
+  .ask-pickle-bar.show[data-tab="mom"] .btn-ask-pickle[data-ask="mom"] { display: inline-flex; }
+  .btn-ask-pickle {
+    width: 100%; min-height: 48px; padding: 10px 16px;
+    align-items: center; justify-content: center; gap: 6px;
+    border-radius: 16px; text-decoration: none;
+    background: linear-gradient(135deg, #8B5CF6, #6366F1); color: #FFFFFF;
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+    cursor: pointer;
+  }
+  .btn-ask-pickle:active { transform: scale(0.98); background: #6366F1; }
   .sync-badge {
     position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 90; background: rgba(255,255,255,0.92); border: 1px solid #E2E8F0;
@@ -527,6 +543,12 @@
       <button class="menu-tab" data-tab="dad" onclick="switchTab('dad')">👨 아빠는 지금</button>
       <button class="menu-tab" data-tab="mom" onclick="switchTab('mom')">👩 엄마는 지금</button>
     </nav>
+
+    <!-- 「지금 뭐해요?」 정적 prompt: 링크 (JS로 조립하지 않은 고정 <a>) · 아빠/엄마 탭에서만 보임 -->
+    <div class="ask-pickle-bar" id="askPickleBar">
+      <a class="btn-ask-pickle" data-ask="dad" href="prompt:우리 집 대시보드에서 아빠 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 아빠 지금 뭐해요?</a>
+      <a class="btn-ask-pickle" data-ask="mom" href="prompt:우리 집 대시보드에서 엄마 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 엄마 지금 뭐해요?</a>
+    </div>
 
     <!-- Tab Body -->
     <main id="tabContent"></main>
@@ -1927,7 +1949,17 @@ function renderParentTab(role) {
 }
 
 // ==================== RENDER ORCHESTRATOR ====================
+function updateAskPickleBar() {
+  const bar = document.getElementById('askPickleBar');
+  if (!bar) return;
+  const isParentTab = currentTab === 'dad' || currentTab === 'mom';
+  bar.classList.toggle('show', isParentTab);
+  if (isParentTab) bar.setAttribute('data-tab', currentTab);
+  else bar.removeAttribute('data-tab');
+}
+
 function renderTab() {
+  updateAskPickleBar();
   const el = document.getElementById('tabContent');
   if (viewMode === 'all' && currentTab !== 'dad' && currentTab !== 'mom') {
     el.innerHTML = renderOverview();
