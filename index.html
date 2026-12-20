@@ -622,6 +622,113 @@
     font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 8px;
   }
   .wb-modal-close:active { transform: scale(0.97); background: #F1F5F9; }
+
+  /* ===== 📅 달력 · 매일 누적 기록 ===== */
+  .ov-cal-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 44px; padding: 7px 12px;
+    border: 1.5px solid #C4B5FD; background: #F5F3FF; color: #4C1D95;
+    border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .ov-cal-link:active { transform: scale(0.98); background: #EDE9FE; }
+  .ov-cal-streak {
+    background: #FFFFFF; border: 1px solid #DDD6FE; color: #6D28D9;
+    border-radius: 999px; padding: 2px 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  }
+
+  .cal-summary-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .cal-summary-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  .cal-stat {
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 8px 6px; text-align: center; min-width: 0;
+  }
+  .cal-stat .s-lbl { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .cal-stat .s-val { font-size: 16px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+  @media (max-width: 519px) {
+    .cal-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  .cal-total-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cal-total-pill {
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 999px;
+    padding: 5px 10px; font-size: 12px; font-weight: 700; color: #334155;
+  }
+
+  .cal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+  }
+  .cal-nav-btn {
+    min-height: 44px; min-width: 44px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: #FFFFFF; color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cal-nav-btn:active { transform: scale(0.96); background: var(--soft-blue); }
+  .cal-month-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; font-weight: 400; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  @media (min-width: 560px) { .cal-grid { gap: 6px; } }
+  .cal-dow {
+    text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0 4px;
+  }
+  .cal-dow.sun { color: #DC2626; }
+  .cal-dow.sat { color: #2563EB; }
+  .cal-cell {
+    appearance: none; -webkit-appearance: none; font: inherit; color: var(--text); cursor: pointer;
+    border: 1.5px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    min-height: 58px; min-width: 0; padding: 4px 2px 3px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+    transition: background 0.12s, border-color 0.12s, transform 0.1s;
+  }
+  .cal-cell:active { transform: scale(0.97); }
+  .cal-cell.blank { border-color: transparent; background: transparent; pointer-events: none; cursor: default; }
+  .cal-cell.has-activity { background: #F0FDF4; border-color: #86EFAC; }
+  .cal-cell.is-allclear { background: #FFFBEB; border-color: #FCD34D; }
+  .cal-cell.today { border: 2px solid #3B82F6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15); }
+  .cal-cell.selected { background: #EDE9FE; border-color: #8B5CF6; box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.18); }
+  .cal-cell.today.selected { border-color: #3B82F6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18); }
+  .cal-daynum { font-size: 13px; font-weight: 800; line-height: 1.15; }
+  .cal-cell.sun .cal-daynum { color: #DC2626; }
+  .cal-cell.sat .cal-daynum { color: #2563EB; }
+  .cal-badges {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px 2px;
+    font-size: 10px; font-weight: 800; line-height: 1.15; max-width: 100%;
+  }
+  .cal-stamp { font-size: 12px; line-height: 1; }
+  .cal-badge { font-size: 9.5px; line-height: 1.1; white-space: nowrap; }
+  .cal-badge-book { color: #15803D; }
+  .cal-badge-wb { color: #92400E; }
+  .cal-badge-yellow { color: #A16207; }
+
+  .cal-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed #CBD5E1; font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+
+  .cal-detail-rows { display: flex; flex-direction: column; gap: 6px; }
+  .cal-detail-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 9px 12px; font-size: 13.5px; font-weight: 700; min-height: 44px;
+  }
+  .cal-detail-val { font-weight: 800; text-align: right; }
+  .cal-empty {
+    background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px;
+    padding: 16px 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  .cal-wb-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .cal-wb-head { font-size: 12.5px; font-weight: 800; color: #475569; padding: 2px; }
+  .cal-wb-btn {
+    appearance: none; width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+    border: 1.5px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 8px 10px; min-height: 44px; cursor: pointer; font: inherit; color: var(--text);
+  }
+  .cal-wb-btn:active { transform: scale(0.98); background: var(--soft-blue); }
+  .cal-wb-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; word-break: keep-all; }
+  .cal-wb-arrow { color: var(--muted); font-weight: 800; }
+  .cal-wb-none { margin-top: 10px; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 2px; }
 </style>
 </head>
 <body>
@@ -670,6 +777,7 @@
       <button class="menu-tab kid-only" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
       <button class="menu-tab kid-only" data-tab="timetable" onclick="switchTab('timetable')">📅 시간표</button>
       <button class="menu-tab kid-only" data-tab="workbooks" onclick="switchTab('workbooks')">📚 문제집</button>
+      <button class="menu-tab kid-only" data-tab="calendar" onclick="switchTab('calendar')">📅 달력</button>
       <button class="menu-tab" data-tab="dad" onclick="switchTab('dad')">👨 아빠는 지금</button>
       <button class="menu-tab" data-tab="mom" onclick="switchTab('mom')">👩 엄마는 지금</button>
     </nav>
@@ -755,12 +863,15 @@
 <script src="data.js"></script>
 <script>
 // ==================== STATE & STORAGE (key-per-item) ====================
-function todayKey() {
-  const d = new Date();
+function dateKeyOf(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function todayKey() {
+  return dateKeyOf(new Date());
 }
 
 let activeKid = localStorage.getItem('active_kid') || 'ijun';
@@ -861,11 +972,13 @@ function goKidTab(kid, tab) {
   localStorage.setItem('active_kid', kid);
   setViewMode('kid');
   currentTab = tab;
+  if (tab === 'calendar') calView = null;
   renderAll();
   window.scrollTo(0, 0);
 }
 
 function switchTab(tab) {
+  if (tab === 'calendar') calView = null;
   currentTab = tab;
   document.querySelectorAll('.menu-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   renderTab();
@@ -904,6 +1017,22 @@ function getAllTodayQuestItems(st) {
     academies,
     study: st.studyList,
     evening: EVENING_QUESTS
+  };
+}
+
+function getQuestProgress(st) {
+  const qGroups = getAllTodayQuestItems(st);
+  const allIds = [
+    ...qGroups.morning.map(x => x.id),
+    ...qGroups.academies.map(x => x.id),
+    ...qGroups.study.map(x => x.id),
+    ...qGroups.evening.map(x => x.id)
+  ];
+  const checked = new Set((st.quests && Array.isArray(st.quests.checked)) ? st.quests.checked : []);
+  return {
+    done: allIds.filter(id => checked.has(id)).length,
+    total: allIds.length,
+    allClear: !!(st.quests && st.quests.allClear)
   };
 }
 
@@ -1000,6 +1129,7 @@ function renderKidOverviewCard(prof) {
   const bookCount = st.books.length;
   const toGift = 5 - (bookCount % 5);
   const workbookCount = getWorkbooks(kid).length;
+  const streak = getActivityStreak(kid);
 
   const questBtn = (q) => {
     const done = checked.has(q.id);
@@ -1060,6 +1190,11 @@ function renderKidOverviewCard(prof) {
         <span>📚 문제집 ${workbookCount}권</span>
         <button type="button" class="ov-wb-btn" onclick="goKidTab('${kid}', 'workbooks')">📚 문제집</button>
       </div>
+
+      <button type="button" class="ov-cal-link" onclick="goKidTab('${kid}', 'calendar')">
+        <span>📅 달력</span>
+        <span class="ov-cal-streak">${streak > 0 ? `🔥 연속 ${streak}일` : '매일 누적 보기'}</span>
+      </button>
 
       <div class="ov-prog">
         <div class="xp-label"><span>오늘 퀘스트 ${doneCount}/${totalQ} ${st.quests.allClear ? '🌟' : ''}</span><span>${pct}%</span></div>
@@ -1126,6 +1261,7 @@ function toggleQuest(id, gems, xp, kid) {
   }
 
   setJSON(tKey, { checked: Array.from(checked), allClear }, kid);
+  syncTodayQuestHistory(kid);
   addReward(gDelta, xDelta, kid);
   renderStatusCard();
   renderTab();
@@ -1908,6 +2044,8 @@ function addBook() {
     const st = getKidState();
     const nextBooks = [{ title, date: todayKey() }, ...st.books];
     setJSON('books', nextBooks);
+    const liveBooksToday = nextBooks.filter(b => b && b.date === todayKey()).length;
+    patchHistoryDay(todayKey(), (cur) => ({ books: Math.max(cur.books + 1, liveBooksToday) }));
     addReward(15, 20);
     if (curInp) curInp.value = '';
     renderAll();
@@ -2093,6 +2231,7 @@ function giveYellowCard() {
       setNum('yellow', next);
       showToast(`🟨 옐로카드 부여 (${next}/3)`);
     }
+    patchHistoryDay(todayKey(), (cur) => ({ yellow: cur.yellow + 1 }));
     renderAll();
     renderAdminModal();
   });
@@ -2101,6 +2240,7 @@ function giveYellowCard() {
 function resetYellowCard() {
   ensureAdminUnlocked(() => {
     setNum('yellow', 0);
+    patchHistoryDay(todayKey(), { yellow: 0 });
     showToast('옐로카드가 0으로 초기화되었어요');
     renderAll();
     renderAdminModal();
@@ -2110,6 +2250,7 @@ function resetYellowCard() {
 function resetTodayQuests() {
   ensureAdminUnlocked(() => {
     setJSON(`quests_${todayKey()}`, { checked: [], allClear: false });
+    syncTodayQuestHistory(activeKid);
     showToast('오늘 퀘스트 체크가 초기화되었어요');
     renderAll();
     closeModal('adminModal');
@@ -2493,6 +2634,314 @@ function handleAskPickleClick(e) {
 
 document.querySelectorAll('.btn-ask-pickle').forEach(a => a.addEventListener('click', handleAskPickleClick));
 
+// ==================== TAB 9: 📅 CALENDAR (매일 누적 기록) ====================
+// Daily accumulation is stored per kid in kid_${kid}_history (same kv_sync path):
+//   { "YYYY-MM-DD": { qDone, qTotal, allClear, books, yellow } }
+// Workbooks are not duplicated here: kid_${kid}_workbooks items already carry `date`,
+// so the calendar counts them live (existing workbooks show up immediately).
+let calView = null;
+
+function isValidDateKey(s) {
+  const str = String(s || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
+function getHistory(kid = activeKid) {
+  const h = getJSON('history', {}, kid);
+  return (h && typeof h === 'object' && !Array.isArray(h)) ? h : {};
+}
+
+function saveHistory(hist, kid = activeKid) {
+  setJSON('history', hist, kid);
+}
+
+function normalizeHistDay(d) {
+  const src = (d && typeof d === 'object') ? d : {};
+  return {
+    qDone: Math.max(0, Math.floor(Number(src.qDone) || 0)),
+    qTotal: Math.max(0, Math.floor(Number(src.qTotal) || 0)),
+    allClear: !!src.allClear,
+    books: Math.max(0, Math.floor(Number(src.books) || 0)),
+    yellow: Math.max(0, Math.floor(Number(src.yellow) || 0))
+  };
+}
+
+function patchHistoryDay(dateKey, patch, kid = activeKid) {
+  if (!isValidDateKey(dateKey)) return null;
+  const hist = getHistory(kid);
+  const cur = normalizeHistDay(hist[dateKey]);
+  const extra = typeof patch === 'function' ? patch(cur) : patch;
+  const next = normalizeHistDay(Object.assign({}, cur, extra || {}));
+  hist[dateKey] = next;
+  saveHistory(hist, kid);
+  return next;
+}
+
+// First time the calendar is opened: record today's current state if today has no entry yet.
+// Past days are never invented.
+function ensureTodayHistoryBackfill(kid = activeKid) {
+  const hist = getHistory(kid);
+  const t = todayKey();
+  if (hist[t] && typeof hist[t] === 'object') return;
+  const st = getKidState(kid);
+  const prog = getQuestProgress(st);
+  const booksToday = (Array.isArray(st.books) ? st.books : []).filter(b => b && b.date === t).length;
+  hist[t] = normalizeHistDay({
+    qDone: prog.done,
+    qTotal: prog.total,
+    allClear: prog.allClear,
+    books: booksToday,
+    yellow: Math.max(0, Number(st.yellow) || 0)
+  });
+  saveHistory(hist, kid);
+}
+
+function syncTodayQuestHistory(kid = activeKid) {
+  const st = getKidState(kid);
+  const prog = getQuestProgress(st);
+  return patchHistoryDay(todayKey(), {
+    qDone: prog.done,
+    qTotal: prog.total,
+    allClear: prog.allClear
+  }, kid);
+}
+
+// Merge history + live books array + live workbooks array into per-date records.
+function getDayRecords(kid = activeKid) {
+  const hist = getHistory(kid);
+  const records = {};
+  const ensure = (date) => {
+    if (!records[date]) {
+      records[date] = { qDone: 0, qTotal: 0, allClear: false, books: 0, yellow: 0, liveBooks: 0, workbooks: [], hasHistory: false };
+    }
+    return records[date];
+  };
+  Object.keys(hist).forEach(d => {
+    if (!isValidDateKey(d)) return;
+    const h = hist[d];
+    if (!h || typeof h !== 'object') return;
+    const r = ensure(d);
+    const n = normalizeHistDay(h);
+    r.qDone = n.qDone; r.qTotal = n.qTotal; r.allClear = n.allClear;
+    r.books = n.books; r.yellow = n.yellow;
+    r.hasHistory = true;
+  });
+  const st = getKidState(kid);
+  (Array.isArray(st.books) ? st.books : []).forEach(b => {
+    const d = b && typeof b.date === 'string' ? b.date : '';
+    if (!isValidDateKey(d)) return;
+    ensure(d).liveBooks += 1;
+  });
+  Object.keys(records).forEach(d => {
+    const r = records[d];
+    if (r.liveBooks > r.books) r.books = r.liveBooks;
+  });
+  getWorkbooks(kid).forEach(w => {
+    if (!w) return;
+    const d = String(w.date || '');
+    if (!isValidDateKey(d)) return;
+    ensure(d).workbooks.push(w);
+  });
+  return records;
+}
+
+function isActiveRecord(r) {
+  return !!r && (r.qDone > 0 || r.allClear || r.books > 0 || (r.workbooks && r.workbooks.length > 0));
+}
+
+function isEmptyRecord(r) {
+  return !r || (r.qDone === 0 && !r.allClear && r.books === 0 && r.yellow === 0 && (!r.workbooks || r.workbooks.length === 0));
+}
+
+// Consecutive active days ending today (or yesterday if today has no activity yet).
+function getActivityStreak(kid = activeKid, records = null) {
+  const recs = records || getDayRecords(kid);
+  const active = (d) => isActiveRecord(recs[d]);
+  const d = new Date();
+  if (!active(dateKeyOf(d))) d.setDate(d.getDate() - 1);
+  let streak = 0;
+  while (active(dateKeyOf(d))) {
+    streak += 1;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function calInitView() {
+  const now = new Date();
+  return { kid: activeKid, year: now.getFullYear(), month: now.getMonth() + 1, selected: todayKey() };
+}
+
+function calPrevMonth() {
+  if (!calView) calView = calInitView();
+  calView.month -= 1;
+  if (calView.month < 1) { calView.month = 12; calView.year -= 1; }
+  renderTab();
+}
+
+function calNextMonth() {
+  if (!calView) calView = calInitView();
+  calView.month += 1;
+  if (calView.month > 12) { calView.month = 1; calView.year += 1; }
+  renderTab();
+}
+
+function calSelectDate(dateStr) {
+  if (!isValidDateKey(dateStr)) return;
+  if (!calView) calView = calInitView();
+  calView.selected = dateStr;
+  renderTab();
+}
+
+function renderCalendarDetail(kid, dateStr, recs) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  const r = recs[dateStr];
+  const isToday = dateStr === todayKey();
+  const head = `<h2 class="card-title"><span>📌 ${m}월 ${d}일 (${DAY_NAMES[dow]}) 기록${isToday ? ' · 오늘' : ''}</span></h2>`;
+  if (isEmptyRecord(r)) {
+    return `<section class="card cal-detail" data-cal-date="${dateStr}">${head}<div class="cal-empty">이 날의 기록이 아직 없어요.</div></section>`;
+  }
+  const questText = r.qTotal > 0
+    ? `${r.qDone} / ${r.qTotal} 완료${r.allClear ? ' · ⭐ 올클리어!' : ''}`
+    : '기록 없음';
+  const rows = `
+    <div class="cal-detail-row"><span>✅ 퀘스트</span><span class="cal-detail-val">${questText}</span></div>
+    <div class="cal-detail-row"><span>🌱 독서</span><span class="cal-detail-val">${r.books}권</span></div>
+    <div class="cal-detail-row"><span>🟨 옐로카드</span><span class="cal-detail-val">${r.yellow}회</span></div>`;
+  const wbs = r.workbooks || [];
+  const wbHtml = wbs.length
+    ? `<div class="cal-wb-list">
+         <div class="cal-wb-head">📚 그날 푼 문제집 ${wbs.length}권 <span style="font-weight:600;color:var(--muted);">(누르면 문제집 탭으로)</span></div>
+         ${wbs.map(w => {
+           const subject = WORKBOOK_SUBJECTS.includes(w.subject) ? w.subject : '기타';
+           const title = escapeHtml(w.title || '문제집');
+           return `<button type="button" class="cal-wb-btn" onclick="goKidTab('${kid}', 'workbooks')">
+             <span class="wb-tag">${escapeHtml(subject)}</span>
+             <span class="cal-wb-title">${title}</span>
+             <span class="cal-wb-arrow" aria-hidden="true">→</span>
+           </button>`;
+         }).join('')}
+       </div>`
+    : `<div class="cal-wb-none">📚 그날 등록한 문제집은 없어요.</div>`;
+  return `<section class="card cal-detail" data-cal-date="${dateStr}">${head}
+    <div class="cal-detail-rows">${rows}</div>
+    ${wbHtml}
+  </section>`;
+}
+
+function renderCalendarTab() {
+  const kid = activeKid;
+  const prof = KIDS_PROFILES[kid];
+  ensureTodayHistoryBackfill(kid);
+  if (!calView || calView.kid !== kid) calView = calInitView();
+  const recs = getDayRecords(kid);
+  const year = calView.year;
+  const month = calView.month;
+  const prefix = `${year}-${String(month).padStart(2, '0')}`;
+  const todayStr = todayKey();
+
+  // 월간(보고 있는 달) + 전체 누적 통계
+  let monthActive = 0, monthAllClear = 0, monthBooks = 0, monthWb = 0;
+  let totalActive = 0, totalBooks = 0, totalYellow = 0;
+  Object.keys(recs).forEach(d => {
+    const r = recs[d];
+    if (isActiveRecord(r)) totalActive += 1;
+    totalBooks += r.books;
+    totalYellow += r.yellow;
+    if (d.slice(0, 7) === prefix) {
+      if (isActiveRecord(r)) monthActive += 1;
+      if (r.allClear) monthAllClear += 1;
+      monthBooks += r.books;
+      monthWb += r.workbooks.length;
+    }
+  });
+  const totalWb = getWorkbooks(kid).length;
+  const streak = getActivityStreak(kid, recs);
+
+  // 월간 달력 셀 (일~토)
+  const firstDow = new Date(year, month - 1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let cellsHtml = '';
+  for (let i = 0; i < firstDow; i++) {
+    cellsHtml += `<div class="cal-cell blank" aria-hidden="true"></div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${prefix}-${String(day).padStart(2, '0')}`;
+    const dow = new Date(year, month - 1, day).getDay();
+    const r = recs[dateStr];
+    const active = isActiveRecord(r);
+    const allClear = !!(r && r.allClear);
+    const qDone = r ? r.qDone : 0;
+    const books = r ? r.books : 0;
+    const wbCount = r ? r.workbooks.length : 0;
+    const yellow = r ? r.yellow : 0;
+    const cls = ['cal-cell', dow === 0 ? 'sun' : '', dow === 6 ? 'sat' : '',
+      dateStr === todayStr ? 'today' : '', dateStr === calView.selected ? 'selected' : '',
+      allClear ? 'is-allclear' : (active ? 'has-activity' : '')].filter(Boolean).join(' ');
+    let badges = '';
+    if (allClear) badges += `<span class="cal-stamp" aria-label="올클리어">⭐</span>`;
+    else if (qDone > 0) badges += `<span class="cal-stamp" aria-label="퀘스트 완료">✅</span>`;
+    if (books > 0) badges += `<span class="cal-badge cal-badge-book" aria-label="독서 ${books}권">🌱${books > 1 ? books : ''}</span>`;
+    if (wbCount > 0) badges += `<span class="cal-badge cal-badge-wb" aria-label="문제집 ${wbCount}권">📚${wbCount > 1 ? wbCount : ''}</span>`;
+    if (yellow > 0) badges += `<span class="cal-badge cal-badge-yellow" aria-label="옐로카드 ${yellow}회">🟨</span>`;
+    const aria = [`${month}월 ${day}일`, allClear ? '올클리어' : (qDone > 0 ? '퀘스트 완료' : ''), books ? `독서 ${books}권` : '', wbCount ? `문제집 ${wbCount}권` : '', yellow ? `옐로카드 ${yellow}회` : ''].filter(Boolean).join(', ');
+    cellsHtml += `
+      <button type="button" class="${cls}" data-date="${dateStr}" onclick="calSelectDate('${dateStr}')" aria-label="${escapeHtml(aria)}"${dateStr === todayStr ? ' aria-current="date"' : ''}>
+        <span class="cal-daynum">${day}</span>
+        ${badges ? `<span class="cal-badges">${badges}</span>` : ''}
+      </button>`;
+  }
+  const dowHtml = DAY_NAMES.map((n, i) => `<div class="cal-dow${i === 0 ? ' sun' : (i === 6 ? ' sat' : '')}">${n}</div>`).join('');
+
+  const summary = `
+    <section class="card cal-summary">
+      <h2 class="card-title"><span>📊 ${escapeHtml(prof.name)} 누적 기록</span><span style="font-size:12px;color:var(--muted);">${year}년 ${month}월</span></h2>
+      <div class="cal-summary-grid">
+        <div class="cal-stat"><div class="s-lbl">✅ 활동일</div><div class="s-val">${monthActive}일</div></div>
+        <div class="cal-stat"><div class="s-lbl">⭐ 올클리어</div><div class="s-val">${monthAllClear}일</div></div>
+        <div class="cal-stat"><div class="s-lbl">🔥 연속</div><div class="s-val">${streak}일</div></div>
+        <div class="cal-stat"><div class="s-lbl">🌱 독서</div><div class="s-val">${monthBooks}권</div></div>
+        <div class="cal-stat"><div class="s-lbl">📚 문제집</div><div class="s-val">${monthWb}권</div></div>
+      </div>
+      <div class="cal-total-row">
+        <span class="cal-total-pill">전체 활동일 ${totalActive}일</span>
+        <span class="cal-total-pill">총 독서 ${totalBooks}권</span>
+        <span class="cal-total-pill">총 문제집 ${totalWb}권</span>
+        <span class="cal-total-pill">총 옐로카드 ${totalYellow}회</span>
+      </div>
+    </section>`;
+
+  const calendarCard = `
+    <section class="card cal-card">
+      <div class="cal-head">
+        <button type="button" class="cal-nav-btn" onclick="calPrevMonth()" aria-label="이전 달">◀</button>
+        <div class="cal-month-title">${year}년 ${month}월</div>
+        <button type="button" class="cal-nav-btn" onclick="calNextMonth()" aria-label="다음 달">▶</button>
+      </div>
+      <div class="cal-grid">
+        ${dowHtml}
+        ${cellsHtml}
+      </div>
+      <div class="cal-legend">
+        <span>⭐ 올클리어</span><span>✅ 퀘스트</span><span>🌱 독서</span><span>📚 문제집</span><span>🟨 옐로카드</span>
+      </div>
+    </section>`;
+
+  const sel = isValidDateKey(calView.selected) ? calView.selected : todayStr;
+  const detail = renderCalendarDetail(kid, sel, recs);
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;" class="cal-wrap">
+      ${summary}
+      ${calendarCard}
+      ${detail}
+    </div>`;
+}
+
 // ==================== RENDER ORCHESTRATOR ====================
 function updateAskPickleBar() {
   const bar = document.getElementById('askPickleBar');
@@ -2516,6 +2965,7 @@ function renderTab() {
   else if (currentTab === 'pokemon') el.innerHTML = renderPokemonTab();
   else if (currentTab === 'timetable') el.innerHTML = renderTimetableTab();
   else if (currentTab === 'workbooks') el.innerHTML = renderWorkbooksTab();
+  else if (currentTab === 'calendar') el.innerHTML = renderCalendarTab();
   else if (currentTab === 'dad') el.innerHTML = renderParentTab('dad');
   else el.innerHTML = renderParentTab('mom');
 }
