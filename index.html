@@ -414,11 +414,20 @@
   .ask-banner-text {
     font-size: 14.5px; font-weight: 800; color: #78350F; line-height: 1.35; word-break: keep-all; min-width: 0;
   }
+  .ask-banner-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .ask-banner.loc .ask-banner-text { color: #1E3A8A; }
   .ask-banner-time {
     font-size: 12px; font-weight: 700; color: #92400E; opacity: .85; margin-left: 4px; white-space: nowrap;
   }
   .ask-banner.loc .ask-banner-time { color: #1D4ED8; }
+  .ask-banner-sms {
+    display: inline-flex; align-items: center; align-self: flex-start; gap: 4px;
+    min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    background: #FFFFFF; border: 1.5px solid #F59E0B; color: #92400E;
+    font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap;
+  }
+  .ask-banner.loc .ask-banner-sms { border-color: #3B82F6; color: #1D4ED8; }
+  .ask-banner-sms:active { transform: scale(0.97); background: #FEF3C7; }
   .ask-banner-ok {
     flex-shrink: 0; min-height: 44px; min-width: 56px; padding: 8px 12px;
     border: none; border-radius: 12px; background: #F59E0B; color: #FFFFFF;
@@ -1944,7 +1953,7 @@ function renderParentTab(role) {
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
       ${askBanners}
-      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅으로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 FaceTime은 누구나 할 수 있어요</div>
+      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅이나 문자로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 FaceTime은 누구나 할 수 있어요</div>
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h2 class="card-title" style="margin:0;">${emoji} ${label}는 지금</h2>
@@ -2021,6 +2030,26 @@ const ASK_REQUEST_TEXT = {
   mom: { status: '아이들이 엄마 지금 뭐해요? 물어봤어요!', loc: '아이들이 엄마 위치를 궁금해해요!' }
 };
 
+// Message body pre-filled into the SMS app when the standalone web app opens sms:.
+const ASK_SMS_TEXT = {
+  dad: { status: '아빠 지금 뭐해요? 대시보드에 알려주세요!', loc: '아빠 지금 어디 계세요? 대시보드에 위치 올려주세요!' },
+  mom: { status: '엄마 지금 뭐해요? 대시보드에 알려주세요!', loc: '엄마 지금 어디 계세요? 대시보드에 위치 올려주세요!' }
+};
+
+function getParentPhoneDigits(role) {
+  const raw = role === 'dad' ? '01034286180' : (role === 'mom' ? (localStorage.getItem('mom_phone') || '') : '');
+  return String(raw).replace(/[^0-9]/g, '');
+}
+
+function buildAskSmsUrl(role, kind) {
+  if (role !== 'dad' && role !== 'mom') return null;
+  const digits = getParentPhoneDigits(role);
+  if (!digits) return null;
+  const k = kind === 'loc' ? 'loc' : 'status';
+  // iOS/iPadOS Safari takes "&body=" ("?body=" can open an empty message on iPhone/iPad).
+  return `sms:${digits}&body=${encodeURIComponent(ASK_SMS_TEXT[role][k])}`;
+}
+
 function askKey(role, kind) {
   return `${role}_ask_${kind === 'loc' ? 'loc' : 'status'}`;
 }
@@ -2059,11 +2088,18 @@ function dismissAskRequest(role, kind) {
 function askBannerHtml(role) {
   const statusAsk = readAskRequest(role, 'status');
   const locAsk = readAskRequest(role, 'loc');
-  const banner = (kind, icon, ask, cls) => `
+  const banner = (kind, icon, ask, cls) => {
+    const smsUrl = buildAskSmsUrl(role, kind);
+    const smsLink = smsUrl ? `<a class="ask-banner-sms" href="${escapeHtml(smsUrl)}">💬 메시지 보내기</a>` : '';
+    return `
     <div class="ask-banner${cls}" role="status" data-ask-banner="${kind}">
-      <div class="ask-banner-text">${icon} ${escapeHtml(ask.text)}${ask.time ? `<span class="ask-banner-time">(${escapeHtml(ask.time)})</span>` : ''}</div>
+      <div class="ask-banner-main">
+        <div class="ask-banner-text">${icon} ${escapeHtml(ask.text)}${ask.time ? `<span class="ask-banner-time">(${escapeHtml(ask.time)})</span>` : ''}</div>
+        ${smsLink}
+      </div>
       <button type="button" class="ask-banner-ok" onclick="dismissAskRequest('${role}','${kind === 'loc' ? 'loc' : 'status'}')">확인</button>
     </div>`;
+  };
   let html = '';
   if (statusAsk) html += banner('status', '🔔', statusAsk, '');
   if (locAsk) html += banner('loc', '📍', locAsk, ' loc');
@@ -2087,7 +2123,16 @@ function handleAskPickleClick(e) {
       copied = Promise.resolve(navigator.clipboard.writeText(phrase)).then(() => true, () => false);
     }
   } catch (err) {}
-  copied.then(ok => showToast(ok ? '요청을 대시보드에 띄웠어요! (문구도 복사됨)' : '요청을 대시보드에 띄웠어요!'));
+  const smsUrl = buildAskSmsUrl(role, kind);
+  if (smsUrl) {
+    showToast('요청을 대시보드에 띄웠어요! 문자 앱을 열어요');
+    try { location.href = smsUrl; } catch (err) {}
+  } else {
+    copied.then(ok => {
+      if (role === 'mom') showToast('엄마 전화번호를 먼저 등록해 주세요');
+      else showToast(ok ? '요청을 대시보드에 띄웠어요! (문구도 복사됨)' : '요청을 대시보드에 띄웠어요!');
+    });
+  }
 }
 
 document.querySelectorAll('.btn-ask-pickle').forEach(a => a.addEventListener('click', handleAskPickleClick));
