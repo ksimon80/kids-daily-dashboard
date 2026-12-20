@@ -1893,8 +1893,8 @@ function deleteParentMsg(role, idx) {
   });
 }
 
-// FaceTime audio needs the international form (+8210...) on Wi-Fi-only iPads,
-// while tel: keeps the local number. 01034286180 -> +821034286180
+// FaceTime audio needs the international form (+8210...) on Wi-Fi-only iPads.
+// 01034286180 -> +821034286180
 function toIntlKrPhone(num) {
   const digits = String(num || '').replace(/[^0-9+]/g, '');
   if (digits.startsWith('+')) return digits;
