@@ -546,6 +546,82 @@
     cursor: pointer; white-space: nowrap;
   }
   .ov-actions button:active { transform: scale(0.96); background: var(--soft-blue); }
+  .ov-wb {
+    background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px;
+    padding: 6px 8px 6px 10px; font-size: 12px; font-weight: 700; color: #92400E;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .ov-wb-btn {
+    min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid #FCD34D;
+    background: #FFFFFF; color: #92400E; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .ov-wb-btn:active { transform: scale(0.96); background: #FEF3C7; }
+
+  /* ===== 📚 푼 문제집 ===== */
+  .wb-camera-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 480px) { .wb-camera-row { grid-template-columns: 1.4fr 1fr; } }
+  .wb-camera-input {
+    position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none;
+  }
+  .wb-btn-camera, .wb-btn-album {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    min-height: 48px; border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer;
+    padding: 10px 12px; -webkit-appearance: none;
+  }
+  .wb-btn-camera {
+    border: none; background: linear-gradient(135deg, #F59E0B, #F97316); color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25);
+  }
+  .wb-btn-camera:active { transform: scale(0.98); filter: brightness(0.96); }
+  .wb-btn-album { border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text); }
+  .wb-btn-album:active { transform: scale(0.98); background: #F8FAFC; }
+  .wb-reward-badge {
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    background: #FEF3C7; color: #92400E; border: 1.5px solid #FDE68A;
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800;
+  }
+  .wb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .wb-card {
+    border: 1.5px solid var(--border); border-radius: 16px; background: #FFFFFF;
+    padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  }
+  .wb-thumb-btn {
+    display: block; width: 100%; padding: 0; border: 0; background: #F1F5F9;
+    border-radius: 12px; overflow: hidden; cursor: zoom-in; aspect-ratio: 4 / 3;
+  }
+  .wb-thumb-btn:active { transform: scale(0.98); }
+  .wb-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wb-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .wb-tag {
+    background: #EFF6FF; color: #1D4ED8; border-radius: 999px;
+    padding: 2px 8px; font-size: 11px; font-weight: 800;
+  }
+  .wb-date { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .wb-input, .wb-select {
+    width: 100%; min-height: 44px; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 6px 8px; font-size: 13px; background: #FFFFFF; color: var(--text); font-family: inherit;
+  }
+  .wb-input.wb-title-input { font-weight: 800; font-size: 14px; }
+  .wb-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .wb-del-btn {
+    align-self: flex-end; min-height: 44px; padding: 6px 10px; border-radius: 10px;
+    border: 1.5px solid #FECACA; background: #FEF2F2; color: #B91C1C;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .wb-del-btn:active { transform: scale(0.97); }
+  .wb-empty { font-size: 13px; color: var(--muted); font-weight: 600; padding: 8px 2px; }
+  .wb-photo-modal-card { max-width: 560px; text-align: center; }
+  .wb-photo-modal-card img {
+    max-width: 100%; max-height: 66vh; border-radius: 14px; display: block; margin: 0 auto;
+    object-fit: contain; background: #F1F5F9;
+  }
+  .wb-photo-caption { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 8px; word-break: break-word; }
+  .wb-modal-close {
+    display: block; margin-left: auto; min-height: 44px; min-width: 44px; padding: 8px 12px;
+    border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF;
+    font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 8px;
+  }
+  .wb-modal-close:active { transform: scale(0.97); background: #F1F5F9; }
 </style>
 </head>
 <body>
@@ -593,6 +669,7 @@
       <button class="menu-tab kid-only" data-tab="shop" onclick="switchTab('shop')">🎮 교환소</button>
       <button class="menu-tab kid-only" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
       <button class="menu-tab kid-only" data-tab="timetable" onclick="switchTab('timetable')">📅 시간표</button>
+      <button class="menu-tab kid-only" data-tab="workbooks" onclick="switchTab('workbooks')">📚 문제집</button>
       <button class="menu-tab" data-tab="dad" onclick="switchTab('dad')">👨 아빠는 지금</button>
       <button class="menu-tab" data-tab="mom" onclick="switchTab('mom')">👩 엄마는 지금</button>
     </nav>
@@ -633,6 +710,15 @@
 <!-- Secret Gift Modal -->
 <div class="modal-backdrop" id="giftModal">
   <div class="modal-card" id="giftModalBody" style="text-align:center;"></div>
+</div>
+
+<!-- Workbook Photo Zoom Modal -->
+<div class="modal-backdrop" id="wbPhotoModal" onclick="if(event.target===this)closeWorkbookPhoto()">
+  <div class="modal-card wb-photo-modal-card" role="dialog" aria-modal="true" aria-label="문제집 사진 크게 보기">
+    <button type="button" class="wb-modal-close" onclick="closeWorkbookPhoto()">✕ 닫기</button>
+    <img id="wbPhotoImg" alt="문제집 사진" />
+    <div class="wb-photo-caption" id="wbPhotoCaption"></div>
+  </div>
 </div>
 
 <!-- Parent-only PIN gate (asked on every parent action, never saved) -->
@@ -913,6 +999,7 @@ function renderKidOverviewCard(prof) {
   const pct = totalQ ? Math.round((doneCount / totalQ) * 100) : 0;
   const bookCount = st.books.length;
   const toGift = 5 - (bookCount % 5);
+  const workbookCount = getWorkbooks(kid).length;
 
   const questBtn = (q) => {
     const done = checked.has(q.id);
@@ -967,6 +1054,11 @@ function renderKidOverviewCard(prof) {
       <div class="ov-tree">
         <span>🌳 독서 나무 ${bookCount}권</span>
         <span>다음 선물까지 ${toGift}권</span>
+      </div>
+
+      <div class="ov-wb">
+        <span>📚 문제집 ${workbookCount}권</span>
+        <button type="button" class="ov-wb-btn" onclick="goKidTab('${kid}', 'workbooks')">📚 문제집</button>
       </div>
 
       <div class="ov-prog">
@@ -1538,6 +1630,270 @@ function renderTimetableTab() {
       <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span style="font-size:12px;color:var(--muted);">오늘 요일은 퀘스트에 자동 반영 · 🔒 수정은 부모님 확인</span></h2>
       ${html}
     </section>
+  `;
+}
+
+// ==================== TAB 8: WORKBOOKS (📚 푼 문제집) ====================
+// Photo is captured through <input type="file" capture="environment"> (getUserMedia is
+// refused inside the Pickle mini-app), compressed on an offscreen <canvas> to keep
+// localStorage / Supabase kv_sync small, then registered immediately with rewards.
+const WORKBOOK_SUBJECTS = ['국어', '수학', '영어', '한자', '기타'];
+const WORKBOOK_REWARD = { gems: 50, xp: 60 };
+const WORKBOOK_IMG_MAX = 420;
+const WORKBOOK_JPEG_QUALITY = 0.62;
+const WORKBOOK_SAVE_ERROR_MSG = '저장 공간이 부족해요. 오래된 문제집 사진을 부모님이 정리해 주세요.';
+let wbPhotoModalId = null;
+
+function getWorkbooks(kid = activeKid) {
+  const list = getJSON('workbooks', [], kid);
+  return Array.isArray(list) ? list : [];
+}
+
+function saveWorkbooks(list, kid = activeKid) {
+  try {
+    setJSON('workbooks', list, kid);
+    return true;
+  } catch (e) {
+    showToast(WORKBOOK_SAVE_ERROR_MSG);
+    return false;
+  }
+}
+
+function nextWorkbookNumber(list) {
+  let max = 0;
+  list.forEach(w => {
+    const m = /^문제집 #(\d+)$/.exec(String((w && w.title) || '').trim());
+    if (m) max = Math.max(max, Number(m[1]));
+  });
+  return Math.max(max, list.length) + 1;
+}
+
+function newWorkbookId() {
+  return 'wb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function compressWorkbookImage(file, done) {
+  let finished = false;
+  const finish = (dataUrl) => { if (finished) return; finished = true; done(dataUrl || null); };
+  if (!file) { finish(null); return; }
+  if (file.type && !String(file.type).startsWith('image/')) {
+    showToast('사진 파일만 등록할 수 있어요.');
+    finish(null);
+    return;
+  }
+  const canvasFail = () => {
+    showToast('사진을 변환하지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    finish(null);
+  };
+  try {
+    const reader = new FileReader();
+    reader.onerror = () => { showToast('사진을 읽지 못했어요. 다시 시도해 주세요.'); finish(null); };
+    reader.onload = () => {
+      try {
+        const img = new Image();
+        img.onerror = () => { showToast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.'); finish(null); };
+        img.onload = () => {
+          try {
+            const sw = img.naturalWidth || img.width || 0;
+            const sh = img.naturalHeight || img.height || 0;
+            if (!sw || !sh) { canvasFail(); return; }
+            const scale = Math.min(1, WORKBOOK_IMG_MAX / Math.max(sw, sh));
+            const w = Math.max(1, Math.round(sw * scale));
+            const h = Math.max(1, Math.round(sh * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx || typeof canvas.toDataURL !== 'function') { canvasFail(); return; }
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            let quality = WORKBOOK_JPEG_QUALITY;
+            let out = canvas.toDataURL('image/jpeg', quality);
+            // Very detailed photos can still be big: retry at lower quality (same 420px cap).
+            for (let i = 0; i < 2 && out && out.length > 90000 && quality > 0.4; i++) {
+              quality = quality > 0.5 ? 0.45 : 0.35;
+              out = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (!out || out.indexOf('data:image/jpeg') !== 0) { canvasFail(); return; }
+            finish(out);
+          } catch (err) { canvasFail(); }
+        };
+        img.src = reader.result;
+      } catch (err) { canvasFail(); }
+    };
+    reader.readAsDataURL(file);
+  } catch (err) {
+    canvasFail();
+  }
+}
+
+function onWorkbookFilePicked(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const kid = activeKid;
+  compressWorkbookImage(file, (dataUrl) => {
+    try { input.value = ''; } catch (e) {}
+    if (!dataUrl) return;
+    registerWorkbookPhoto(dataUrl, kid);
+  });
+}
+
+function registerWorkbookPhoto(photo, kid = activeKid) {
+  if (!KIDS_PROFILES[kid]) return false;
+  if (typeof photo !== 'string' || photo.indexOf('data:image/') !== 0) {
+    showToast('사진을 변환하지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+    return false;
+  }
+  const list = getWorkbooks(kid);
+  const item = {
+    id: newWorkbookId(),
+    title: `문제집 #${nextWorkbookNumber(list)}`,
+    subject: '기타',
+    date: todayKey(),
+    note: '',
+    photo,
+    rewardGems: WORKBOOK_REWARD.gems,
+    rewardXp: WORKBOOK_REWARD.xp
+  };
+  const next = [item, ...list];
+  if (!saveWorkbooks(next, kid)) return false;
+  addReward(WORKBOOK_REWARD.gems, WORKBOOK_REWARD.xp, kid);
+  showToast(`📚 문제집 등록 완료! +${WORKBOOK_REWARD.gems}💎 · +${WORKBOOK_REWARD.xp}XP 획득! (제목·과목은 아래에서 바꿀 수 있어요)`);
+  renderAll();
+  return true;
+}
+
+function updateWorkbookField(id, field, value) {
+  const kid = activeKid;
+  const list = getWorkbooks(kid);
+  const idx = list.findIndex(w => w && w.id === id);
+  if (idx === -1) return false;
+  const item = { ...list[idx] };
+  if (field === 'title') {
+    const t = String(value == null ? '' : value).trim().slice(0, 40);
+    if (t) item.title = t;
+  } else if (field === 'subject') {
+    item.subject = WORKBOOK_SUBJECTS.includes(value) ? value : '기타';
+  } else if (field === 'date') {
+    const d = String(value || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) item.date = d;
+  } else if (field === 'note') {
+    item.note = String(value == null ? '' : value).trim().slice(0, 80);
+  } else {
+    return false;
+  }
+  const next = list.slice();
+  next[idx] = item;
+  if (!saveWorkbooks(next, kid)) return false;
+  renderTab();
+  return true;
+}
+
+function deleteWorkbook(id) {
+  const kid = activeKid;
+  if (!getWorkbooks(kid).some(w => w && w.id === id)) return;
+  requestParentPin(() => {
+    const list = getWorkbooks(kid);
+    const target = list.find(w => w && w.id === id);
+    if (!target) return;
+    const next = list.filter(w => !w || w.id !== id);
+    if (!saveWorkbooks(next, kid)) return;
+    const rg = Number(target.rewardGems) || 0;
+    const rx = Number(target.rewardXp) || 0;
+    if (rg > 0 || rx > 0) {
+      const st = getKidState(kid);
+      setNum('gems', Math.max(0, st.gems - rg), kid);
+      setNum('xp', Math.max(0, st.xp - rx), kid);
+      showToast(`문제집 삭제 및 +${rg}💎 · +${rx}XP 회수 완료`);
+    } else {
+      showToast('문제집을 삭제했어요');
+    }
+    if (wbPhotoModalId === id) closeWorkbookPhoto();
+    renderAll();
+  });
+}
+
+function openWorkbookPhoto(id) {
+  const item = getWorkbooks(activeKid).find(w => w && w.id === id);
+  if (!item) return;
+  const photo = typeof item.photo === 'string' && item.photo.indexOf('data:image/') === 0 ? item.photo : '';
+  if (!photo) { showToast('등록된 사진이 없어요'); return; }
+  const img = document.getElementById('wbPhotoImg');
+  if (img) img.setAttribute('src', photo);
+  const cap = document.getElementById('wbPhotoCaption');
+  if (cap) {
+    cap.textContent = `${item.title || ''}${item.subject ? ' · ' + item.subject : ''}${item.date ? ' · ' + item.date : ''}${item.note ? ' — ' + item.note : ''}`;
+  }
+  wbPhotoModalId = id;
+  const modal = document.getElementById('wbPhotoModal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeWorkbookPhoto() {
+  wbPhotoModalId = null;
+  const modal = document.getElementById('wbPhotoModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function renderWorkbooksTab() {
+  const prof = KIDS_PROFILES[activeKid];
+  const list = getWorkbooks(activeKid);
+  const cardsHTML = list.map(w => {
+    if (!w) return '';
+    const rawId = String(w.id || '');
+    const idAttr = escapeHtml(rawId);
+    const jsId = rawId.replace(/[^A-Za-z0-9_-]/g, '');
+    const title = escapeHtml(w.title || '');
+    const subject = WORKBOOK_SUBJECTS.includes(w.subject) ? w.subject : '기타';
+    const rawDate = String(w.date || '');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+    const note = escapeHtml(w.note || '');
+    const photoOk = typeof w.photo === 'string' && w.photo.indexOf('data:image/') === 0;
+    const photo = photoOk ? escapeHtml(w.photo) : '';
+    const subjectOptions = WORKBOOK_SUBJECTS.map(s => `<option value="${s}" ${s === subject ? 'selected' : ''}>${s}</option>`).join('');
+    return `
+      <div class="wb-card" data-wb-id="${idAttr}">
+        ${photo
+          ? `<button type="button" class="wb-thumb-btn" onclick="openWorkbookPhoto('${jsId}')" aria-label="${title} 사진 크게 보기"><img class="wb-thumb" src="${photo}" alt="${title} 문제집 사진" loading="lazy" /></button>`
+          : `<div class="wb-thumb-btn" style="display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;">사진 없음</div>`}
+        <div class="wb-meta">
+          <span class="wb-tag">${escapeHtml(subject)}</span>
+          <span class="wb-date">${escapeHtml(date)}</span>
+        </div>
+        <input class="wb-input wb-title-input" type="text" maxlength="40" value="${title}" placeholder="문제집 제목" aria-label="문제집 제목" onchange="updateWorkbookField('${jsId}', 'title', this.value)" />
+        <div class="wb-edit-row">
+          <select class="wb-select" aria-label="과목" onchange="updateWorkbookField('${jsId}', 'subject', this.value)">${subjectOptions}</select>
+          <input class="wb-input" type="date" value="${escapeHtml(date)}" aria-label="완료일" onchange="updateWorkbookField('${jsId}', 'date', this.value)" />
+        </div>
+        <input class="wb-input" type="text" maxlength="80" value="${note}" placeholder="간단 메모 (예: 3단원 끝!)" aria-label="간단 메모" onchange="updateWorkbookField('${jsId}', 'note', this.value)" />
+        <button type="button" class="wb-del-btn" onclick="deleteWorkbook('${jsId}')" title="부모님 확인 후 삭제">× 삭제</button>
+      </div>`;
+  }).join('');
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card">
+        <h2 class="card-title">
+          <span>📚 ${escapeHtml(prof.name)} 푼 문제집</span>
+          <span style="font-size:13px;color:#92400E;font-weight:800;">📚 ${list.length}권</span>
+        </h2>
+        <div class="wb-reward-badge">🎁 1권 완료 시 +${WORKBOOK_REWARD.gems}💎 · +${WORKBOOK_REWARD.xp}XP</div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin:8px 0 10px;">문제집을 다 풀면 사진을 찍어 바로 등록하세요! 사진만 찍으면 자동으로 기록되고 보상을 받아요.</div>
+        <div class="wb-camera-row">
+          <input class="wb-camera-input" id="wbCameraInput" type="file" accept="image/*" capture="environment" onchange="onWorkbookFilePicked(this)" aria-label="사진 찍어 문제집 등록" />
+          <input class="wb-camera-input" id="wbAlbumInput" type="file" accept="image/*" onchange="onWorkbookFilePicked(this)" aria-label="앨범에서 문제집 사진 선택" />
+          <button type="button" class="wb-btn-camera" onclick="document.getElementById('wbCameraInput').click()">📷 사진 찍어 바로 등록</button>
+          <button type="button" class="wb-btn-album" onclick="document.getElementById('wbAlbumInput').click()">🖼️ 앨범에서 선택</button>
+        </div>
+        <div class="parent-lock-hint" style="margin-top:8px;">🔒 문제집 삭제만 부모님 비밀번호 확인 후 가능해요 · 사진 추가, 제목·과목·메모 수정은 자유롭게!</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span>🗂️ 문제집 앨범</span><span style="font-size:12px;color:var(--muted);">사진을 누르면 크게 볼 수 있어요</span></h2>
+        ${list.length ? `<div class="wb-grid">${cardsHTML}</div>` : `<div class="wb-empty">아직 등록한 문제집이 없어요. 위의 📷 사진 찍어 바로 등록 버튼으로 첫 문제집을 남겨 보세요!</div>`}
+      </section>
+    </div>
   `;
 }
 
@@ -2159,6 +2515,7 @@ function renderTab() {
   else if (currentTab === 'shop') el.innerHTML = renderShopTab();
   else if (currentTab === 'pokemon') el.innerHTML = renderPokemonTab();
   else if (currentTab === 'timetable') el.innerHTML = renderTimetableTab();
+  else if (currentTab === 'workbooks') el.innerHTML = renderWorkbooksTab();
   else if (currentTab === 'dad') el.innerHTML = renderParentTab('dad');
   else el.innerHTML = renderParentTab('mom');
 }
