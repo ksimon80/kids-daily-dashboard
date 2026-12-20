@@ -2533,6 +2533,52 @@ const ASK_SMS_TEXT = {
   mom: { status: '엄마 지금 뭐해요? 대시보드에 알려주세요!', loc: '엄마 지금 어디 계세요? 대시보드에 위치 올려주세요!' }
 };
 
+// Standalone web app base + deep-link tabs (?tab=...) opened straight from the SMS link.
+const WEBAPP_BASE_URL = 'https://ksimon80.github.io/kids-daily-dashboard/';
+const DEEP_LINK_TABS = ['overview', 'dad', 'mom', 'quests', 'playground', 'shop', 'pokemon', 'schedule', 'workbooks', 'calendar'];
+
+function webappTabUrl(tab) {
+  return `${WEBAPP_BASE_URL}?tab=${encodeURIComponent(tab)}`;
+}
+
+function getDeepLinkTab() {
+  let raw = '';
+  try {
+    if (typeof URLSearchParams === 'function' && typeof location !== 'undefined' && location.search) {
+      raw = new URLSearchParams(location.search).get('tab') || '';
+    }
+  } catch (e) { raw = ''; }
+  raw = String(raw).trim();
+  if (!DEEP_LINK_TABS.includes(raw)) return null;
+  return raw === 'schedule' ? 'timetable' : raw;
+}
+
+let deepLinkApplied = false;
+function applyDeepLinkFromUrl(force) {
+  if (deepLinkApplied && !force) return false;
+  const tab = getDeepLinkTab();
+  if (!tab) return false;
+  deepLinkApplied = true;
+  if (tab === 'overview') {
+    viewMode = 'all';
+    try { sessionStorage.setItem('dash_view_mode', 'all'); } catch (e) {}
+    currentTab = 'quests';
+  } else if (tab === 'dad' || tab === 'mom') {
+    currentTab = tab;
+  } else {
+    setViewMode('kid');
+    currentTab = tab;
+    if (tab === 'calendar') calView = null;
+  }
+  renderAll();
+  return true;
+}
+
+function buildAskSmsBody(role, kind) {
+  const k = kind === 'loc' ? 'loc' : 'status';
+  return `${ASK_SMS_TEXT[role][k]}\n${webappTabUrl(role)}`;
+}
+
 function getParentPhoneDigits(role) {
   const raw = role === 'dad' ? '01034286180' : (role === 'mom' ? (localStorage.getItem('mom_phone') || '') : '');
   return String(raw).replace(/[^0-9]/g, '');
@@ -2542,9 +2588,8 @@ function buildAskSmsUrl(role, kind) {
   if (role !== 'dad' && role !== 'mom') return null;
   const digits = getParentPhoneDigits(role);
   if (!digits) return null;
-  const k = kind === 'loc' ? 'loc' : 'status';
   // iOS/iPadOS Safari takes "&body=" ("?body=" can open an empty message on iPhone/iPad).
-  return `sms:${digits}&body=${encodeURIComponent(ASK_SMS_TEXT[role][k])}`;
+  return `sms:${digits}&body=${encodeURIComponent(buildAskSmsBody(role, kind))}`;
 }
 
 function askKey(role, kind) {
@@ -2613,7 +2658,7 @@ function handleAskPickleClick(e) {
   const kind = a.dataset.kind === 'loc' ? 'loc' : 'status';
   saveAskRequest(role, kind);
   if (currentTab === role) renderTab();
-  const phrase = String((a.getAttribute && a.getAttribute('href')) || '').replace(/^prompt:/, '');
+  const phrase = `${String((a.getAttribute && a.getAttribute('href')) || '').replace(/^prompt:/, '')}\n${webappTabUrl(role)}`;
   let copied = Promise.resolve(false);
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -2988,6 +3033,8 @@ function renderAll() {
 }
 
 renderAll();
+// Deep link (?tab=dad / ?tab=mom / etc.) opens that tab instead of the default overview.
+applyDeepLinkFromUrl(false);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -3032,6 +3079,8 @@ async function pinPress(d) {
       pinBuf = '';
       renderPinDots();
       document.getElementById('pinOverlay').classList.add('hidden');
+      // A ?tab=dad / ?tab=mom link should land on that tab right after the first unlock too.
+      applyDeepLinkFromUrl(true);
     } else {
       document.getElementById('pinErr').textContent = '비밀번호가 맞지 않아요';
       pinBuf = '';
