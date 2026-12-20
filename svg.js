@@ -1,5 +1,9 @@
 // Custom inline SVG illustrations for Pokemon (12), Morning Routine (4), and Reading Tree (4 stages)
 
+// Each detailed Pokemon illustration gets its own gradient/clip ids so several
+// SVGs on one screen never collide.
+let __pokemonSvgSeq = 0;
+
 const POKEMON_LIST = [
   { id: 'pikachu', name: '피카츄', type: '전기', cost: 0, desc: '반짝반짝 에너지 넘치는 단짝!' },
   { id: 'eevee', name: '이브이', type: '노말', cost: 150, desc: '폭신한 목털이 귀여운 친구' },
@@ -18,21 +22,99 @@ const POKEMON_LIST = [
 function renderPokemonSVG(id, size = 64) {
   const s = `width="${size}" height="${size}" viewBox="0 0 100 100"`;
   switch (id) {
-    case 'pikachu':
+    case 'pikachu': {
+      // Detailed front-facing Pikachu. Unique id suffix per call keeps gradients/clips
+      // (and multiple Pikachu on the same screen) safe.
+      const uid = `pk${++__pokemonSvgSeq}`;
+      const earD = 'M -7.6 2 C -8.8 -8 -6.6 -20 0 -35 C 6.6 -20 8.8 -8 7.6 2 Z';
+      const tailD = 'M -5.5 1 L 5.5 1 L 5.5 -12 L 10 -14 L 10 -25 L 5 -27 L 5 -36 L 11 -38 L 11 -49 L -7 -42 L -7 -30 L -2 -28 L -2 -19 L -7 -17 L -7 -7 Z';
+      const headD = 'M 50 20.5 C 69 20.5 80.5 31 80 46 C 79.8 53 82.5 58.5 78.5 65 C 74 72 63 74.5 50 74.5 C 37 74.5 26 72 21.5 65 C 17.5 58.5 20.2 53 20 46 C 19.5 31 31 20.5 50 20.5 Z';
+      const ear = (tf) => `
+        <g transform="${tf}">
+          <path d="${earD}" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+          <g clip-path="url(#${uid}-earclip)">
+            <rect x="-12" y="-38" width="24" height="14" fill="#2A2420"/>
+            <path d="M -8 -8 C -8.6 -15 -5.4 -23 -1.8 -29" fill="none" stroke="#FFF2A8" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+          </g>
+          <path d="${earD}" fill="none" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>
+        </g>`;
       return `<svg ${s} xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 42 L14 14 L38 30 Z" fill="#FFD93D" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M14 14 L21 24 L27 21 Z" fill="#3D312A"/>
-        <path d="M78 42 L86 14 L62 30 Z" fill="#FFD93D" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M86 14 L79 24 L73 21 Z" fill="#3D312A"/>
-        <path d="M74 68 L90 54 L84 48 L96 36" fill="none" stroke="#D97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <ellipse cx="50" cy="58" rx="30" ry="27" fill="#FFD93D" stroke="#4A3728" stroke-width="2.5"/>
-        <circle cx="38" cy="52" r="4.5" fill="#2D241E"/><circle cx="39.5" cy="50.5" r="1.5" fill="#FFF"/>
-        <circle cx="62" cy="52" r="4.5" fill="#2D241E"/><circle cx="63.5" cy="50.5" r="1.5" fill="#FFF"/>
-        <circle cx="29" cy="61" r="6" fill="#FF6B6B" opacity="0.85"/>
-        <circle cx="71" cy="61" r="6" fill="#FF6B6B" opacity="0.85"/>
-        <polygon points="48,57 52,57 50,60" fill="#2D241E"/>
-        <path d="M43 63 Q46.5 67 50 63 Q53.5 67 57 63" fill="none" stroke="#2D241E" stroke-width="2.2" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="${uid}-fur" x1="0.15" y1="0" x2="0.8" y2="1">
+            <stop offset="0" stop-color="#FFEA66"/>
+            <stop offset="0.5" stop-color="#FFD637"/>
+            <stop offset="1" stop-color="#F3B814"/>
+          </linearGradient>
+          <linearGradient id="${uid}-tail" x1="0.2" y1="0" x2="0.9" y2="1">
+            <stop offset="0" stop-color="#FFE352"/>
+            <stop offset="1" stop-color="#F2B413"/>
+          </linearGradient>
+          <radialGradient id="${uid}-cheek" cx="0.36" cy="0.34" r="0.78">
+            <stop offset="0" stop-color="#FF7163"/>
+            <stop offset="0.62" stop-color="#EF3D35"/>
+            <stop offset="1" stop-color="#D51F1D"/>
+          </radialGradient>
+          <clipPath id="${uid}-earclip"><path d="${earD}"/></clipPath>
+          <clipPath id="${uid}-tailclip"><path d="${tailD}"/></clipPath>
+        </defs>
+
+        <!-- lightning-bolt tail with brown root (behind the body) -->
+        <g transform="translate(67 86) rotate(25)">
+          <path d="${tailD}" fill="url(#${uid}-tail)"/>
+          <g clip-path="url(#${uid}-tailclip)">
+            <polygon points="-9,3 8,3 8,-17 2,-20 -9,-14" fill="#8A5A2B"/>
+            <polygon points="-9,-10 8,-10 8,-13 -9,-12" fill="#6E4520" opacity="0.6"/>
+          </g>
+          <path d="${tailD}" fill="none" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/>
+        </g>
+
+        <!-- long pointed ears with black tips -->
+        ${ear('translate(35 30) rotate(-36)')}
+        ${ear('translate(65 30) rotate(36)')}
+
+        <!-- chubby body + soft belly -->
+        <ellipse cx="50" cy="81.5" rx="18.5" ry="13" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.4"/>
+        <ellipse cx="50" cy="85" rx="10.5" ry="7.6" fill="#FFF4B8" opacity="0.62"/>
+
+        <!-- little arms with paw lines -->
+        <g transform="rotate(-30 33.5 81)">
+          <ellipse cx="33.5" cy="81" rx="7" ry="4.3" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.2"/>
+        </g>
+        <path d="M 28.6 82.9 L 30.8 84.5 M 30.2 81.4 L 31.6 83.2" fill="none" stroke="#4A3728" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+        <g transform="rotate(30 66.5 81)">
+          <ellipse cx="66.5" cy="81" rx="7" ry="4.3" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.2"/>
+        </g>
+        <path d="M 71.4 82.9 L 69.2 84.5 M 69.8 81.4 L 68.4 83.2" fill="none" stroke="#4A3728" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+
+        <!-- feet with toes -->
+        <ellipse cx="38.5" cy="92.5" rx="8.3" ry="5.4" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.2"/>
+        <ellipse cx="61.5" cy="92.5" rx="8.3" ry="5.4" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.2"/>
+        <path d="M 35.4 90.7 L 35.4 94.4 M 38.5 90.2 L 38.5 95 M 41.6 90.7 L 41.6 94.4" fill="none" stroke="#4A3728" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+        <path d="M 58.4 90.7 L 58.4 94.4 M 61.5 90.2 L 61.5 95 M 64.6 90.7 L 64.6 94.4" fill="none" stroke="#4A3728" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+
+        <!-- round head with puffy cheeks -->
+        <path d="${headD}" fill="url(#${uid}-fur)" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M 30.5 33.5 C 34.5 26.5 43.5 23 52.5 23.5" fill="none" stroke="#FFF7C2" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+        <!-- red electric cheeks with soft highlight -->
+        <circle cx="28.5" cy="60.5" r="6.7" fill="url(#${uid}-cheek)" stroke="#C82D29" stroke-width="0.9"/>
+        <ellipse cx="26.1" cy="58.2" rx="2.1" ry="1.3" transform="rotate(-28 26.1 58.2)" fill="#FFD6CF" opacity="0.72"/>
+        <circle cx="71.5" cy="60.5" r="6.7" fill="url(#${uid}-cheek)" stroke="#C82D29" stroke-width="0.9"/>
+        <ellipse cx="69.1" cy="58.2" rx="2.1" ry="1.3" transform="rotate(-28 69.1 58.2)" fill="#FFD6CF" opacity="0.72"/>
+
+        <!-- big glossy eyes -->
+        <ellipse cx="38" cy="47" rx="5.4" ry="6.4" fill="#231C18"/>
+        <circle cx="36.1" cy="44.6" r="2.15" fill="#FFFFFF"/>
+        <circle cx="40.2" cy="49.5" r="1.05" fill="#FFFFFF" opacity="0.95"/>
+        <ellipse cx="62" cy="47" rx="5.4" ry="6.4" fill="#231C18"/>
+        <circle cx="60.1" cy="44.6" r="2.15" fill="#FFFFFF"/>
+        <circle cx="64.2" cy="49.5" r="1.05" fill="#FFFFFF" opacity="0.95"/>
+
+        <!-- tiny nose and 'ω' smile -->
+        <path d="M 48.9 52.3 L 51.1 52.3 L 50 54.5 Z" fill="#2B211C" stroke="#2B211C" stroke-width="0.8" stroke-linejoin="round"/>
+        <path d="M 43.2 56.2 Q 46.6 60.6 50 56.4 Q 53.4 60.6 56.8 56.2" fill="none" stroke="#2B211C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
+    }
     case 'eevee':
       return `<svg ${s} xmlns="http://www.w3.org/2000/svg">
         <path d="M26 42 L15 12 L42 30 Z" fill="#C68B59" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/>

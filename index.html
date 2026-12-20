@@ -362,6 +362,22 @@
     cursor: pointer; transition: transform .1s, background .15s;
   }
   .pin-key:active { transform: scale(0.95); background: #DBEAFE; }
+
+  /* Parent-only action gate (PIN asked every time, never remembered) */
+  .parent-pin-modal { z-index: 150; }
+  .parent-pin-card { padding: 22px 20px 18px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .parent-pin-card .pin-dots { margin: 14px 0 10px; }
+  .btn-pin-cancel {
+    width: 100%; min-height: 44px; margin-top: 12px;
+    border: 1.5px solid var(--border); background: #FFF; color: var(--muted);
+    border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn-pin-cancel:active { transform: scale(0.98); background: #F1F5F9; }
+  .parent-lock-hint {
+    font-size: 11.5px; color: var(--muted); font-weight: 600;
+    background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
+    padding: 6px 10px; line-height: 1.4;
+  }
   .sync-badge {
     position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 90; background: rgba(255,255,255,0.92); border: 1px solid #E2E8F0;
@@ -540,6 +556,34 @@
 <!-- Secret Gift Modal -->
 <div class="modal-backdrop" id="giftModal">
   <div class="modal-card" id="giftModalBody" style="text-align:center;"></div>
+</div>
+
+<!-- Parent-only PIN gate (asked on every parent action, never saved) -->
+<div class="modal-backdrop parent-pin-modal" id="parentPinModal" role="dialog" aria-modal="true" aria-labelledby="parentPinTitle" onclick="if(event.target===this)closeParentPinModal()">
+  <div class="pin-card parent-pin-card">
+    <div style="font-size:34px;margin-bottom:4px;">🔐</div>
+    <h2 id="parentPinTitle" style="margin:0 0 4px;font-size:20px;">부모님 확인</h2>
+    <div style="font-size:13px;color:var(--muted);" id="parentPinHint">부모님 4자리 비밀번호를 눌러 주세요</div>
+    <div class="pin-dots" id="parentPinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div id="parentPinErr" style="font-size:12px;color:var(--danger);min-height:18px;font-weight:700;"></div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" onclick="parentPinPress('1')">1</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('2')">2</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('3')">3</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('4')">4</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('5')">5</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('6')">6</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('7')">7</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('8')">8</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('9')">9</button>
+      <button type="button" class="pin-key" style="font-size:13px;color:var(--muted);" onclick="parentPinClear()">초기화</button>
+      <button type="button" class="pin-key" onclick="parentPinPress('0')">0</button>
+      <button type="button" class="pin-key" onclick="parentPinBack()">⌫</button>
+    </div>
+    <button type="button" class="btn-pin-cancel" onclick="closeParentPinModal()">취소</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -942,7 +986,7 @@ function renderQuestsTab() {
         const done = checked.has(a.id);
         return `
           <div class="q-item ${done ? 'done' : ''}" onclick="toggleQuest('${a.id}', ${a.gems}, ${a.xp})">
-            <div class="q-left"><div class="q-box">${done ? '✓' : ''}</div><span class="q-title">${a.title}</span></div>
+            <div class="q-left"><div class="q-box">${done ? '✓' : ''}</div><span class="q-title">${escapeHtml(a.title)}</span></div>
             <span class="q-badge">+${a.gems}💎 · +${a.xp}XP</span>
           </div>
         `;
@@ -1354,28 +1398,38 @@ function renderPokemonTab() {
 }
 
 // ==================== TAB 5: TIMETABLE ====================
+// Editing the timetable is a parent-only change: ask the parent PIN first.
 function addScheduleItem(dow) {
-  const tEl = document.getElementById(`ttTime_${dow}`);
-  const nEl = document.getElementById(`ttName_${dow}`);
-  const time = (tEl.value || '').trim();
-  const name = (nEl.value || '').trim();
+  const day = Number(dow);
+  if (!Number.isInteger(day) || day < 0 || day > 6) return;
+  const tEl = document.getElementById(`ttTime_${day}`);
+  const nEl = document.getElementById(`ttName_${day}`);
+  const time = ((tEl && tEl.value) || '').trim().slice(0, 20);
+  const name = ((nEl && nEl.value) || '').trim().slice(0, 40);
   if (!time || !name) { showToast('시간과 학원 이름을 입력해 주세요!'); return; }
-  const st = getKidState();
-  const sched = { ...st.schedule };
-  const list = [...(sched[dow] || []), { time, name }].sort((a,b) => a.time.localeCompare(b.time));
-  sched[dow] = list;
-  setJSON('schedule', sched);
-  showToast('시간표 저장 완료!');
-  renderTab();
+  requestParentPin(() => {
+    const st = getKidState();
+    const sched = { ...st.schedule };
+    const list = [...(sched[day] || []), { time, name }].sort((a,b) => a.time.localeCompare(b.time));
+    sched[day] = list;
+    setJSON('schedule', sched);
+    showToast('시간표 저장 완료!');
+    renderTab();
+  });
 }
 
 function removeScheduleItem(dow, idx) {
-  const st = getKidState();
-  const sched = { ...st.schedule };
-  sched[dow] = (sched[dow] || []).filter((_, i) => i !== idx);
-  setJSON('schedule', sched);
-  showToast('삭제되었어요');
-  renderTab();
+  const day = Number(dow);
+  const i = Number(idx);
+  if (!Number.isInteger(day) || day < 0 || day > 6 || !Number.isInteger(i) || i < 0) return;
+  requestParentPin(() => {
+    const st = getKidState();
+    const sched = { ...st.schedule };
+    sched[day] = (sched[day] || []).filter((_, k) => k !== i);
+    setJSON('schedule', sched);
+    showToast('삭제되었어요');
+    renderTab();
+  });
 }
 
 function renderTimetableTab() {
@@ -1395,7 +1449,7 @@ function renderTimetableTab() {
         </div>
         <div class="tt-items">
           ${items.length ? items.map((it, idx) => `
-            <span class="tt-chip">${it.time} ${it.name} <button style="border:none;background:none;cursor:pointer;color:#EF4444;font-weight:800;" onclick="removeScheduleItem(${dow},${idx})">×</button></span>
+            <span class="tt-chip">${escapeHtml(it.time)} ${escapeHtml(it.name)} <button style="border:none;background:none;cursor:pointer;color:#EF4444;font-weight:800;" onclick="removeScheduleItem(${dow},${idx})">×</button></span>
           `).join('') : `<span style="font-size:12px;color:var(--muted);">일정 없음</span>`}
         </div>
       </div>
@@ -1404,30 +1458,34 @@ function renderTimetableTab() {
 
   return `
     <section class="card">
-      <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span style="font-size:12px;color:var(--muted);">오늘 요일은 퀘스트에 자동 반영</span></h2>
+      <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span style="font-size:12px;color:var(--muted);">오늘 요일은 퀘스트에 자동 반영 · 🔒 수정은 부모님 확인</span></h2>
       ${html}
     </section>
   `;
 }
 
 // ==================== SIDEBAR: READING TREE ====================
+// Recording a book grants rewards, so a parent confirms it with the PIN.
 function addBook() {
   const inp = document.getElementById('bookTitleInput');
-  const title = (inp.value || '').trim();
+  const title = ((inp && inp.value) || '').trim().slice(0, 60);
   if (!title) { showToast('읽은 책 제목을 적어 주세요!'); return; }
-  const st = getKidState();
-  const nextBooks = [{ title, date: todayKey() }, ...st.books];
-  setJSON('books', nextBooks);
-  addReward(15, 20);
-  inp.value = '';
-  renderAll();
+  requestParentPin(() => {
+    const curInp = document.getElementById('bookTitleInput');
+    const st = getKidState();
+    const nextBooks = [{ title, date: todayKey() }, ...st.books];
+    setJSON('books', nextBooks);
+    addReward(15, 20);
+    if (curInp) curInp.value = '';
+    renderAll();
 
-  if (nextBooks.length % 5 === 0) {
-    openGiftModal(nextBooks.length);
-  } else {
-    const left = 5 - (nextBooks.length % 5);
-    showToast(`🌳 독서 완료! +15💎 +20XP (선물까지 ${left}권!)`);
-  }
+    if (nextBooks.length % 5 === 0) {
+      openGiftModal(nextBooks.length);
+    } else {
+      const left = 5 - (nextBooks.length % 5);
+      showToast(`🌳 독서 완료! +15💎 +20XP (선물까지 ${left}권!)`);
+    }
+  });
 }
 
 function useCoupon(idx) {
@@ -1456,17 +1514,18 @@ function renderReadingTree() {
       <input id="bookTitleInput" class="txt-input" placeholder="책 제목 입력" onkeydown="if(event.key==='Enter')addBook()" />
       <button class="btn-primary" onclick="addBook()">+1권</button>
     </div>
+    <div class="parent-lock-hint" style="margin-top:6px;">🔒 책 기록(+15💎 +20XP)은 부모님 비밀번호 확인 후 저장돼요</div>
     ${st.coupons.length ? `
       <div style="margin-top:10px;">
         <div style="font-size:12px;font-weight:700;color:#B45309;">🎁 보유 선물 쿠폰</div>
         ${st.coupons.map((c, i) => `
-          <div class="coupon-chip"><span>${c.title}</span><button class="btn-sm" onclick="useCoupon(${i})">사용</button></div>
+          <div class="coupon-chip"><span>${escapeHtml(c.title)}</span><button class="btn-sm" onclick="useCoupon(${i})">사용</button></div>
         `).join('')}
       </div>
     ` : ''}
     ${st.books.length ? `
       <div class="book-list">
-        ${st.books.slice(0, 6).map(b => `<div class="book-row"><span>📖 ${b.title}</span><span style="color:var(--muted);">${b.date.slice(5)}</span></div>`).join('')}
+        ${st.books.slice(0, 6).map(b => `<div class="book-row"><span>📖 ${escapeHtml(b.title)}</span><span style="color:var(--muted);">${escapeHtml(String(b.date || '').slice(5))}</span></div>`).join('')}
       </div>
     ` : ''}
   `;
@@ -1500,8 +1559,16 @@ function drawSecretGift() {
   `;
 }
 
-// ==================== ADMIN MODAL ====================
+// ==================== ADMIN MODAL (parent PIN asked every time) ====================
 function openAdminModal() {
+  requestParentPin(() => {
+    adminUnlocked = true;
+    renderAdminModal();
+  });
+}
+
+function renderAdminModal() {
+  if (!adminUnlocked) { openAdminModal(); return; }
   const prof = KIDS_PROFILES[activeKid];
   const st = getKidState();
   document.getElementById('adminModalBody').innerHTML = `
@@ -1511,6 +1578,8 @@ function openAdminModal() {
     </div>
 
     <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="parent-lock-hint">🔒 부모님 확인을 통과해야 열려요 · 창을 닫으면 다시 잠겨요</div>
+
       <div style="background:#F8FAFC;padding:12px;border-radius:14px;border:1px solid var(--border);">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px;">💎 보석 수정 (현재 ${st.gems}💎)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1543,7 +1612,7 @@ function openAdminModal() {
       <div style="background:#EFF6FF;padding:12px;border-radius:14px;border:1px solid #BFDBFE;">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🔒 가족 4자리 비밀번호 변경</div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" class="txt-input" placeholder="새 4자리 숫자" style="max-width:140px;" />
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="txt-input" placeholder="새 4자리 숫자" style="max-width:140px;" />
           <button class="btn-primary" onclick="changeFamilyPin()">변경</button>
         </div>
       </div>
@@ -1558,52 +1627,64 @@ function openAdminModal() {
 }
 
 function adminAdjust(field, delta) {
-  const cur = getNum(field, 0);
-  setNum(field, Math.max(0, cur + delta));
-  renderAll();
-  openAdminModal();
+  if (field !== 'gems' && field !== 'time_min') return;
+  const d = Number(delta);
+  if (!Number.isFinite(d) || d === 0) return;
+  ensureAdminUnlocked(() => {
+    const cur = getNum(field, 0);
+    setNum(field, Math.max(0, cur + d));
+    renderAll();
+    renderAdminModal();
+  });
 }
 
 function giveYellowCard() {
-  const st = getKidState();
-  const next = st.yellow + 1;
-  if (next >= 3) {
-    setNum('yellow', 0);
-    setNum('gems', Math.max(0, st.gems - 100));
-    let removedName = '';
-    if (st.ownedPokes.length > 1) {
-      const removable = st.ownedPokes.filter(id => id !== 'pikachu');
-      const targetId = removable[removable.length - 1];
-      const nextOwned = st.ownedPokes.filter(id => id !== targetId);
-      setJSON('owned_pokes', nextOwned);
-      if (st.repPoke === targetId) localStorage.setItem(kKey('rep_poke'), nextOwned[0]);
-      const pObj = POKEMON_LIST.find(p => p.id === targetId);
-      removedName = pObj ? pObj.name : targetId;
+  ensureAdminUnlocked(() => {
+    const st = getKidState();
+    const next = st.yellow + 1;
+    if (next >= 3) {
+      setNum('yellow', 0);
+      setNum('gems', Math.max(0, st.gems - 100));
+      let removedName = '';
+      if (st.ownedPokes.length > 1) {
+        const removable = st.ownedPokes.filter(id => id !== 'pikachu');
+        const targetId = removable[removable.length - 1];
+        const nextOwned = st.ownedPokes.filter(id => id !== targetId);
+        setJSON('owned_pokes', nextOwned);
+        if (st.repPoke === targetId) localStorage.setItem(kKey('rep_poke'), nextOwned[0]);
+        const pObj = POKEMON_LIST.find(p => p.id === targetId);
+        removedName = pObj ? pObj.name : targetId;
+      }
+      showToast(`🟨 3회 누적! -100💎${removedName ? ` & ${removedName} 차감` : ''}`);
+    } else {
+      setNum('yellow', next);
+      showToast(`🟨 옐로카드 부여 (${next}/3)`);
     }
-    showToast(`🟨 3회 누적! -100💎${removedName ? ` & ${removedName} 차감` : ''}`);
-  } else {
-    setNum('yellow', next);
-    showToast(`🟨 옐로카드 부여 (${next}/3)`);
-  }
-  renderAll();
-  openAdminModal();
+    renderAll();
+    renderAdminModal();
+  });
 }
 
 function resetYellowCard() {
-  setNum('yellow', 0);
-  showToast('옐로카드가 0으로 초기화되었어요');
-  renderAll();
-  openAdminModal();
+  ensureAdminUnlocked(() => {
+    setNum('yellow', 0);
+    showToast('옐로카드가 0으로 초기화되었어요');
+    renderAll();
+    renderAdminModal();
+  });
 }
 
 function resetTodayQuests() {
-  setJSON(`quests_${todayKey()}`, { checked: [], allClear: false });
-  showToast('오늘 퀘스트 체크가 초기화되었어요');
-  renderAll();
-  closeModal('adminModal');
+  ensureAdminUnlocked(() => {
+    setJSON(`quests_${todayKey()}`, { checked: [], allClear: false });
+    showToast('오늘 퀘스트 체크가 초기화되었어요');
+    renderAll();
+    closeModal('adminModal');
+  });
 }
 
 function closeModal(id) {
+  if (id === 'adminModal') lockAdminSession();
   document.getElementById(id).classList.remove('open');
 }
 
@@ -1621,32 +1702,47 @@ function nowTimeStr() {
   return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 
+// Parent-only edits on the dad/mom tabs: each asks the parent PIN first.
 function setParentStatus(role, id) {
-  localStorage.setItem(`${role}_status`, id);
-  localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
-  showToast(`${role === 'dad' ? '아빠' : '엄마'} 상태가 업데이트되었어요!`);
-  renderTab();
+  if (role !== 'dad' && role !== 'mom') return;
+  if (!PARENT_STATUSES.some(s => s.id === id)) return;
+  requestParentPin(() => {
+    localStorage.setItem(`${role}_status`, id);
+    localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
+    showToast(`${role === 'dad' ? '아빠' : '엄마'} 상태가 업데이트되었어요!`);
+    renderTab();
+  });
 }
 
 function saveParentNote(role) {
+  if (role !== 'dad' && role !== 'mom') return;
   const inp = document.getElementById(`${role}NoteInput`);
-  const txt = (inp.value || '').trim();
-  localStorage.setItem(`${role}_note`, txt);
-  localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
-  showToast('한마디 저장 완료!');
-  renderTab();
+  const txt = ((inp && inp.value) || '').trim().slice(0, 100);
+  requestParentPin(() => {
+    localStorage.setItem(`${role}_note`, txt);
+    localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
+    showToast('한마디 저장 완료!');
+    renderTab();
+  });
 }
 
 function saveMomPhone() {
   const inp = document.getElementById('momPhoneInput');
-  const num = (inp.value || '').replace(/[^0-9]/g, '');
+  const num = ((inp && inp.value) || '').replace(/[^0-9]/g, '').slice(0, 15);
   if (!num) { showToast('전화번호를 입력해 주세요!'); return; }
-  localStorage.setItem('mom_phone', num);
-  showToast('엄마 전화번호가 저장되었어요!');
-  renderTab();
+  requestParentPin(() => {
+    localStorage.setItem('mom_phone', num);
+    showToast('엄마 전화번호가 저장되었어요!');
+    renderTab();
+  });
 }
 
 function updateParentLocation(role) {
+  if (role !== 'dad' && role !== 'mom') return;
+  requestParentPin(() => doUpdateParentLocation(role));
+}
+
+function doUpdateParentLocation(role) {
   if (!navigator.geolocation) {
     showToast('이 기기에서는 위치 기능을 사용할 수 없어요.');
     return;
@@ -1684,20 +1780,21 @@ function updateParentLocation(role) {
 }
 
 function addParentMsg(role) {
+  if (role !== 'dad' && role !== 'mom') return;
   const whoEl = document.getElementById(`${role}MsgSender`);
   const txtEl = document.getElementById(`${role}MsgInput`);
-  const text = (txtEl.value || '').trim();
+  const text = ((txtEl && txtEl.value) || '').trim().slice(0, 200);
   if (!text) { showToast('보낼 쪽지 내용을 적어 주세요!'); return; }
   let list = [];
   try { list = JSON.parse(localStorage.getItem(`${role}_messages`) || '[]'); } catch { list = []; }
   list.unshift({
-    sender: whoEl.value,
+    sender: whoEl ? whoEl.value : '',
     text,
     time: `${todayKey().slice(5)} ${nowTimeStr()}`,
     read: false
   });
   localStorage.setItem(`${role}_messages`, JSON.stringify(list.slice(0, 20)));
-  txtEl.value = '';
+  if (txtEl) txtEl.value = '';
   showToast('💌 쪽지를 남겼어요! 아래 알림 버튼을 누르면 바로 전송돼요.');
   renderTab();
 }
@@ -1713,11 +1810,16 @@ function toggleParentMsgRead(role, idx) {
 }
 
 function deleteParentMsg(role, idx) {
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem(`${role}_messages`) || '[]'); } catch { list = []; }
-  list = list.filter((_, i) => i !== idx);
-  localStorage.setItem(`${role}_messages`, JSON.stringify(list));
-  renderTab();
+  if (role !== 'dad' && role !== 'mom') return;
+  const i = Number(idx);
+  if (!Number.isInteger(i) || i < 0) return;
+  requestParentPin(() => {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(`${role}_messages`) || '[]'); } catch { list = []; }
+    list = list.filter((_, k) => k !== i);
+    localStorage.setItem(`${role}_messages`, JSON.stringify(list));
+    renderTab();
+  });
 }
 
 function renderParentTab(role) {
@@ -1760,19 +1862,20 @@ function renderParentTab(role) {
 
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="parent-lock-hint">🔒 상태·한마디·위치·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 전화·FaceTime은 누구나 할 수 있어요</div>
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h2 class="card-title" style="margin:0;">${emoji} ${label}는 지금</h2>
           <span style="background:${curStatus.bg};color:${curStatus.color};padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px;">${curStatus.label}</span>
         </div>
-        ${statusTime ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">업데이트: ${statusTime}</div>` : ''}
+        ${statusTime ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">업데이트: ${escapeHtml(statusTime)}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
           ${PARENT_STATUSES.map(s => `
             <button class="g-pill ${s.id===curStatusId?'active':''}" onclick="setParentStatus('${role}','${s.id}')">${s.label}</button>
           `).join('')}
         </div>
         <div class="input-row">
-          <input id="${role}NoteInput" class="txt-input" value="${parentNote.replace(/"/g, '&quot;')}" placeholder="${label} 한마디 (예: 6시 반쯤 도착 예정!)" onkeydown="if(event.key==='Enter')saveParentNote('${role}')" />
+          <input id="${role}NoteInput" class="txt-input" value="${escapeHtml(parentNote)}" placeholder="${label} 한마디 (예: 6시 반쯤 도착 예정!)" onkeydown="if(event.key==='Enter')saveParentNote('${role}')" />
           <button class="btn-primary" onclick="saveParentNote('${role}')">저장</button>
         </div>
       </section>
@@ -1807,13 +1910,13 @@ function renderParentTab(role) {
           ${msgs.length ? msgs.map((m, i) => `
             <div class="q-item ${m.read?'done':''}" style="cursor:default;">
               <div class="q-left" style="flex:1;min-width:0;">
-                <span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;flex-shrink:0;">${m.sender}</span>
-                <span class="q-title" style="word-break:break-word;">${m.text}</span>
+                <span style="background:#EFF6FF;color:#1D4ED8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;flex-shrink:0;">${escapeHtml(m.sender)}</span>
+                <span class="q-title" style="word-break:break-word;">${escapeHtml(m.text)}</span>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-                <span style="font-size:11px;color:var(--muted);">${m.time}</span>
+                <span style="font-size:11px;color:var(--muted);">${escapeHtml(m.time)}</span>
                 <button class="btn-sm" onclick="toggleParentMsgRead('${role}',${i})">${m.read?'확인됨':'확인'}</button>
-                <button class="btn-sm" style="color:#EF4444;" onclick="deleteParentMsg('${role}',${i})">×</button>
+                <button class="btn-sm" style="color:#EF4444;" title="부모님 확인 후 삭제" onclick="deleteParentMsg('${role}',${i})">×</button>
               </div>
             </div>
           `).join('') : `<div style="font-size:13px;color:var(--muted);padding:4px 2px;">아직 남긴 쪽지가 없어요.</div>`}
@@ -1921,6 +2024,8 @@ function pinClear() {
 }
 
 async function changeFamilyPin() {
+  // Only reachable from an unlocked admin modal; otherwise ask the parent PIN first.
+  if (!adminUnlocked) { openAdminModal(); return; }
   const el = document.getElementById('newPinInput');
   const val = (el ? el.value : '').trim();
   if (!/^\d{4}$/.test(val)) {
@@ -1935,6 +2040,115 @@ async function changeFamilyPin() {
 }
 
 checkPinLock();
+
+// ==================== PARENT-ONLY ACTION GATE ====================
+// Asked on every parent action and never written to localStorage/sessionStorage,
+// so closing the prompt (or the admin modal) locks it again immediately.
+// It reuses the existing family_pin_hash (SHA-256), so a PIN change in the admin
+// modal applies to the very next gate.
+let parentPinBuf = '';
+let parentPinPending = null;
+let parentPinReqId = 0;
+let parentPinBusy = false;
+let adminUnlocked = false;
+
+function renderParentPinDots() {
+  document.querySelectorAll('#parentPinDots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < parentPinBuf.length));
+}
+
+function requestParentPin(action) {
+  const modal = document.getElementById('parentPinModal');
+  if (!modal) return;
+  parentPinPending = typeof action === 'function' ? action : null;
+  parentPinBuf = '';
+  parentPinBusy = false;
+  parentPinReqId += 1;
+  const errEl = document.getElementById('parentPinErr');
+  if (errEl) errEl.textContent = '';
+  renderParentPinDots();
+  modal.classList.add('open');
+}
+
+function closeParentPinModal() {
+  parentPinPending = null;
+  parentPinBuf = '';
+  parentPinBusy = false;
+  parentPinReqId += 1;
+  const modal = document.getElementById('parentPinModal');
+  if (modal) modal.classList.remove('open');
+  const errEl = document.getElementById('parentPinErr');
+  if (errEl) errEl.textContent = '';
+  renderParentPinDots();
+}
+
+function lockAdminSession() {
+  adminUnlocked = false;
+}
+
+function ensureAdminUnlocked(run) {
+  if (adminUnlocked) { run(); return; }
+  requestParentPin(() => {
+    adminUnlocked = true;
+    renderAdminModal();
+    run();
+  });
+}
+
+function parentPinPress(d) {
+  if (parentPinBusy) return;
+  const digit = String(d);
+  if (!/^[0-9]$/.test(digit)) return;
+  const modal = document.getElementById('parentPinModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  if (parentPinBuf.length >= 4) return;
+  parentPinBuf += digit;
+  const errEl = document.getElementById('parentPinErr');
+  if (errEl) errEl.textContent = '';
+  renderParentPinDots();
+  if (parentPinBuf.length === 4) {
+    parentPinBusy = true;
+    const entered = parentPinBuf;
+    const reqId = parentPinReqId;
+    sha256Hex(entered).then(h => {
+      // Ignore if the prompt was cancelled or replaced while hashing.
+      if (reqId !== parentPinReqId) return;
+      parentPinBusy = false;
+      if (h === getTargetPinHash()) {
+        const action = parentPinPending;
+        parentPinPending = null;
+        parentPinBuf = '';
+        parentPinReqId += 1;
+        modal.classList.remove('open');
+        renderParentPinDots();
+        if (typeof action === 'function') action();
+      } else {
+        parentPinBuf = '';
+        if (errEl) errEl.textContent = '비밀번호가 맞지 않아요';
+        setTimeout(renderParentPinDots, 250);
+      }
+    }).catch(() => {
+      if (reqId !== parentPinReqId) return;
+      parentPinBusy = false;
+      parentPinBuf = '';
+      if (errEl) errEl.textContent = '확인에 실패했어요. 다시 눌러 주세요';
+      setTimeout(renderParentPinDots, 250);
+    });
+  }
+}
+
+function parentPinBack() {
+  if (parentPinBusy) return;
+  parentPinBuf = parentPinBuf.slice(0, -1);
+  renderParentPinDots();
+}
+
+function parentPinClear() {
+  if (parentPinBusy) return;
+  parentPinBuf = '';
+  const errEl = document.getElementById('parentPinErr');
+  if (errEl) errEl.textContent = '';
+  renderParentPinDots();
+}
 
 // ==================== SUPABASE REALTIME SYNC ====================
 (function initSupabaseSync() {
