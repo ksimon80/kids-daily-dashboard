@@ -77,7 +77,9 @@
     border: 2px solid var(--border); background: var(--card); color: var(--text);
     border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 700;
     cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s;
+    min-height: 44px;
   }
+  .kid-btn:active { transform: scale(0.97); }
   .kid-btn.active {
     border-color: var(--primary); background: var(--soft-blue); color: #1D4ED8;
     box-shadow: 0 2px 8px rgba(59,130,246,0.18);
@@ -87,6 +89,7 @@
   .btn-gear {
     border: 1.5px solid var(--border); background: var(--card); color: var(--text);
     border-radius: 12px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    min-height: 44px;
   }
   .btn-gear:active { transform: scale(0.97); }
 
@@ -191,7 +194,9 @@
     border: 1.5px solid var(--border); background: var(--card); color: var(--muted);
     border-radius: 14px; padding: 9px 13px; font-size: 14px; font-weight: 700;
     cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s;
+    min-height: 44px; display: inline-flex; align-items: center;
   }
+  .app-shell.overview-mode .menu-tab.kid-only { display: none; }
   .menu-tab.active {
     background: #1E293B; color: #FFFFFF; border-color: #1E293B;
   }
@@ -227,7 +232,7 @@
   .q-item {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 10px 12px; cursor: pointer; transition: all 0.12s;
+    padding: 10px 12px; cursor: pointer; transition: all 0.12s; min-height: 44px;
   }
   .q-item.done { background: #F0FDF4; border-color: #86EFAC; }
   .q-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -373,6 +378,89 @@
     font-size: 13px; font-weight: 700; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
   }
   .toast.show { opacity: 1; }
+
+  /* ===== 3명 한눈에 보기 ===== */
+  .app-shell.overview-mode { grid-template-columns: minmax(0, 1fr); }
+  .app-shell.overview-mode #statusCard,
+  .app-shell.overview-mode #sidebarCol { display: none; }
+  .overview-hint {
+    font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 4px 2px;
+  }
+  .overview-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 859px) {
+    .overview-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  .ov-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  }
+  .ov-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ov-head-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
+  .ov-head-main:active { transform: scale(0.99); }
+  .ov-avatar {
+    width: 58px; height: 58px; border-radius: 18px; background: #FFFBEB;
+    border: 2px solid #FDE68A; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative;
+  }
+  .ov-avatar .lv-badge { font-size: 10px; padding: 1px 7px; bottom: -7px; }
+  .ov-info { flex: 1; min-width: 0; }
+  .ov-name-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .ov-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; line-height: 1.15; margin: 0; }
+  .ov-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .ov-xp { margin-top: 5px; }
+  .ov-xp .xp-label { font-size: 11px; margin-bottom: 3px; }
+  .ov-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ov-stat {
+    background: rgba(255,255,255,0.9); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 6px 4px; text-align: center; min-width: 0;
+  }
+  .ov-stat .s-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .ov-stat .s-val { font-size: 14px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
+  .ov-tree {
+    background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 12px;
+    padding: 6px 10px; font-size: 12px; font-weight: 700; color: #166534;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .ov-prog .xp-fill { background: linear-gradient(90deg, #4ADE80, #22C55E); }
+  .ov-group { display: flex; flex-direction: column; gap: 5px; }
+  .ov-glabel {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 800; color: #475569; padding: 0 2px;
+  }
+  .ov-glabel .cnt { color: var(--muted); font-weight: 700; }
+  .ov-empty { font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 2px 2px 4px; }
+  .ov-qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+  .ov-q {
+    appearance: none; font: inherit; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    min-height: 44px; padding: 5px 6px;
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px;
+    color: var(--text); transition: all 0.12s;
+  }
+  .ov-q:active { transform: scale(0.98); }
+  .ov-q.done { background: #F0FDF4; border-color: #86EFAC; }
+  .ov-qbox {
+    width: 20px; height: 20px; border-radius: 6px; border: 2px solid #94A3B8;
+    background: #FFF; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 12px; font-weight: 800; color: #FFF; line-height: 1;
+  }
+  .ov-q.done .ov-qbox { background: #22C55E; border-color: #22C55E; }
+  .ov-qmid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .ov-qtxt { font-size: 12px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; word-break: keep-all; }
+  .ov-q.done .ov-qtxt { text-decoration: line-through; color: var(--muted); }
+  .ov-qrw { font-size: 10px; font-weight: 700; color: #0284C7; white-space: nowrap; }
+  .ov-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ov-actions button {
+    flex: 1 1 68px; min-height: 44px; min-width: 0;
+    border: 1.5px solid var(--border); background: #F8FAFC; color: var(--text);
+    border-radius: 12px; padding: 6px 4px; font-size: 12px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ov-actions button:active { transform: scale(0.96); background: var(--soft-blue); }
 </style>
 </head>
 <body>
@@ -402,7 +490,7 @@
   </div>
 </div>
 <div class="sync-badge" id="syncBadge">☁️ 연결 중...</div>
-<div class="app-shell">
+<div class="app-shell" id="appShell">
   <!-- LEFT MAIN COLUMN -->
   <div class="main-col">
     <div class="top-bar">
@@ -415,11 +503,11 @@
 
     <!-- 5 Menu Tabs -->
     <nav class="menu-tabs" id="menuTabs">
-      <button class="menu-tab active" data-tab="quests" onclick="switchTab('quests')">✅ 퀘스트</button>
-      <button class="menu-tab" data-tab="playground" onclick="switchTab('playground')">🕹️ 놀이터</button>
-      <button class="menu-tab" data-tab="shop" onclick="switchTab('shop')">🎮 교환소</button>
-      <button class="menu-tab" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
-      <button class="menu-tab" data-tab="timetable" onclick="switchTab('timetable')">📅 시간표</button>
+      <button class="menu-tab active kid-only" data-tab="quests" onclick="switchTab('quests')">✅ 퀘스트</button>
+      <button class="menu-tab kid-only" data-tab="playground" onclick="switchTab('playground')">🕹️ 놀이터</button>
+      <button class="menu-tab kid-only" data-tab="shop" onclick="switchTab('shop')">🎮 교환소</button>
+      <button class="menu-tab kid-only" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
+      <button class="menu-tab kid-only" data-tab="timetable" onclick="switchTab('timetable')">📅 시간표</button>
       <button class="menu-tab" data-tab="dad" onclick="switchTab('dad')">👨 아빠는 지금</button>
       <button class="menu-tab" data-tab="mom" onclick="switchTab('mom')">👩 엄마는 지금</button>
     </nav>
@@ -429,7 +517,7 @@
   </div>
 
   <!-- RIGHT FIXED SIDEBAR -->
-  <aside class="sidebar-col">
+  <aside class="sidebar-col" id="sidebarCol">
     <section class="card" id="readingTreeCard"></section>
     <section class="card">
       <h2 class="card-title">📜 우리 집 규칙</h2>
@@ -470,8 +558,22 @@ function todayKey() {
 
 let activeKid = localStorage.getItem('active_kid') || 'ijun';
 if (!KIDS_PROFILES[activeKid]) activeKid = 'ijun';
+let viewMode = 'all'; // 'all' = 3명 한눈에 보기 (기본), 'kid' = 개별 보기
+try {
+  const savedView = sessionStorage.getItem('dash_view_mode');
+  if (savedView === 'kid' || savedView === 'all') viewMode = savedView;
+} catch (e) {}
 let currentTab = 'quests';
 let affirmIdx = 0;
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function kKey(suffix, kid = activeKid) {
   return `kid_${kid}_${suffix}`;
@@ -520,16 +622,40 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
 }
 
-function addReward(gemsDelta, xpDelta) {
-  const st = getKidState();
-  setNum('gems', st.gems + gemsDelta);
-  setNum('xp', st.xp + xpDelta);
+function addReward(gemsDelta, xpDelta, kid = activeKid) {
+  const st = getKidState(kid);
+  setNum('gems', st.gems + gemsDelta, kid);
+  setNum('xp', st.xp + xpDelta, kid);
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  try { sessionStorage.setItem('dash_view_mode', mode); } catch (e) {}
 }
 
 function selectKid(id) {
+  if (!KIDS_PROFILES[id]) return;
   activeKid = id;
   localStorage.setItem('active_kid', id);
+  setViewMode('kid');
+  if (currentTab === 'dad' || currentTab === 'mom') currentTab = 'quests';
   renderAll();
+}
+
+function selectOverview() {
+  setViewMode('all');
+  currentTab = 'quests';
+  renderAll();
+}
+
+function goKidTab(kid, tab) {
+  if (!KIDS_PROFILES[kid]) return;
+  activeKid = kid;
+  localStorage.setItem('active_kid', kid);
+  setViewMode('kid');
+  currentTab = tab;
+  renderAll();
+  window.scrollTo(0, 0);
 }
 
 function switchTab(tab) {
@@ -541,8 +667,12 @@ function switchTab(tab) {
 // ==================== RENDER TOP & STATUS ====================
 function renderKidTabs() {
   const el = document.getElementById('kidTabs');
-  el.innerHTML = Object.values(KIDS_PROFILES).map(p => `
-    <button class="kid-btn ${p.id === activeKid ? 'active' : ''}" onclick="selectKid('${p.id}')">
+  el.innerHTML = `
+    <button class="kid-btn ${viewMode === 'all' ? 'active' : ''}" onclick="selectOverview()">
+      <span>👨‍👩‍👧‍👦 한눈에 보기</span>
+    </button>
+  ` + Object.values(KIDS_PROFILES).map(p => `
+    <button class="kid-btn ${viewMode === 'kid' && p.id === activeKid ? 'active' : ''}" onclick="selectKid('${p.id}')">
       <span>${p.name}</span>
       <span class="kid-grade" style="background:${p.badgeColor};color:${p.badgeText}">${p.grade}</span>
     </button>
@@ -571,6 +701,7 @@ function getAllTodayQuestItems(st) {
 }
 
 function renderStatusCard() {
+  if (viewMode !== 'kid') return;
   const prof = KIDS_PROFILES[activeKid];
   const st = getKidState();
   const level = Math.floor(st.xp / 100) + 1;
@@ -646,9 +777,110 @@ function nextAffirmation() {
   renderStatusCard();
 }
 
+// ==================== TAB 0: 3명 한눈에 보기 ====================
+function renderKidOverviewCard(prof) {
+  const kid = prof.id;
+  const st = getKidState(kid);
+  const level = Math.floor(st.xp / 100) + 1;
+  const xpInLv = st.xp % 100;
+  const qGroups = getAllTodayQuestItems(st);
+  const morningItems = qGroups.morning.map(m => ({ id: m.id, title: m.label, gems: m.gems, xp: m.xp }));
+  const allItems = [...morningItems, ...qGroups.academies, ...qGroups.study, ...qGroups.evening];
+  const checked = new Set(st.quests.checked);
+  const doneCount = allItems.filter(q => checked.has(q.id)).length;
+  const totalQ = allItems.length;
+  const pct = totalQ ? Math.round((doneCount / totalQ) * 100) : 0;
+  const bookCount = st.books.length;
+  const toGift = 5 - (bookCount % 5);
+
+  const questBtn = (q) => {
+    const done = checked.has(q.id);
+    return `
+      <button type="button" class="ov-q ${done ? 'done' : ''}" aria-pressed="${done}" onclick="toggleQuest('${q.id}', ${q.gems}, ${q.xp}, '${kid}')">
+        <span class="ov-qbox">${done ? '✓' : ''}</span>
+        <span class="ov-qmid">
+          <span class="ov-qtxt">${escapeHtml(q.title)}</span>
+          <span class="ov-qrw">+${q.gems}💎 · +${q.xp}XP</span>
+        </span>
+      </button>`;
+  };
+  const group = (label, icon, items, emptyText) => {
+    const doneInGroup = items.filter(q => checked.has(q.id)).length;
+    return `
+      <div class="ov-group">
+        <div class="ov-glabel"><span>${icon} ${label}</span><span class="cnt">${doneInGroup}/${items.length}</span></div>
+        ${items.length
+          ? `<div class="ov-qgrid">${items.map(questBtn).join('')}</div>`
+          : `<div class="ov-empty">${emptyText || '오늘 일정 없음'}</div>`}
+      </div>`;
+  };
+
+  return `
+    <section class="ov-card" style="border-top:5px solid ${prof.badgeText};">
+      <div class="ov-head">
+        <div class="ov-head-main" onclick="goKidTab('${kid}', 'quests')" title="${prof.name} 자세히 보기">
+          <div class="ov-avatar">
+            ${renderPokemonSVG(st.repPoke, 46)}
+            <span class="lv-badge">Lv.${level}</span>
+          </div>
+          <div class="ov-info">
+            <div class="ov-name-row">
+              <h2 class="ov-name">${prof.name}</h2>
+              <span class="kid-grade" style="background:${prof.badgeColor};color:${prof.badgeText}">${prof.grade}</span>
+            </div>
+            <div class="ov-sub">${prof.targetTime} 출발 목표</div>
+            <div class="ov-xp">
+              <div class="xp-label"><span>누적 ${st.xp} XP</span><span>다음 레벨까지 ${100 - xpInLv} XP</span></div>
+              <div class="xp-bar"><div class="xp-fill" style="width:${xpInLv}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ov-stats">
+        <div class="ov-stat"><div class="s-lbl">보석</div><div class="s-val" style="color:#0284C7;">💎 ${st.gems}</div></div>
+        <div class="ov-stat"><div class="s-lbl">옐로카드</div><div class="s-val" style="color:#B45309;">🟨 ${st.yellow}/3</div></div>
+        <div class="ov-stat"><div class="s-lbl">레벨</div><div class="s-val" style="color:#7C3AED;">Lv.${level}</div></div>
+      </div>
+
+      <div class="ov-tree">
+        <span>🌳 독서 나무 ${bookCount}권</span>
+        <span>다음 선물까지 ${toGift}권</span>
+      </div>
+
+      <div class="ov-prog">
+        <div class="xp-label"><span>오늘 퀘스트 ${doneCount}/${totalQ} ${st.quests.allClear ? '🌟' : ''}</span><span>${pct}%</span></div>
+        <div class="xp-bar"><div class="xp-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      ${group('아침 준비', '🌞', morningItems)}
+      ${group('오늘 학원', '🏫', qGroups.academies, '오늘은 등록된 학원 일정이 없어요')}
+      ${group('방과후 공부', '✏️', qGroups.study)}
+      ${group('저녁 마무리', '🌙', qGroups.evening)}
+
+      <div class="ov-actions">
+        <button type="button" onclick="goKidTab('${kid}', 'playground')">🕹️ 놀이터</button>
+        <button type="button" onclick="goKidTab('${kid}', 'shop')">🎮 교환소</button>
+        <button type="button" onclick="goKidTab('${kid}', 'pokemon')">🏡 포켓몬</button>
+        <button type="button" onclick="goKidTab('${kid}', 'timetable')">📅 시간표</button>
+      </div>
+    </section>`;
+}
+
+function renderOverview() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="overview-hint">카드에서 바로 체크하면 그 아이의 퀘스트에 저장돼요 · 이름을 누르면 그 아이 화면으로 이동해요</div>
+      <div class="overview-grid">
+        ${Object.values(KIDS_PROFILES).map(renderKidOverviewCard).join('')}
+      </div>
+    </div>`;
+}
+
 // ==================== TAB 1: QUESTS ====================
-function toggleQuest(id, gems, xp) {
-  const st = getKidState();
+function toggleQuest(id, gems, xp, kid) {
+  if (kid === undefined) kid = activeKid;
+  const st = getKidState(kid);
   const tKey = `quests_${todayKey()}`;
   const checked = new Set(st.quests.checked);
   let gDelta = 0, xDelta = 0;
@@ -680,8 +912,8 @@ function toggleQuest(id, gems, xp) {
     showToast(`완료! +${gems}💎 +${xp}XP`);
   }
 
-  setJSON(tKey, { checked: Array.from(checked), allClear });
-  addReward(gDelta, xDelta);
+  setJSON(tKey, { checked: Array.from(checked), allClear }, kid);
+  addReward(gDelta, xDelta, kid);
   renderStatusCard();
   renderTab();
 }
@@ -1594,6 +1826,10 @@ function renderParentTab(role) {
 // ==================== RENDER ORCHESTRATOR ====================
 function renderTab() {
   const el = document.getElementById('tabContent');
+  if (viewMode === 'all' && currentTab !== 'dad' && currentTab !== 'mom') {
+    el.innerHTML = renderOverview();
+    return;
+  }
   if (currentTab === 'quests') el.innerHTML = renderQuestsTab();
   else if (currentTab === 'playground') el.innerHTML = renderPlaygroundTab();
   else if (currentTab === 'shop') el.innerHTML = renderShopTab();
@@ -1604,10 +1840,20 @@ function renderTab() {
 }
 
 function renderAll() {
+  const shell = document.getElementById('appShell');
+  const overview = viewMode === 'all';
+  if (shell) shell.classList.toggle('overview-mode', overview);
+  document.querySelectorAll('.menu-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
   renderKidTabs();
-  renderStatusCard();
-  renderTab();
-  renderReadingTree();
+  if (overview) {
+    document.getElementById('statusCard').innerHTML = '';
+    document.getElementById('readingTreeCard').innerHTML = '';
+    renderTab();
+  } else {
+    renderStatusCard();
+    renderTab();
+    renderReadingTree();
+  }
 }
 
 renderAll();
