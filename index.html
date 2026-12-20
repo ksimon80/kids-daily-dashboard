@@ -729,6 +729,27 @@
   .cal-wb-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; word-break: keep-all; }
   .cal-wb-arrow { color: var(--muted); font-weight: 800; }
   .cal-wb-none { margin-top: 10px; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 2px; }
+
+  /* ===== 이준이에게 FaceTime 통화 (부모 탭) ===== */
+  .ijun-ft-box {
+    background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .ijun-ft-title { font-size: 12.5px; font-weight: 800; color: #166534; margin-bottom: 6px; }
+  .ijun-ft-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .btn-ijun-ft {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; padding: 9px 14px; border-radius: 12px;
+    background: #16A34A; color: #FFFFFF; text-decoration: none;
+    font-size: 14px; font-weight: 800; flex: 1 1 auto; text-align: center;
+  }
+  .btn-ijun-ft:active { transform: scale(0.98); background: #15803D; }
+  .ijun-ft-edit {
+    min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    border: 1.5px solid #BBF7D0; background: #FFFFFF; color: #166534; font-weight: 800;
+  }
+  .ijun-ft-edit:active { transform: scale(0.97); background: #DCFCE7; }
+  .ijun-ft-sub { font-size: 11.5px; color: #15803D; font-weight: 600; margin-top: 6px; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -957,12 +978,14 @@ function selectKid(id) {
   localStorage.setItem('active_kid', id);
   setViewMode('kid');
   if (currentTab === 'dad' || currentTab === 'mom') currentTab = 'quests';
+  ijunFaceTimeEditing = false;
   renderAll();
 }
 
 function selectOverview() {
   setViewMode('all');
   currentTab = 'quests';
+  ijunFaceTimeEditing = false;
   renderAll();
 }
 
@@ -979,6 +1002,7 @@ function goKidTab(kid, tab) {
 
 function switchTab(tab) {
   if (tab === 'calendar') calView = null;
+  ijunFaceTimeEditing = false;
   currentTab = tab;
   document.querySelectorAll('.menu-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   renderTab();
@@ -2408,6 +2432,59 @@ function toIntlKrPhone(num) {
   return digits;
 }
 
+// ==================== 이준이에게 FaceTime 통화 (ijun_facetime) ====================
+// Stored in localStorage 'ijun_facetime' (auto-synced through Supabase kv_sync).
+// Accepts an Apple ID email as-is, or a phone number converted to +82 for FaceTime audio.
+let ijunFaceTimeEditing = false;
+
+function normalizeIjunFaceTimeAddr(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s || s.length > 120) return '';
+  if (s.includes('@')) {
+    // Apple ID email: only safe email characters (no quotes/angle brackets/colons).
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s)) return '';
+    return s;
+  }
+  const digits = s.replace(/[\s()-]/g, '');
+  if (!/^\+?\d{9,15}$/.test(digits)) return '';
+  return toIntlKrPhone(digits);
+}
+
+function getIjunFaceTimeAddr() {
+  return normalizeIjunFaceTimeAddr(localStorage.getItem('ijun_facetime') || '');
+}
+
+function editIjunFaceTime() {
+  // Editing an existing contact asks the parent PIN first.
+  requestParentPin(() => {
+    ijunFaceTimeEditing = true;
+    renderTab();
+  });
+}
+
+function cancelIjunFaceTimeEdit() {
+  ijunFaceTimeEditing = false;
+  renderTab();
+}
+
+function saveIjunFaceTime() {
+  const inp = document.getElementById('ijunFaceTimeInput');
+  const raw = ((inp && inp.value) || '').trim().slice(0, 120);
+  if (!normalizeIjunFaceTimeAddr(raw)) {
+    showToast('이준이 Apple ID 이메일이나 전화번호를 정확히 넣어 주세요');
+    return;
+  }
+  const doSave = () => {
+    localStorage.setItem('ijun_facetime', raw);
+    ijunFaceTimeEditing = false;
+    showToast('📞 이준이 FaceTime 연락처가 저장되었어요!');
+    renderTab();
+  };
+  // Editing was already unlocked by the parent PIN; first-time save asks now.
+  if (ijunFaceTimeEditing) { doSave(); return; }
+  requestParentPin(doSave);
+}
+
 function renderParentTab(role) {
   const isDad = role === 'dad';
   const label = isDad ? '아빠' : '엄마';
@@ -2447,6 +2524,43 @@ function renderParentTab(role) {
   const promptMsg = encodeURIComponent(`우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 도착했어요! 확인해 주세요.`);
   const askBanners = askBannerHtml(role);
 
+  // 이준이에게 FaceTime 통화 (both dad & mom tabs): link when saved, PIN-gated input when not.
+  const ijunFtRaw = String(localStorage.getItem('ijun_facetime') || '').trim().slice(0, 120);
+  const ijunFtAddr = normalizeIjunFaceTimeAddr(ijunFtRaw);
+  const ijunFtHint = `<div class="ijun-ft-sub">🔒 이준이 패드의 Apple ID 이메일이나 전화번호(010...)를 저장하면 바로 통화 버튼이 생겨요</div>`;
+  let ijunFaceTimeBlock;
+  if (ijunFtAddr && !ijunFaceTimeEditing) {
+    ijunFaceTimeBlock = `
+      <div class="ijun-ft-box">
+        <div class="ijun-ft-row">
+          <a href="facetime-audio:${escapeHtml(ijunFtAddr)}" class="btn-ijun-ft">🎧 이준이에게 FaceTime 통화</a>
+          <button type="button" class="btn-sm ijun-ft-edit" onclick="editIjunFaceTime()">수정</button>
+        </div>
+        <div class="ijun-ft-sub">${escapeHtml(ijunFtAddr)}</div>
+      </div>`;
+  } else if (ijunFtAddr && ijunFaceTimeEditing) {
+    ijunFaceTimeBlock = `
+      <div class="ijun-ft-box">
+        <div class="ijun-ft-title">🎧 이준이에게 FaceTime 통화 · 연락처 수정</div>
+        <div class="input-row">
+          <input id="ijunFaceTimeInput" class="txt-input" type="text" maxlength="120" autocomplete="off" value="${escapeHtml(ijunFtRaw)}" placeholder="이준이 Apple ID 이메일 또는 번호" onkeydown="if(event.key==='Enter')saveIjunFaceTime()" />
+          <button type="button" class="btn-primary" onclick="saveIjunFaceTime()">저장</button>
+          <button type="button" class="btn-sm" onclick="cancelIjunFaceTimeEdit()">취소</button>
+        </div>
+        <div class="ijun-ft-sub">Apple ID 이메일이면 그대로, 전화번호(010...)면 자동으로 +82로 바꿔요</div>
+      </div>`;
+  } else {
+    ijunFaceTimeBlock = `
+      <div class="ijun-ft-box">
+        <div class="ijun-ft-title">🎧 이준이에게 FaceTime 통화</div>
+        <div class="input-row">
+          <input id="ijunFaceTimeInput" class="txt-input" type="text" maxlength="120" autocomplete="off" placeholder="이준이 Apple ID 이메일 또는 번호" onkeydown="if(event.key==='Enter')saveIjunFaceTime()" />
+          <button type="button" class="btn-primary" onclick="saveIjunFaceTime()">저장</button>
+        </div>
+        ${ijunFtHint}
+      </div>`;
+  }
+
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
       ${askBanners}
@@ -2482,6 +2596,7 @@ function renderParentTab(role) {
           <h2 class="card-title" style="margin:0;">💌 ${label}에게 쪽지 · 알림</h2>
           ${callBtn}
         </div>
+        ${ijunFaceTimeBlock}
         <div class="input-row" style="margin-bottom:8px;">
           <select id="${role}MsgSender" class="txt-input" style="flex:0 0 auto;width:88px;">
             <option value="이준">이준</option>
