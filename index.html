@@ -378,22 +378,35 @@
     background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
     padding: 6px 10px; line-height: 1.4;
   }
-  /* 정적 prompt: 링크 (피클 채팅으로 바로 묻기) — 아빠/엄마 탭에서만 보임 */
+  /* 정적 prompt: 링크 (피클 채팅으로 바로 묻기/요청) — 아빠/엄마 탭에서만 보임 */
   .ask-pickle-bar { display: none; }
-  .ask-pickle-bar.show { display: flex; }
+  .ask-pickle-bar.show { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
   .ask-pickle-bar .btn-ask-pickle { display: none; }
   .ask-pickle-bar.show[data-tab="dad"] .btn-ask-pickle[data-ask="dad"],
   .ask-pickle-bar.show[data-tab="mom"] .btn-ask-pickle[data-ask="mom"] { display: inline-flex; }
   .btn-ask-pickle {
-    width: 100%; min-height: 48px; padding: 10px 16px;
+    width: 100%; min-height: 48px; padding: 10px 10px;
     align-items: center; justify-content: center; gap: 6px;
-    border-radius: 16px; text-decoration: none;
+    border-radius: 16px; text-decoration: none; text-align: center; line-height: 1.25;
     background: linear-gradient(135deg, #8B5CF6, #6366F1); color: #FFFFFF;
-    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
     box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
     cursor: pointer;
   }
   .btn-ask-pickle:active { transform: scale(0.98); background: #6366F1; }
+  .btn-ask-pickle.btn-ask-loc {
+    background: linear-gradient(135deg, #0EA5E9, #2563EB);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+  }
+  .btn-ask-pickle.btn-ask-loc:active { background: #2563EB; }
+  /* 부모님용 GPS 업로드 버튼 (부모 비밀번호 확인 후 동작) */
+  .btn-parent-gps {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    border: 1.5px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8;
+    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .btn-parent-gps:active { transform: scale(0.97); background: #DBEAFE; }
   .sync-badge {
     position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 90; background: rgba(255,255,255,0.92); border: 1px solid #E2E8F0;
@@ -544,10 +557,12 @@
       <button class="menu-tab" data-tab="mom" onclick="switchTab('mom')">👩 엄마는 지금</button>
     </nav>
 
-    <!-- 「지금 뭐해요?」 정적 prompt: 링크 (JS로 조립하지 않은 고정 <a>) · 아빠/엄마 탭에서만 보임 -->
+    <!-- 아이들이 누르는 요청 버튼: 정적 prompt: 링크 (JS로 조립하지 않은 고정 <a>) · 아빠/엄마 탭에서만 보임 -->
     <div class="ask-pickle-bar" id="askPickleBar">
-      <a class="btn-ask-pickle" data-ask="dad" href="prompt:우리 집 대시보드에서 아빠 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 아빠 지금 뭐해요?</a>
-      <a class="btn-ask-pickle" data-ask="mom" href="prompt:우리 집 대시보드에서 엄마 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 엄마 지금 뭐해요?</a>
+      <a class="btn-ask-pickle" data-ask="dad" data-kind="ask" href="prompt:우리 집 대시보드에서 아빠 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 아빠 지금 뭐해요?</a>
+      <a class="btn-ask-pickle" data-ask="mom" data-kind="ask" href="prompt:우리 집 대시보드에서 엄마 지금 뭐해요? 일하는 중, 집으로 출발 같은 상태를 알려달라고 전해줘">💬 엄마 지금 뭐해요?</a>
+      <a class="btn-ask-pickle btn-ask-loc" data-ask="dad" data-kind="loc" href="prompt:우리 집 대시보드에서 아빠 지금 어디 계신지 지도 위치 공유해달라고 전해줘">📍 위치 알려주세요</a>
+      <a class="btn-ask-pickle btn-ask-loc" data-ask="mom" data-kind="loc" href="prompt:우리 집 대시보드에서 엄마 지금 어디 계신지 지도 위치 공유해달라고 전해줘">📍 위치 알려주세요</a>
     </div>
 
     <!-- Tab Body -->
@@ -1868,7 +1883,7 @@ function renderParentTab(role) {
         <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:none;">지도 앱에서 열기 →</a>
       </div>
     `
-    : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;">아직 공유된 위치가 없어요. ${label}가 아래 버튼을 누르면 지도에 위치가 떠요!</div>`;
+    : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;">아직 공유된 위치가 없어요. 아이가 위의 <b>📍 위치 알려주세요</b>를 누르거나 부모님이 <b>📍 내 위치 올리기(부모님용)</b> 버튼을 누르면 지도에 위치가 떠요!</div>`;
 
   const callBtn = phone
     ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1884,7 +1899,7 @@ function renderParentTab(role) {
 
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <div class="parent-lock-hint">🔒 상태·한마디·위치·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 전화·FaceTime은 누구나 할 수 있어요</div>
+      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅으로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 전화·FaceTime은 누구나 할 수 있어요</div>
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h2 class="card-title" style="margin:0;">${emoji} ${label}는 지금</h2>
@@ -1905,8 +1920,9 @@ function renderParentTab(role) {
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <h2 class="card-title" style="margin:0;">📍 ${label} 위치</h2>
-          <button class="btn-primary" onclick="updateParentLocation('${role}')">📍 지금 내 위치 공유하기</button>
+          <button type="button" class="btn-parent-gps" title="부모님 확인(4자리 비밀번호) 후 이 기기의 위치를 지도에 올려요" onclick="updateParentLocation('${role}')">📍 내 위치 올리기 (부모님용)</button>
         </div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;">🔒 부모님용 · 아이가 위치를 요청하면 이 버튼으로 지금 계신 곳을 올려주세요</div>
         ${mapBlock}
       </section>
 
