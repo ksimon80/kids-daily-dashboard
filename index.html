@@ -399,6 +399,37 @@
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
   }
   .btn-ask-pickle.btn-ask-loc:active { background: #2563EB; }
+  /* 실시간 요청 배너 (독립 웹앱에서는 prompt: 대신 대시보드에 저장해 표시) */
+  .ask-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(135deg, #FEF3C7, #FFEDD5);
+    border: 2px solid #F59E0B; border-radius: 16px;
+    padding: 12px 14px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+    animation: askBannerPulse 1.6s ease-in-out infinite;
+  }
+  .ask-banner.loc {
+    background: linear-gradient(135deg, #DBEAFE, #E0F2FE);
+    border-color: #3B82F6; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.18);
+  }
+  .ask-banner-text {
+    font-size: 14.5px; font-weight: 800; color: #78350F; line-height: 1.35; word-break: keep-all; min-width: 0;
+  }
+  .ask-banner.loc .ask-banner-text { color: #1E3A8A; }
+  .ask-banner-time {
+    font-size: 12px; font-weight: 700; color: #92400E; opacity: .85; margin-left: 4px; white-space: nowrap;
+  }
+  .ask-banner.loc .ask-banner-time { color: #1D4ED8; }
+  .ask-banner-ok {
+    flex-shrink: 0; min-height: 44px; min-width: 56px; padding: 8px 12px;
+    border: none; border-radius: 12px; background: #F59E0B; color: #FFFFFF;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .ask-banner.loc .ask-banner-ok { background: #3B82F6; }
+  .ask-banner-ok:active { transform: scale(0.97); filter: brightness(0.95); }
+  @keyframes askBannerPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.012); }
+  }
   /* 부모님용 GPS 업로드 버튼 (부모 비밀번호 확인 후 동작) */
   .btn-parent-gps {
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -1746,6 +1777,7 @@ function setParentStatus(role, id) {
   requestParentPin(() => {
     localStorage.setItem(`${role}_status`, id);
     localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
+    clearAskRequest(role, 'status');
     showToast(`${role === 'dad' ? '아빠' : '엄마'} 상태가 업데이트되었어요!`);
     renderTab();
   });
@@ -1758,6 +1790,7 @@ function saveParentNote(role) {
   requestParentPin(() => {
     localStorage.setItem(`${role}_note`, txt);
     localStorage.setItem(`${role}_status_time`, `${todayKey()} ${nowTimeStr()}`);
+    clearAskRequest(role, 'status');
     showToast('한마디 저장 완료!');
     renderTab();
   });
@@ -1789,6 +1822,7 @@ function doUpdateParentLocation(role) {
     localStorage.setItem(`${role}_lat`, pos.coords.latitude.toFixed(6));
     localStorage.setItem(`${role}_lng`, pos.coords.longitude.toFixed(6));
     localStorage.setItem(`${role}_loc_time`, `${todayKey()} ${nowTimeStr()}`);
+    clearAskRequest(role, 'loc');
     showToast(`📍 ${role === 'dad' ? '아빠' : '엄마'} 위치가 지도에 공유되었어요!`);
     renderTab();
   };
@@ -1898,7 +1932,6 @@ function renderParentTab(role) {
   const callBtn = phone
     ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
          <a href="facetime-audio:${escapeHtml(ftPhone)}" class="btn-primary" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
-         <a href="tel:${escapeHtml(phone)}" class="btn-sm" style="text-decoration:none;background:#F1F5F9;color:var(--text);">📞 일반 전화</a>
        </div>`
     : `<div style="display:flex;gap:6px;align-items:center;">
          <input id="momPhoneInput" class="txt-input" style="width:130px;padding:6px 8px;font-size:12px;" placeholder="엄마 번호 010..." />
@@ -1906,10 +1939,12 @@ function renderParentTab(role) {
        </div>`;
 
   const promptMsg = encodeURIComponent(`우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 도착했어요! 확인해 주세요.`);
+  const askBanners = askBannerHtml(role);
 
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅으로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 전화·FaceTime은 누구나 할 수 있어요</div>
+      ${askBanners}
+      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅으로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 FaceTime은 누구나 할 수 있어요</div>
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h2 class="card-title" style="margin:0;">${emoji} ${label}는 지금</h2>
@@ -1973,6 +2008,89 @@ function renderParentTab(role) {
     </div>
   `;
 }
+
+// ==================== REAL-TIME ASK REQUESTS ====================
+// prompt: links only open the Pickle chat inside the Pickle mini-app. In a standalone
+// browser (GitHub Pages / localhost) the browser cannot open prompt: and shows
+// "주소가 유효하지 않습니다", so there we save the request in localStorage (auto-synced
+// through Supabase kv_sync) and show a banner in the dad/mom tab instead.
+const isExternalWebApp = () => location.hostname === 'ksimon80.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+const ASK_REQUEST_TEXT = {
+  dad: { status: '아이들이 아빠 지금 뭐해요? 물어봤어요!', loc: '아이들이 아빠 위치를 궁금해해요!' },
+  mom: { status: '아이들이 엄마 지금 뭐해요? 물어봤어요!', loc: '아이들이 엄마 위치를 궁금해해요!' }
+};
+
+function askKey(role, kind) {
+  return `${role}_ask_${kind === 'loc' ? 'loc' : 'status'}`;
+}
+
+function saveAskRequest(role, kind) {
+  if (role !== 'dad' && role !== 'mom') return;
+  const k = kind === 'loc' ? 'loc' : 'status';
+  localStorage.setItem(askKey(role, k), JSON.stringify({ text: ASK_REQUEST_TEXT[role][k], time: nowTimeStr() }));
+}
+
+function readAskRequest(role, kind) {
+  const raw = localStorage.getItem(askKey(role, kind));
+  if (!raw) return null;
+  try {
+    const obj = JSON.parse(raw);
+    if (obj && obj.text) return { text: String(obj.text), time: obj.time ? String(obj.time) : '' };
+  } catch (e) {}
+  return null;
+}
+
+function clearAskRequest(role, kind) {
+  const key = askKey(role, kind);
+  try {
+    const cur = localStorage.getItem(key);
+    // Write '' instead of removeItem so kv_sync pushes the clear to the other devices too.
+    if (cur !== null && cur !== '') localStorage.setItem(key, '');
+  } catch (e) {}
+}
+
+function dismissAskRequest(role, kind) {
+  if (role !== 'dad' && role !== 'mom') return;
+  clearAskRequest(role, kind);
+  renderTab();
+}
+
+function askBannerHtml(role) {
+  const statusAsk = readAskRequest(role, 'status');
+  const locAsk = readAskRequest(role, 'loc');
+  const banner = (kind, icon, ask, cls) => `
+    <div class="ask-banner${cls}" role="status" data-ask-banner="${kind}">
+      <div class="ask-banner-text">${icon} ${escapeHtml(ask.text)}${ask.time ? `<span class="ask-banner-time">(${escapeHtml(ask.time)})</span>` : ''}</div>
+      <button type="button" class="ask-banner-ok" onclick="dismissAskRequest('${role}','${kind === 'loc' ? 'loc' : 'status'}')">확인</button>
+    </div>`;
+  let html = '';
+  if (statusAsk) html += banner('status', '🔔', statusAsk, '');
+  if (locAsk) html += banner('loc', '📍', locAsk, ' loc');
+  return html;
+}
+
+function handleAskPickleClick(e) {
+  if (!isExternalWebApp()) return; // Pickle mini-app: let the native prompt: link open the chat
+  e.preventDefault();
+  const a = (e.currentTarget && e.currentTarget.dataset) ? e.currentTarget : e.target;
+  if (!a || !a.dataset) return;
+  const role = a.dataset.ask === 'mom' ? 'mom' : (a.dataset.ask === 'dad' ? 'dad' : null);
+  if (!role) return;
+  const kind = a.dataset.kind === 'loc' ? 'loc' : 'status';
+  saveAskRequest(role, kind);
+  if (currentTab === role) renderTab();
+  const phrase = String((a.getAttribute && a.getAttribute('href')) || '').replace(/^prompt:/, '');
+  let copied = Promise.resolve(false);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      copied = Promise.resolve(navigator.clipboard.writeText(phrase)).then(() => true, () => false);
+    }
+  } catch (err) {}
+  copied.then(ok => showToast(ok ? '요청을 대시보드에 띄웠어요! (문구도 복사됨)' : '요청을 대시보드에 띄웠어요!'));
+}
+
+document.querySelectorAll('.btn-ask-pickle').forEach(a => a.addEventListener('click', handleAskPickleClick));
 
 // ==================== RENDER ORCHESTRATOR ====================
 function updateAskPickleBar() {
