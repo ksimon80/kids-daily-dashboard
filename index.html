@@ -1859,6 +1859,15 @@ function deleteParentMsg(role, idx) {
   });
 }
 
+// FaceTime audio needs the international form (+8210...) on Wi-Fi-only iPads,
+// while tel: keeps the local number. 01034286180 -> +821034286180
+function toIntlKrPhone(num) {
+  const digits = String(num || '').replace(/[^0-9+]/g, '');
+  if (digits.startsWith('+')) return digits;
+  if (digits.startsWith('0') && digits.length >= 9 && digits.length <= 11) return '+82' + digits.slice(1);
+  return digits;
+}
+
 function renderParentTab(role) {
   const isDad = role === 'dad';
   const label = isDad ? '아빠' : '엄마';
@@ -1871,6 +1880,7 @@ function renderParentTab(role) {
   const lng = localStorage.getItem(`${role}_lng`);
   const locTime = localStorage.getItem(`${role}_loc_time`) || '';
   const phone = isDad ? '01034286180' : (localStorage.getItem('mom_phone') || '');
+  const ftPhone = toIntlKrPhone(phone);
 
   let msgs = [];
   try { msgs = JSON.parse(localStorage.getItem(`${role}_messages`) || '[]'); } catch { msgs = []; }
@@ -1887,8 +1897,8 @@ function renderParentTab(role) {
 
   const callBtn = phone
     ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-         <a href="facetime-audio:${phone}" class="btn-primary" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
-         <a href="tel:${phone}" class="btn-sm" style="text-decoration:none;background:#F1F5F9;color:var(--text);">📞 일반 전화</a>
+         <a href="facetime-audio:${escapeHtml(ftPhone)}" class="btn-primary" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
+         <a href="tel:${escapeHtml(phone)}" class="btn-sm" style="text-decoration:none;background:#F1F5F9;color:var(--text);">📞 일반 전화</a>
        </div>`
     : `<div style="display:flex;gap:6px;align-items:center;">
          <input id="momPhoneInput" class="txt-input" style="width:130px;padding:6px 8px;font-size:12px;" placeholder="엄마 번호 010..." />
