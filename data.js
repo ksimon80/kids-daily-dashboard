@@ -78,8 +78,8 @@ const KIDS_PROFILES = {
 
 const MORNING_STEPS = [
   { id: 'm1', step: 'wake', label: '일어나기', sub: '이불 정리까지!', gems: 10, xp: 15, bg: '#FEF9C3' },
-  { id: 'm2', step: 'wash', label: '양치·세수', sub: '반짝반짝 깨끗하게', gems: 10, xp: 15, bg: '#E0F2FE' },
   { id: 'm3', step: 'meal', label: '아침밥', sub: '남기지 않고 냠냠', gems: 10, xp: 15, bg: '#FFEDD5' },
+  { id: 'm2', step: 'wash', label: '양치·세수', sub: '반짝반짝 깨끗하게', gems: 10, xp: 15, bg: '#E0F2FE' },
   { id: 'm4', step: 'school', label: '등교·등원', sub: '가방 메고 출발!', gems: 15, xp: 20, bg: '#FCE7F3' }
 ];
 
