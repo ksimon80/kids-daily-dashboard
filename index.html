@@ -75,9 +75,9 @@
   }
   .kid-btn {
     border: 2px solid var(--border); background: var(--card); color: var(--text);
-    border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 700;
-    cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s;
-    min-height: 44px;
+    border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.15s;
+    min-height: 46px;
   }
   .kid-btn:active { transform: scale(0.97); }
   .kid-btn.active {
@@ -99,8 +99,14 @@
     border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
   }
   .card-title {
-    margin: 0 0 10px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 10px; font-size: 19px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
+  .card-title .title-cnt {
+    font-size: 12px; font-weight: 800; color: var(--muted);
+    background: #F1F5F9; border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+  }
+  .card-title .title-dow { font-family: 'Pretendard', sans-serif; font-size: 14px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+  .q-empty { font-size: 13px; color: var(--muted); padding: 6px 2px; font-weight: 600; }
 
   /* Status Card */
   .status-card {
@@ -110,7 +116,7 @@
     display: flex; align-items: center; gap: 14px;
   }
   .avatar-box {
-    width: 72px; height: 72px; border-radius: 22px; background: #FFFBEB;
+    width: 84px; height: 84px; border-radius: 26px; background: #FFFBEB;
     border: 2px solid #FDE68A; display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; position: relative; cursor: pointer;
   }
@@ -192,59 +198,84 @@
   .menu-tabs::-webkit-scrollbar { display: none; }
   .menu-tab {
     border: 1.5px solid var(--border); background: var(--card); color: var(--muted);
-    border-radius: 14px; padding: 9px 13px; font-size: 14px; font-weight: 700;
+    border-radius: 14px; padding: 10px 14px; font-size: 15px; font-weight: 800;
     cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s;
-    min-height: 44px; display: inline-flex; align-items: center;
+    min-height: 46px; display: inline-flex; align-items: center;
   }
   .app-shell.overview-mode .menu-tab.kid-only { display: none; }
   .menu-tab.active {
     background: #1E293B; color: #FFFFFF; border-color: #1E293B;
   }
 
-  /* Morning 4 Big Pastel Cards */
+  /* Morning 4 Big Pastel Cards — icon-first */
   .morning-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
   }
-  @media (min-width: 480px) {
+  @media (min-width: 560px) {
     .morning-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   .m-card {
-    border: 2px solid transparent; border-radius: 18px; padding: 12px 8px;
+    border: 2px solid transparent; border-radius: 24px; padding: 14px 8px 12px;
     text-align: center; cursor: pointer; position: relative; transition: transform 0.12s, box-shadow 0.15s;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    min-height: 176px; justify-content: center;
   }
   .m-card:active { transform: scale(0.97); }
   .m-card.done { border-color: #22C55E; box-shadow: 0 4px 12px rgba(34,197,94,0.18); }
-  .m-sticker {
-    background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 999px;
-    padding: 3px 10px; font-size: 13px; font-weight: 800; box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  .m-icon {
+    width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.92);
+    box-shadow: 0 5px 14px rgba(15,23,42,0.08);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.15s;
   }
-  .m-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
-  .m-reward { font-size: 11px; font-weight: 700; color: #0284C7; }
+  .m-icon svg { width: 70px; height: 70px; display: block; }
+  .m-card.done .m-icon { transform: scale(1.05); }
+  .m-sticker {
+    background: transparent; border: none; box-shadow: none; padding: 0;
+    font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400;
+    font-size: 21px; line-height: 1.15; white-space: nowrap; color: #1E293B;
+  }
+  .m-sub { display: none; }
+  .m-reward {
+    font-size: 11.5px; font-weight: 800; color: #0369A1;
+    background: rgba(255,255,255,0.78); border-radius: 999px; padding: 2px 10px;
+  }
   .m-check {
-    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
-    background: #FFF; border: 1.5px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 13px;
+    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+    background: #FFF; border: 1.5px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 15px;
   }
   .m-card.done .m-check { background: #22C55E; border-color: #22C55E; color: #FFF; }
 
-  /* Checklist Items */
+  /* Checklist Items — big icon badge + title-first */
   .q-list { display: flex; flex-direction: column; gap: 8px; }
   .q-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 10px 12px; cursor: pointer; transition: all 0.12s; min-height: 44px;
+    display: flex; align-items: center; gap: 12px;
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 8px 12px 8px 8px; cursor: pointer; transition: all 0.12s; min-height: 44px;
   }
   .q-item.done { background: #F0FDF4; border-color: #86EFAC; }
   .q-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .q-icon {
+    width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 25px; line-height: 1;
+  }
+  .q-item.done .q-icon { opacity: 0.72; }
+  .q-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .q-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; word-break: keep-all; }
+  .q-time { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .q-item.done .q-title { text-decoration: line-through; color: var(--muted); }
+  .q-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .q-badge {
+    font-size: 11.5px; font-weight: 800; color: #0369A1; white-space: nowrap;
+    background: rgba(255,255,255,0.85); border-radius: 999px; padding: 2px 8px;
+  }
   .q-box {
-    width: 22px; height: 22px; border-radius: 7px; border: 2px solid #94A3B8;
+    width: 24px; height: 24px; border-radius: 8px; border: 2px solid #94A3B8;
     background: #FFF; display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; font-size: 13px; font-weight: 800; color: #FFF;
+    flex-shrink: 0; font-size: 14px; font-weight: 800; color: #FFF;
   }
   .q-item.done .q-box { background: #22C55E; border-color: #22C55E; }
-  .q-title { font-size: 14px; font-weight: 700; }
-  .q-item.done .q-title { text-decoration: line-through; color: var(--muted); }
-  .q-badge { font-size: 12px; font-weight: 700; color: #0284C7; white-space: nowrap; }
 
   /* Playground Lock & Games */
   .lock-banner {
@@ -253,8 +284,8 @@
   }
   .game-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .g-pill {
-    border: 1.5px solid var(--border); background: #F8FAFC; border-radius: 12px;
-    padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    border: 1.5px solid var(--border); background: #F8FAFC; border-radius: 13px;
+    padding: 9px 13px; font-size: 14px; font-weight: 800; cursor: pointer;
   }
   .g-pill.active { background: #EEF2FF; border-color: #6366F1; color: #4338CA; }
   .quiz-box { background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; }
@@ -283,15 +314,22 @@
     padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
 
-  /* Shop & Pokemon Grid */
-  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  /* Shop & Pokemon Grid — icon-first */
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; }
   .shop-card {
-    border: 1.5px solid var(--border); border-radius: 16px; padding: 12px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    border: 1.5px solid var(--border); border-radius: 20px; padding: 14px 10px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; text-align: center;
   }
+  .shop-icon {
+    width: 80px; height: 80px; border-radius: 50%; flex-shrink: 0;
+    background: rgba(255,255,255,0.86); box-shadow: 0 3px 10px rgba(15,23,42,0.06);
+    display: flex; align-items: center; justify-content: center; font-size: 46px; line-height: 1;
+  }
+  .shop-name { font-size: 15.5px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+  .shop-buy { width: 100%; min-height: 44px; font-size: 15px; font-weight: 800; border-radius: 14px; margin-top: auto; }
   .poke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
   .poke-card {
-    border: 1.5px solid var(--border); border-radius: 16px; padding: 10px; text-align: center;
+    border: 1.5px solid var(--border); border-radius: 18px; padding: 12px 10px; text-align: center;
     background: #FFF; display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
   .poke-card.owned { background: #F0FDF4; border-color: #86EFAC; }
@@ -319,6 +357,7 @@
     background: linear-gradient(180deg, #F0FDF4 0%, #ECFDF5 100%);
     border: 1.5px solid #BBF7D0; border-radius: 16px; padding: 12px; text-align: center;
   }
+  .tree-stage-box svg { width: 150px; height: 138px; }
   .book-list { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
   .book-row { font-size: 12px; background: #F8FAFC; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); display: flex; justify-content: space-between; }
   .coupon-chip {
@@ -380,16 +419,16 @@
   }
   /* 정적 prompt: 링크 (피클 채팅으로 바로 묻기/요청) — 아빠/엄마 탭에서만 보임 */
   .ask-pickle-bar { display: none; }
-  .ask-pickle-bar.show { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .ask-pickle-bar.show { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .ask-pickle-bar .btn-ask-pickle { display: none; }
   .ask-pickle-bar.show[data-tab="dad"] .btn-ask-pickle[data-ask="dad"],
   .ask-pickle-bar.show[data-tab="mom"] .btn-ask-pickle[data-ask="mom"] { display: inline-flex; }
   .btn-ask-pickle {
-    width: 100%; min-height: 48px; padding: 10px 10px;
+    width: 100%; min-height: 66px; padding: 12px 10px;
     align-items: center; justify-content: center; gap: 6px;
-    border-radius: 16px; text-decoration: none; text-align: center; line-height: 1.25;
+    border-radius: 20px; text-decoration: none; text-align: center; line-height: 1.25;
     background: linear-gradient(135deg, #8B5CF6, #6366F1); color: #FFFFFF;
-    font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
+    font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
     box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
     cursor: pointer;
   }
@@ -442,9 +481,9 @@
   /* 부모님용 GPS 업로드 버튼 (부모 비밀번호 확인 후 동작) */
   .btn-parent-gps {
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    min-height: 46px; padding: 9px 13px; border-radius: 14px;
     border: 1.5px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8;
-    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
   .btn-parent-gps:active { transform: scale(0.97); background: #DBEAFE; }
   .sync-badge {
@@ -468,9 +507,6 @@
   .app-shell.overview-mode { grid-template-columns: minmax(0, 1fr); }
   .app-shell.overview-mode #statusCard,
   .app-shell.overview-mode #sidebarCol { display: none; }
-  .overview-hint {
-    font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 4px 2px;
-  }
   .overview-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px; align-items: start;
@@ -480,82 +516,110 @@
   }
   .ov-card {
     background: var(--card); border: 1.5px solid var(--border);
-    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    border-radius: 22px; padding: 14px; box-shadow: var(--shadow);
     display: flex; flex-direction: column; gap: 10px; min-width: 0;
   }
   .ov-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .ov-head-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; cursor: pointer; }
   .ov-head-main:active { transform: scale(0.99); }
   .ov-avatar {
-    width: 58px; height: 58px; border-radius: 18px; background: #FFFBEB;
+    width: 76px; height: 76px; border-radius: 24px; background: #FFFBEB;
     border: 2px solid #FDE68A; display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; position: relative;
   }
-  .ov-avatar .lv-badge { font-size: 10px; padding: 1px 7px; bottom: -7px; }
+  .ov-avatar .lv-badge { font-size: 11px; padding: 2px 8px; bottom: -7px; }
   .ov-info { flex: 1; min-width: 0; }
-  .ov-name-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .ov-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; line-height: 1.15; margin: 0; }
-  .ov-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
-  .ov-xp { margin-top: 5px; }
+  .ov-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ov-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 25px; line-height: 1.1; margin: 0; }
+  .ov-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .ov-xp { margin-top: 6px; }
   .ov-xp .xp-label { font-size: 11px; margin-bottom: 3px; }
   .ov-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .ov-stat {
     background: rgba(255,255,255,0.9); border: 1.5px solid var(--border);
-    border-radius: 12px; padding: 6px 4px; text-align: center; min-width: 0;
+    border-radius: 14px; padding: 6px 4px; text-align: center; min-width: 0;
   }
   .ov-stat .s-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-  .ov-stat .s-val { font-size: 14px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
+  .ov-stat .s-val { font-size: 16px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
   .ov-tree {
-    background: #F0FDF4; border: 1.5px solid #BBF7D0; border-radius: 12px;
-    padding: 6px 10px; font-size: 12px; font-weight: 700; color: #166534;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: linear-gradient(135deg, #F0FDF4, #ECFDF5); border: 1.5px solid #BBF7D0; border-radius: 16px;
+    padding: 8px 12px; color: #166534;
+    display: flex; align-items: center; gap: 10px;
   }
+  .ov-tree-art { width: 56px; height: 52px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .ov-tree-art svg { width: 56px; height: 52px; display: block; }
+  .ov-tree-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .ov-tree-main { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 18px; line-height: 1.2; }
+  .ov-tree-sub { font-size: 12px; font-weight: 700; color: #15803D; }
   .ov-prog .xp-fill { background: linear-gradient(90deg, #4ADE80, #22C55E); }
-  .ov-group { display: flex; flex-direction: column; gap: 5px; }
+  .ov-group { display: flex; flex-direction: column; gap: 6px; }
   .ov-glabel {
     display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    font-size: 11.5px; font-weight: 800; color: #475569; padding: 0 2px;
+    font-size: 13px; font-weight: 800; color: #334155; padding: 0 2px;
   }
-  .ov-glabel .cnt { color: var(--muted); font-weight: 700; }
-  .ov-empty { font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 2px 2px 4px; }
-  .ov-qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+  .ov-glabel .cnt { color: var(--muted); font-weight: 700; font-size: 12px; }
+  .ov-empty { font-size: 12px; color: var(--muted); font-weight: 600; padding: 2px 2px 4px; }
+  .ov-qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; }
   .ov-q {
     appearance: none; font: inherit; text-align: left; cursor: pointer;
-    display: flex; align-items: center; gap: 6px; min-width: 0;
-    min-height: 44px; padding: 5px 6px;
-    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px;
+    display: flex; align-items: center; gap: 9px; min-width: 0;
+    min-height: 56px; padding: 6px 8px 6px 6px;
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 15px;
     color: var(--text); transition: all 0.12s;
   }
   .ov-q:active { transform: scale(0.98); }
   .ov-q.done { background: #F0FDF4; border-color: #86EFAC; }
+  .ov-qicon {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; line-height: 1;
+  }
+  .ov-q.done .ov-qicon { opacity: 0.72; }
+  .ov-qmid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .ov-qtxt { font-size: 13px; font-weight: 800; line-height: 1.22; overflow-wrap: anywhere; word-break: keep-all; }
+  .ov-q.done .ov-qtxt { text-decoration: line-through; color: var(--muted); }
+  .ov-qrw { font-size: 10.5px; font-weight: 800; color: #0369A1; white-space: nowrap; }
   .ov-qbox {
-    width: 20px; height: 20px; border-radius: 6px; border: 2px solid #94A3B8;
+    width: 22px; height: 22px; border-radius: 7px; border: 2px solid #94A3B8;
     background: #FFF; display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; font-size: 12px; font-weight: 800; color: #FFF; line-height: 1;
+    flex-shrink: 0; font-size: 13px; font-weight: 800; color: #FFF; line-height: 1;
   }
   .ov-q.done .ov-qbox { background: #22C55E; border-color: #22C55E; }
-  .ov-qmid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .ov-qtxt { font-size: 12px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; word-break: keep-all; }
-  .ov-q.done .ov-qtxt { text-decoration: line-through; color: var(--muted); }
-  .ov-qrw { font-size: 10px; font-weight: 700; color: #0284C7; white-space: nowrap; }
-  .ov-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  /* 빠른 이동 — 큰 아이콘 타일 */
+  .ov-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
   .ov-actions button {
-    flex: 1 1 68px; min-height: 44px; min-width: 0;
+    min-height: 76px; min-width: 0;
     border: 1.5px solid var(--border); background: #F8FAFC; color: var(--text);
-    border-radius: 12px; padding: 6px 4px; font-size: 12px; font-weight: 800;
-    cursor: pointer; white-space: nowrap;
+    border-radius: 16px; padding: 8px 4px 7px; font-size: 13px; font-weight: 800;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    white-space: nowrap;
   }
   .ov-actions button:active { transform: scale(0.96); background: var(--soft-blue); }
+  .ov-act-ico { font-size: 30px; line-height: 1; }
   .ov-wb {
-    background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px;
-    padding: 6px 8px 6px 10px; font-size: 12px; font-weight: 700; color: #92400E;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 16px; padding: 0;
+    display: flex;
   }
   .ov-wb-btn {
-    min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid #FCD34D;
-    background: #FFFFFF; color: #92400E; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    flex: 1; min-height: 58px; width: 100%; padding: 8px 12px; border-radius: 15px; border: none;
+    background: transparent; color: #92400E; font-size: 15px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; text-align: left; white-space: nowrap;
   }
-  .ov-wb-btn:active { transform: scale(0.96); background: #FEF3C7; }
+  .ov-wb-btn::after { content: '›'; margin-left: auto; font-size: 24px; font-weight: 800; color: #D97706; }
+  .ov-wb-btn:active { transform: scale(0.98); background: #FEF3C7; }
+  .ov-quick-ico { font-size: 30px; line-height: 1; flex-shrink: 0; }
+  .ov-cal-link {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 58px; padding: 8px 12px;
+    border: 1.5px solid #C4B5FD; background: #F5F3FF; color: #4C1D95;
+    border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer; text-align: left;
+  }
+  .ov-cal-link:active { transform: scale(0.98); background: #EDE9FE; }
+  .ov-cal-streak {
+    background: #FFFFFF; border: 1px solid #DDD6FE; color: #6D28D9;
+    border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    margin-left: auto;
+  }
 
   /* ===== 📚 푼 문제집 ===== */
   .wb-camera-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -564,9 +628,9 @@
     position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none;
   }
   .wb-btn-camera, .wb-btn-album {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
-    min-height: 48px; border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer;
-    padding: 10px 12px; -webkit-appearance: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 48px; border-radius: 18px; font-size: 16px; font-weight: 800; cursor: pointer;
+    padding: 12px 12px; -webkit-appearance: none;
   }
   .wb-btn-camera {
     border: none; background: linear-gradient(135deg, #F59E0B, #F97316); color: #FFFFFF;
@@ -738,18 +802,67 @@
   .ijun-ft-title { font-size: 12.5px; font-weight: 800; color: #166534; margin-bottom: 6px; }
   .ijun-ft-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .btn-ijun-ft {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 44px; padding: 9px 14px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 52px; padding: 10px 16px; border-radius: 14px;
     background: #16A34A; color: #FFFFFF; text-decoration: none;
-    font-size: 14px; font-weight: 800; flex: 1 1 auto; text-align: center;
+    font-size: 16px; font-weight: 800; flex: 1 1 auto; text-align: center;
   }
   .btn-ijun-ft:active { transform: scale(0.98); background: #15803D; }
+  .btn-call-big { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; font-size: 16px; font-weight: 800; border-radius: 14px; }
   .ijun-ft-edit {
     min-height: 44px; padding: 8px 12px; border-radius: 12px;
     border: 1.5px solid #BBF7D0; background: #FFFFFF; color: #166534; font-weight: 800;
   }
   .ijun-ft-edit:active { transform: scale(0.97); background: #DCFCE7; }
   .ijun-ft-sub { font-size: 11.5px; color: #15803D; font-weight: 600; margin-top: 6px; word-break: break-word; }
+  /* ===== 💎 보석 · 🟨 옐로카드 이력 모달 ===== */
+  .stat-btn, .ov-stat-btn { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .stat-btn:active, .ov-stat-btn:active { transform: scale(0.96); background: #EFF6FF; }
+  .stat-btn .s-lbl::after, .ov-stat-btn .s-lbl::after { content: ' ›'; color: #94A3B8; }
+  #adminModal .modal-card { max-width: 540px; }
+  .log-modal-card { max-width: 480px; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .log-title { margin: 0; font-size: 20px; }
+  .log-total {
+    font-size: 14px; font-weight: 700; color: #334155; background: #F8FAFC;
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+  }
+  .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+  .log-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 10px; min-height: 48px;
+  }
+  .log-main { min-width: 0; }
+  .log-reason { font-size: 14px; font-weight: 800; overflow-wrap: anywhere; word-break: keep-all; }
+  .log-when { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+  .log-delta {
+    font-size: 14.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+    border-radius: 999px; padding: 3px 9px; background: #FFF; border: 1px solid var(--border);
+  }
+  .log-delta.plus { color: #0369A1; background: #E0F2FE; border-color: #BAE6FD; }
+  .log-delta.minus { color: #B91C1C; background: #FEE2E2; border-color: #FECACA; }
+  .log-delta.zero { color: var(--muted); }
+  .log-empty {
+    font-size: 13px; color: var(--muted); font-weight: 700; text-align: center; padding: 18px 8px;
+    background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px;
+  }
+  .log-note { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+
+  /* ===== ⚙️ 관리: 보석·옐로카드 이력 편집 ===== */
+  .alog-kid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .alog-row {
+    display: grid; grid-template-columns: 112px 58px minmax(0, 1fr) 62px; gap: 4px; align-items: center;
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px; padding: 6px; margin-bottom: 5px;
+  }
+  .alog-row .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
+  .alog-btns { grid-column: 1 / -1; display: flex; gap: 5px; justify-content: flex-end; }
+  .alog-add {
+    display: grid; grid-template-columns: 112px 58px minmax(0, 1fr) 62px; gap: 4px; align-items: center;
+    background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 6px; margin-bottom: 8px;
+  }
+  .alog-add .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
+  .alog-add-btn { grid-column: 1 / -1; justify-self: end; }
+  .alog-empty { font-size: 12px; color: var(--muted); font-weight: 700; padding: 4px 2px 6px; }
 </style>
 </head>
 <body>
@@ -841,6 +954,11 @@
   <div class="modal-card" id="giftModalBody" style="text-align:center;"></div>
 </div>
 
+<!-- Gem / Yellow history Modal (누구나 볼 수 있는 이력) -->
+<div class="modal-backdrop" id="logModal" onclick="if(event.target===this)closeModal('logModal')">
+  <div class="modal-card log-modal-card" id="logModalBody" role="dialog" aria-modal="true" aria-label="보석과 옐로카드 이력"></div>
+</div>
+
 <!-- Workbook Photo Zoom Modal -->
 <div class="modal-backdrop" id="wbPhotoModal" onclick="if(event.target===this)closeWorkbookPhoto()">
   <div class="modal-card wb-photo-modal-card" role="dialog" aria-modal="true" aria-label="문제집 사진 크게 보기">
@@ -880,8 +998,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="svg.js"></script>
-<script src="data.js"></script>
+<script src="svg.js?v=20261224a"></script>
+<script src="data.js?v=20261224a"></script>
 <script>
 // ==================== STATE & STORAGE (key-per-item) ====================
 function dateKeyOf(d) {
@@ -961,10 +1079,123 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
 }
 
-function addReward(gemsDelta, xpDelta, kid = activeKid) {
-  const st = getKidState(kid);
-  setNum('gems', st.gems + gemsDelta, kid);
-  setNum('xp', st.xp + xpDelta, kid);
+// ==================== 보석·옐로카드 장부 (이력 + 중복 지급 방지) ====================
+// 모든 보석/옐로카드 변동은 아이별 장부(kid_${kid}_gems_log / kid_${kid}_yellow_log)에
+// 남긴다. 같은 ref의 순증(net)이 0 이하일 때만 새로 지급하므로, 연타나 동기화 에코로
+// 체크 상태가 되돌아가도 이미 준 보석이 다시 지급되지 않는다.
+const REWARD_LOG_MAX = 200;
+
+function nowTs() { return Date.now(); }
+function timeStrOfTs(ts) {
+  const d = new Date(ts);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function newLogId(prefix) {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+}
+function getRewardLog(type, kid = activeKid) {
+  const raw = getJSON(type === 'yellow' ? 'yellow_log' : 'gems_log', [], kid);
+  return Array.isArray(raw) ? raw.filter(e => e && typeof e === 'object') : [];
+}
+function saveRewardLog(type, list, kid = activeKid) {
+  const trimmed = (Array.isArray(list) ? list : []).slice(-REWARD_LOG_MAX);
+  setJSON(type === 'yellow' ? 'yellow_log' : 'gems_log', trimmed, kid);
+}
+function sortLogDesc(list) {
+  const keyOf = (e) => `${(e && e.date) || ''} ${(e && e.time) || ''}`;
+  return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+    const ka = keyOf(a), kb = keyOf(b);
+    if (ka !== kb) return kb.localeCompare(ka);
+    return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0);
+  });
+}
+function gemLogRefNet(kid, ref) {
+  if (!ref) return 0;
+  return getRewardLog('gems', kid)
+    .filter(e => e.ref === ref)
+    .reduce((sum, e) => sum + (Number(e.delta) || 0), 0);
+}
+// 보석 변동을 실제 잔액(0 하한)에 반영하고 장부에 기록한다. 실제 반영된 증감을 돌려준다.
+function recordGemChange(kid, delta, meta) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  const m = meta || {};
+  const d = Math.round(Number(delta) || 0);
+  if (!d) return 0;
+  const before = getNum('gems', 100, kid);
+  const after = Math.max(0, before + d);
+  const applied = after - before;
+  setNum('gems', after, kid);
+  if (applied !== 0) {
+    let ts = Number(m.ts) || nowTs();
+    const log = getRewardLog('gems', kid);
+    const prevTs = log.length ? Number(log[log.length - 1].ts) || 0 : 0;
+    if (prevTs >= ts) ts = prevTs + 1; // 같은 밀리초에 연속 기록되어도 순서가 보존되게
+    log.push({
+      id: newLogId('gl'),
+      ts,
+      date: isValidDateKey(m.date) ? m.date : dateKeyOf(new Date(ts)),
+      time: m.time || timeStrOfTs(ts),
+      reason: String(m.reason || '보석 변동').slice(0, 60),
+      delta: applied,
+      ref: String(m.ref || ''),
+      kind: String(m.kind || 'etc')
+    });
+    saveRewardLog('gems', log, kid);
+  }
+  return applied;
+}
+function recordXpChange(kid, delta) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  const d = Math.round(Number(delta) || 0);
+  if (!d) return 0;
+  const before = getNum('xp', 0, kid);
+  const after = Math.max(0, before + d);
+  setNum('xp', after, kid);
+  return after - before;
+}
+// 옐로카드 누적(0~3) 변동을 반영하고 장부에 기록한다.
+function recordYellowChange(kid, deltaYellow, meta) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  const m = meta || {};
+  const d = Math.round(Number(deltaYellow) || 0);
+  const before = getNum('yellow', 0, kid);
+  const after = Math.max(0, Math.min(3, before + d));
+  const applied = after - before;
+  setNum('yellow', after, kid);
+  if (applied !== 0 || m.forceLog) {
+    let ts = Number(m.ts) || nowTs();
+    const log = getRewardLog('yellow', kid);
+    const prevTs = log.length ? Number(log[log.length - 1].ts) || 0 : 0;
+    if (prevTs >= ts) ts = prevTs + 1;
+    log.push({
+      id: newLogId('yl'),
+      ts,
+      date: isValidDateKey(m.date) ? m.date : dateKeyOf(new Date(ts)),
+      time: m.time || timeStrOfTs(ts),
+      reason: String(m.reason || '옐로카드 변동').slice(0, 60),
+      delta: applied,
+      gemsDelta: Math.round(Number(m.gemsDelta) || 0),
+      kind: String(m.kind || 'yellow')
+    });
+    saveRewardLog('yellow', log, kid);
+  }
+  return applied;
+}
+// Realtime echo guard: a value that comes back for a key written on this device moments ago
+// and differs from our latest local value is an out-of-order echo of our own earlier write.
+function isStaleEcho(localV, incomingV, lastLocalWrite, now, guardMs) {
+  if (localV === incomingV) return false;
+  if (!lastLocalWrite) return false;
+  if (lastLocalWrite.v === incomingV) return false;
+  const windowMs = guardMs === undefined ? 5000 : guardMs;
+  const at = now === undefined ? Date.now() : now;
+  return (at - lastLocalWrite.at) < windowMs;
+}
+
+function addReward(gemsDelta, xpDelta, kid = activeKid, meta) {
+  const applied = recordGemChange(kid, gemsDelta, meta);
+  recordXpChange(kid, xpDelta);
+  return applied;
 }
 
 function setViewMode(mode) {
@@ -1034,7 +1265,7 @@ function getMorningMinutesLeft(targetStr) {
 function getAllTodayQuestItems(st) {
   const dow = new Date().getDay();
   const academies = (st.schedule[dow] || []).map((a, idx) => ({
-    id: `ac_${dow}_${idx}`, title: `${a.time} ${a.name}`, gems: 15, xp: 20
+    id: `ac_${dow}_${idx}`, title: `${a.time} ${a.name}`, name: a.name, time: a.time, gems: 15, xp: 20
   }));
   return {
     morning: MORNING_STEPS,
@@ -1042,6 +1273,33 @@ function getAllTodayQuestItems(st) {
     study: st.studyList,
     evening: EVENING_QUESTS
   };
+}
+
+// ==================== ICON-FIRST HELPERS ====================
+// 제목 키워드로 아이콘·배지 색을 정한다. (관리에서 저장한 커스텀 공부 목록에도 자동 적용)
+function getQuestIconInfo(title, id) {
+  const t = String(title == null ? '' : title);
+  if (id === 'm1') return { icon: '☀️', bg: '#FEF9C3' };
+  if (id === 'm3') return { icon: '🍚', bg: '#FFEDD5' };
+  if (id === 'm2') return { icon: '🪥', bg: '#E0F2FE' };
+  if (id === 'm4') return { icon: '🎒', bg: '#FCE7F3' };
+  if (id === 'e1' || t.includes('가방') || t.includes('준비물')) return { icon: '🎒', bg: '#E0E7FF' };
+  if (id === 'e2' || t.includes('장난감') || t.includes('정리')) return { icon: '🧸', bg: '#FEF3C7' };
+  if (id === 'e3' || t.includes('취침') || t.includes('양치')) return { icon: '🛏️', bg: '#EDE9FE' };
+  if (t.includes('피아노')) return { icon: '🎹', bg: '#EDE9FE' };
+  if (t.includes('검도') || t.includes('태권도')) return { icon: '🥋', bg: '#E0F2FE' };
+  if (t.includes('미술')) return { icon: '🎨', bg: '#FFE4E6' };
+  if (t.includes('발레')) return { icon: '🩰', bg: '#FCE7F3' };
+  if (t.includes('수영')) return { icon: '🏊', bg: '#CFFAFE' };
+  if (t.includes('축구') || t.includes('체육')) return { icon: '⚽', bg: '#DCFCE7' };
+  if (t.includes('그림')) return { icon: '🎨', bg: '#FFE4E6' };
+  if (t.includes('수학') || t.includes('연산') || t.includes('숫자')) return { icon: '🔢', bg: '#DBEAFE' };
+  if (t.includes('한글') || t.includes('국어') || t.includes('독해') || t.includes('읽기')) return { icon: '📖', bg: '#DCFCE7' };
+  if (t.includes('영어') || t.includes('알파벳')) return { icon: '🔤', bg: '#FEF3C7' };
+  if (t.includes('한자')) return { icon: '✍️', bg: '#FFE4E6' };
+  if (t.includes('일기')) return { icon: '📝', bg: '#FCE7F3' };
+  if (/^\d{1,2}:\d{2}/.test(t)) return { icon: '🏫', bg: '#E0F2FE' };
+  return { icon: '⭐', bg: '#F1F5F9' };
 }
 
 function getQuestProgress(st) {
@@ -1091,7 +1349,7 @@ function renderStatusCard() {
   document.getElementById('statusCard').innerHTML = `
     <div class="status-head">
       <div class="avatar-box" onclick="switchTab('pokemon')" title="포켓몬 마을에서 대표 포켓몬 변경">
-        ${renderPokemonSVG(st.repPoke, 58)}
+        ${renderPokemonSVG(st.repPoke, 68)}
         <span class="lv-badge">Lv.${level}</span>
       </div>
       <div class="status-info">
@@ -1107,9 +1365,9 @@ function renderStatusCard() {
     </div>
 
     <div class="stat-grid">
-      <div class="stat-pill"><div class="s-lbl">보유 보석</div><div class="s-val" style="color:#0284C7;">💎 ${st.gems}</div></div>
+      <button type="button" class="stat-pill stat-btn" onclick="openGemsLogModal('${activeKid}')" title="보석 이력 보기"><div class="s-lbl">보유 보석</div><div class="s-val" style="color:#0284C7;">💎 ${st.gems}</div></button>
       <div class="stat-pill"><div class="s-lbl">사용 가능 시간</div><div class="s-val" style="color:#7C3AED;">⏱️ ${st.timeMin}분</div></div>
-      <div class="stat-pill"><div class="s-lbl">옐로카드</div><div class="s-val" style="color:#B45309;">🟨 ${st.yellow}/3</div></div>
+      <button type="button" class="stat-pill stat-btn" onclick="openYellowLogModal('${activeKid}')" title="옐로카드 이력 보기"><div class="s-lbl">옐로카드</div><div class="s-val" style="color:#B45309;">🟨 ${st.yellow}/3</div></button>
       <div class="stat-pill"><div class="s-lbl">오늘 완료</div><div class="s-val" style="color:#16A34A;">${doneCount}/${totalQ} ${st.quests.allClear ? '🌟' : ''}</div></div>
     </div>
 
@@ -1157,13 +1415,15 @@ function renderKidOverviewCard(prof) {
 
   const questBtn = (q) => {
     const done = checked.has(q.id);
+    const info = getQuestIconInfo(q.title, q.id);
     return `
       <button type="button" class="ov-q ${done ? 'done' : ''}" aria-pressed="${done}" onclick="toggleQuest('${q.id}', ${q.gems}, ${q.xp}, '${kid}')">
-        <span class="ov-qbox">${done ? '✓' : ''}</span>
+        <span class="ov-qicon" style="background:${info.bg};">${info.icon}</span>
         <span class="ov-qmid">
           <span class="ov-qtxt">${escapeHtml(q.title)}</span>
-          <span class="ov-qrw">+${q.gems}💎 · +${q.xp}XP</span>
+          <span class="ov-qrw">+${q.gems}💎</span>
         </span>
+        <span class="ov-qbox">${done ? '✓' : ''}</span>
       </button>`;
   };
   const group = (label, icon, items, emptyText) => {
@@ -1182,7 +1442,7 @@ function renderKidOverviewCard(prof) {
       <div class="ov-head">
         <div class="ov-head-main" onclick="goKidTab('${kid}', 'quests')" title="${prof.name} 자세히 보기">
           <div class="ov-avatar">
-            ${renderPokemonSVG(st.repPoke, 46)}
+            ${renderPokemonSVG(st.repPoke, 60)}
             <span class="lv-badge">Lv.${level}</span>
           </div>
           <div class="ov-info">
@@ -1190,9 +1450,9 @@ function renderKidOverviewCard(prof) {
               <h2 class="ov-name">${prof.name}</h2>
               <span class="kid-grade" style="background:${prof.badgeColor};color:${prof.badgeText}">${prof.grade}</span>
             </div>
-            <div class="ov-sub">${prof.targetTime} 출발 목표</div>
+            <div class="ov-sub">⏰ ${prof.targetTime} 출발</div>
             <div class="ov-xp">
-              <div class="xp-label"><span>누적 ${st.xp} XP</span><span>다음 레벨까지 ${100 - xpInLv} XP</span></div>
+              <div class="xp-label"><span>${st.xp} XP</span><span>다음 레벨 ${100 - xpInLv} XP</span></div>
               <div class="xp-bar"><div class="xp-fill" style="width:${xpInLv}%"></div></div>
             </div>
           </div>
@@ -1200,25 +1460,18 @@ function renderKidOverviewCard(prof) {
       </div>
 
       <div class="ov-stats">
-        <div class="ov-stat"><div class="s-lbl">보석</div><div class="s-val" style="color:#0284C7;">💎 ${st.gems}</div></div>
-        <div class="ov-stat"><div class="s-lbl">옐로카드</div><div class="s-val" style="color:#B45309;">🟨 ${st.yellow}/3</div></div>
+        <button type="button" class="ov-stat ov-stat-btn" onclick="openGemsLogModal('${kid}')" title="보석 이력 보기"><div class="s-lbl">보석</div><div class="s-val" style="color:#0284C7;">💎 ${st.gems}</div></button>
+        <button type="button" class="ov-stat ov-stat-btn" onclick="openYellowLogModal('${kid}')" title="옐로카드 이력 보기"><div class="s-lbl">옐로카드</div><div class="s-val" style="color:#B45309;">🟨 ${st.yellow}/3</div></button>
         <div class="ov-stat"><div class="s-lbl">레벨</div><div class="s-val" style="color:#7C3AED;">Lv.${level}</div></div>
       </div>
 
       <div class="ov-tree">
-        <span>🌳 독서 나무 ${bookCount}권</span>
-        <span>다음 선물까지 ${toGift}권</span>
+        <div class="ov-tree-art">${renderTreeSVG(bookCount)}</div>
+        <div class="ov-tree-txt">
+          <div class="ov-tree-main">독서 나무 ${bookCount}권</div>
+          <div class="ov-tree-sub">다음 선물까지 ${toGift}권</div>
+        </div>
       </div>
-
-      <div class="ov-wb">
-        <span>📚 문제집 ${workbookCount}권</span>
-        <button type="button" class="ov-wb-btn" onclick="goKidTab('${kid}', 'workbooks')">📚 문제집</button>
-      </div>
-
-      <button type="button" class="ov-cal-link" onclick="goKidTab('${kid}', 'calendar')">
-        <span>📅 달력</span>
-        <span class="ov-cal-streak">${streak > 0 ? `🔥 연속 ${streak}일` : '매일 누적 보기'}</span>
-      </button>
 
       <div class="ov-prog">
         <div class="xp-label"><span>오늘 퀘스트 ${doneCount}/${totalQ} ${st.quests.allClear ? '🌟' : ''}</span><span>${pct}%</span></div>
@@ -1226,23 +1479,31 @@ function renderKidOverviewCard(prof) {
       </div>
 
       ${group('아침 준비', '🌞', morningItems)}
-      ${group('오늘 학원', '🏫', qGroups.academies, '오늘은 등록된 학원 일정이 없어요')}
+      ${group('오늘 학원', '🏫', qGroups.academies, '오늘 일정 없음')}
       ${group('방과후 공부', '✏️', qGroups.study)}
       ${group('저녁 마무리', '🌙', qGroups.evening)}
 
       <div class="ov-actions">
-        <button type="button" onclick="goKidTab('${kid}', 'playground')">🕹️ 놀이터</button>
-        <button type="button" onclick="goKidTab('${kid}', 'shop')">🎮 교환소</button>
-        <button type="button" onclick="goKidTab('${kid}', 'pokemon')">🏡 포켓몬</button>
-        <button type="button" onclick="goKidTab('${kid}', 'timetable')">📅 시간표</button>
+        <button type="button" onclick="goKidTab('${kid}', 'playground')"><span class="ov-act-ico">🕹️</span>놀이터</button>
+        <button type="button" onclick="goKidTab('${kid}', 'shop')"><span class="ov-act-ico">🎮</span>교환소</button>
+        <button type="button" onclick="goKidTab('${kid}', 'pokemon')"><span class="ov-act-ico">🏡</span>포켓몬</button>
+        <button type="button" onclick="goKidTab('${kid}', 'timetable')"><span class="ov-act-ico">📅</span>시간표</button>
       </div>
+
+      <div class="ov-wb">
+        <button type="button" class="ov-wb-btn" aria-label="📚 문제집 ${workbookCount}권 · 문제집 탭 열기" onclick="goKidTab('${kid}', 'workbooks')"><span class="ov-quick-ico">📚</span> 문제집 ${workbookCount}권</button>
+      </div>
+
+      <button type="button" class="ov-cal-link" onclick="goKidTab('${kid}', 'calendar')">
+        <span class="ov-quick-ico">📅</span> 달력
+        <span class="ov-cal-streak">${streak > 0 ? `🔥 연속 ${streak}일` : '매일 누적 보기'}</span>
+      </button>
     </section>`;
 }
 
 function renderOverview() {
   return `
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <div class="overview-hint">카드에서 바로 체크하면 그 아이의 퀘스트에 저장돼요 · 이름을 누르면 그 아이 화면으로 이동해요</div>
       <div class="overview-grid">
         ${Object.values(KIDS_PROFILES).map(renderKidOverviewCard).join('')}
       </div>
@@ -1250,22 +1511,47 @@ function renderOverview() {
 }
 
 // ==================== TAB 1: QUESTS ====================
+function questTitleOf(id, qGroups) {
+  for (const m of qGroups.morning) if (m.id === id) return m.label;
+  for (const a of qGroups.academies) if (a.id === id) return a.name || a.title;
+  for (const s of qGroups.study) if (s.id === id) return s.title;
+  for (const e of qGroups.evening) if (e.id === id) return e.title;
+  return id;
+}
+
 function toggleQuest(id, gems, xp, kid) {
   if (kid === undefined) kid = activeKid;
   const st = getKidState(kid);
   const tKey = `quests_${todayKey()}`;
   const checked = new Set(st.quests.checked);
-  let gDelta = 0, xDelta = 0;
+  const qGroups = getAllTodayQuestItems(st);
+  const title = questTitleOf(id, qGroups);
+  const ref = `quest:${todayKey()}:${id}`;
+  const gemN = Math.round(Number(gems) || 0);
+  const xpN = Math.round(Number(xp) || 0);
+  const wasChecked = checked.has(id);
+  const net = gemLogRefNet(kid, ref);
+  let toastMsg = '';
 
-  if (checked.has(id)) {
-    checked.delete(id);
-    gDelta = -gems; xDelta = -xp;
-  } else {
+  if (!wasChecked) {
     checked.add(id);
-    gDelta = gems; xDelta = xp;
+    if (net <= 0) {
+      recordGemChange(kid, gemN, { reason: title, kind: 'quest', ref });
+      recordXpChange(kid, xpN);
+      toastMsg = `완료! +${gemN}💎 +${xpN}XP`;
+    } else {
+      // 이미 받은 퀘스트(체크 상태가 동기화 에코 등으로 되돌아간 경우)는 다시 지급하지 않는다.
+      toastMsg = `${title} 완료! (보상은 이미 받았어요)`;
+    }
+  } else {
+    checked.delete(id);
+    if (net > 0) {
+      recordGemChange(kid, -net, { reason: `${title} 취소`, kind: 'quest_cancel', ref });
+      recordXpChange(kid, -xpN);
+    }
+    toastMsg = '체크 취소됨';
   }
 
-  const qGroups = getAllTodayQuestItems(st);
   const allIds = [
     ...qGroups.morning.map(x => x.id),
     ...qGroups.academies.map(x => x.id),
@@ -1273,20 +1559,26 @@ function toggleQuest(id, gems, xp, kid) {
     ...qGroups.evening.map(x => x.id)
   ];
   const isNowAll = allIds.length > 0 && allIds.every(qid => checked.has(qid));
-  let allClear = st.quests.allClear;
-  if (isNowAll && !allClear) {
+  const allRef = `allclear:${todayKey()}`;
+  let allClear = !!(st.quests && st.quests.allClear);
+  if (isNowAll) {
     allClear = true;
-    gDelta += 30;
-    showToast('🎉 오늘 퀘스트 올클리어! 보너스 +30💎');
-  } else if (!checked.has(id)) {
-    showToast('체크 취소됨');
+    if (gemLogRefNet(kid, allRef) <= 0) {
+      recordGemChange(kid, 30, { reason: '올클리어 보너스', kind: 'allclear', ref: allRef });
+      toastMsg = '🎉 오늘 퀘스트 올클리어! 보너스 +30💎';
+    }
   } else {
-    showToast(`완료! +${gems}💎 +${xp}XP`);
+    // 하나라도 풀면 올클리어 보너스(+30)를 회수하고, 다시 다 채우면 그때 다시 지급한다.
+    const bonusNet = gemLogRefNet(kid, allRef);
+    if (bonusNet > 0) {
+      recordGemChange(kid, -bonusNet, { reason: '올클리어 보너스 취소', kind: 'allclear_cancel', ref: allRef });
+    }
+    allClear = false;
   }
 
+  if (toastMsg) showToast(toastMsg);
   setJSON(tKey, { checked: Array.from(checked), allClear }, kid);
   syncTodayQuestHistory(kid);
-  addReward(gDelta, xDelta, kid);
   renderStatusCard();
   renderTab();
 }
@@ -1300,67 +1592,62 @@ function renderQuestsTab() {
   const morningHTML = qGroups.morning.map(m => {
     const done = checked.has(m.id);
     return `
-      <div class="m-card ${done ? 'done' : ''}" style="background:${m.bg};" onclick="toggleQuest('${m.id}', ${m.gems}, ${m.xp})">
+      <div class="m-card ${done ? 'done' : ''}" style="background:${m.bg};" onclick="toggleQuest('${m.id}', ${m.gems}, ${m.xp})" title="${escapeHtml(m.sub)}">
         <div class="m-check">${done ? '✓' : ''}</div>
-        ${renderMorningCardSVG(m.step)}
+        <div class="m-icon">${renderMorningCardSVG(m.step)}</div>
         <div class="m-sticker">${m.label}</div>
-        <div class="m-sub">${m.sub}</div>
-        <div class="m-reward">+${m.gems}💎 · +${m.xp}XP</div>
+        <div class="m-reward">+${m.gems}💎</div>
       </div>
     `;
   }).join('');
+
+  const questRow = (q, opts) => {
+    const done = checked.has(q.id);
+    const info = getQuestIconInfo(q.title, q.id);
+    const label = (opts && opts.label) || q.title;
+    const time = opts && opts.time;
+    return `
+      <div class="q-item ${done ? 'done' : ''}" onclick="toggleQuest('${q.id}', ${q.gems}, ${q.xp})">
+        <span class="q-icon" style="background:${info.bg};">${info.icon}</span>
+        <span class="q-title-wrap">
+          <span class="q-title">${escapeHtml(label)}</span>
+          ${time ? `<span class="q-time">${escapeHtml(time)}</span>` : ''}
+        </span>
+        <span class="q-right">
+          <span class="q-badge">+${q.gems}💎 · +${q.xp}XP</span>
+          <span class="q-box">${done ? '✓' : ''}</span>
+        </span>
+      </div>
+    `;
+  };
 
   const academyHTML = qGroups.academies.length
-    ? qGroups.academies.map(a => {
-        const done = checked.has(a.id);
-        return `
-          <div class="q-item ${done ? 'done' : ''}" onclick="toggleQuest('${a.id}', ${a.gems}, ${a.xp})">
-            <div class="q-left"><div class="q-box">${done ? '✓' : ''}</div><span class="q-title">${escapeHtml(a.title)}</span></div>
-            <span class="q-badge">+${a.gems}💎 · +${a.xp}XP</span>
-          </div>
-        `;
-      }).join('')
-    : `<div style="font-size:13px;color:var(--muted);padding:6px 2px;">오늘은 등록된 학원 일정이 없어요! (시간표 탭에서 수정 가능)</div>`;
+    ? qGroups.academies.map(a => questRow(a, { label: a.name || a.title, time: a.time || '' })).join('')
+    : `<div class="q-empty">오늘은 학원 일정이 없어요</div>`;
 
-  const studyHTML = qGroups.study.map(s => {
-    const done = checked.has(s.id);
-    return `
-      <div class="q-item ${done ? 'done' : ''}" onclick="toggleQuest('${s.id}', ${s.gems}, ${s.xp})">
-        <div class="q-left"><div class="q-box">${done ? '✓' : ''}</div><span class="q-title">${s.title}</span></div>
-        <span class="q-badge">+${s.gems}💎 · +${s.xp}XP</span>
-      </div>
-    `;
-  }).join('');
-
-  const eveningHTML = qGroups.evening.map(e => {
-    const done = checked.has(e.id);
-    return `
-      <div class="q-item ${done ? 'done' : ''}" onclick="toggleQuest('${e.id}', ${e.gems}, ${e.xp})">
-        <div class="q-left"><div class="q-box">${done ? '✓' : ''}</div><span class="q-title">${e.title}</span></div>
-        <span class="q-badge">+${e.gems}💎 · +${e.xp}XP</span>
-      </div>
-    `;
-  }).join('');
+  const studyHTML = qGroups.study.map(s => questRow(s)).join('');
+  const eveningHTML = qGroups.evening.map(e => questRow(e)).join('');
+  const countOf = (items) => `${items.filter(q => checked.has(q.id)).length}/${items.length}`;
 
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
       <section class="card">
-        <h2 class="card-title"><span>🌞 아침 준비</span><span style="font-size:12px;color:var(--muted);">카드를 눌러 완료!</span></h2>
+        <h2 class="card-title"><span>🌞 아침 준비</span><span class="title-cnt">${countOf(qGroups.morning)}</span></h2>
         <div class="morning-grid">${morningHTML}</div>
       </section>
 
       <section class="card">
-        <h2 class="card-title"><span>🏫 오늘 학원 스케줄 (${dowName}요일)</span></h2>
+        <h2 class="card-title"><span>🏫 오늘 학원 <span class="title-dow">${dowName}</span></span><span class="title-cnt">${countOf(qGroups.academies)}</span></h2>
         <div class="q-list">${academyHTML}</div>
       </section>
 
       <section class="card">
-        <h2 class="card-title"><span>✏️ 매일 방과후 공부</span><span style="font-size:12px;color:#7C3AED;">1개 이상 완료 시 놀이터 오픈!</span></h2>
+        <h2 class="card-title"><span>✏️ 방과후 공부</span><span class="title-cnt">${countOf(qGroups.study)}</span></h2>
         <div class="q-list">${studyHTML}</div>
       </section>
 
       <section class="card">
-        <h2 class="card-title"><span>🌙 저녁 마무리</span></h2>
+        <h2 class="card-title"><span>🌙 저녁 마무리</span><span class="title-cnt">${countOf(qGroups.evening)}</span></h2>
         <div class="q-list">${eveningHTML}</div>
       </section>
     </div>
@@ -1387,7 +1674,10 @@ function awardPlayground(gemsWant, xpGain, msg) {
   if (actualGems > 0) {
     setNum(`play_gems_${todayKey()}`, st.playGemsToday + actualGems);
   }
-  addReward(actualGems, xpGain);
+  if (actualGems > 0) {
+    recordGemChange(activeKid, actualGems, { reason: `놀이터: ${String(msg).replace(/^[^\w가-힣]+\s*/, '')}`, kind: 'playground' });
+  }
+  recordXpChange(activeKid, xpGain);
   renderStatusCard();
   const gemNote = actualGems > 0 ? `+${actualGems}💎` : `오늘 보석 상한(10💎) 달성!`;
   showToast(`${msg} (${gemNote} · +${xpGain}XP)`);
@@ -1421,9 +1711,9 @@ function renderPlaygroundTab() {
     const hintChars = [lastChar, ...dueum].join(' / ');
     body = `
       <div class="quiz-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <b>⚡ 끝말잇기 대결 (두음법칙 지원 · 500단어+)</b>
-          <span style="font-size:12px;font-weight:700;color:#7C3AED;">현재 콤보: ${wcCombo} (5콤보 보너스!)</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+          <b>⚡ 끝말잇기</b>
+          <span style="font-size:12px;font-weight:700;color:#7C3AED;">콤보 ${wcCombo}</span>
         </div>
         <div class="wc-log" id="wcLog">
           ${wcHistory.map(h => `<span class="wc-chip ${h.who}">${h.who === 'ai' ? '🤖 ' : '🙋 '}${h.word}</span>`).join('')}
@@ -1479,11 +1769,11 @@ function renderPlaygroundTab() {
     <section class="card">
       <h2 class="card-title">
         <span>🕹️ 학습 놀이터</span>
-        <span style="font-size:12px;color:#0284C7;">오늘 획득 보석: ${st.playGemsToday}/10💎 (XP 무제한)</span>
+        <span class="title-cnt">오늘 ${st.playGemsToday}/10💎</span>
       </h2>
       <div class="game-pills">
-        <button class="g-pill ${pgGame==='wordchain'?'active':''}" onclick="pgGame='wordchain';renderTab()">⚡ 끝말잇기 대결</button>
-        <button class="g-pill ${pgGame==='english'?'active':''}" onclick="pgGame='english';renderTab()">🍎 영어 문장 퀴즈</button>
+        <button class="g-pill ${pgGame==='wordchain'?'active':''}" onclick="pgGame='wordchain';renderTab()">⚡ 끝말잇기</button>
+        <button class="g-pill ${pgGame==='english'?'active':''}" onclick="pgGame='english';renderTab()">🍎 영어 퀴즈</button>
         <button class="g-pill ${pgGame==='hanja'?'active':''}" onclick="pgGame='hanja';renderTab()">🀄 한자 퀴즈</button>
       </div>
       ${body}
@@ -1581,7 +1871,7 @@ function buyReward(id) {
     return;
   }
 
-  setNum('gems', st.gems - r.cost);
+  recordGemChange(activeKid, -r.cost, { reason: `교환: ${r.name}`, kind: 'shop' });
   if (r.addMin > 0) {
     setNum('time_min', st.timeMin + r.addMin);
     if (id === 'r_game10') setNum(`shop_game_${todayKey()}`, st.shopGameToday + r.addMin);
@@ -1649,27 +1939,24 @@ function renderShopTab() {
   if (!timerRunning && timerSec === 0 && st.timeMin > 0) timerSec = st.timeMin * 60;
   const itemsHTML = SHOP_REWARDS.map(r => `
     <div class="shop-card" style="background:${r.bg};">
-      <div>
-        <div style="font-size:24px;">${r.icon}</div>
-        <div style="font-weight:800;font-size:15px;margin-top:4px;">${r.name}</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${r.desc}</div>
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="buyReward('${r.id}')">💎 ${r.cost} 교환하기</button>
+      <div class="shop-icon" title="${escapeHtml(r.desc)}">${r.icon}</div>
+      <div class="shop-name">${escapeHtml(r.name)}</div>
+      <button class="btn-primary shop-buy" onclick="buyReward('${r.id}')">💎 ${r.cost} 교환</button>
     </div>
   `).join('');
 
   return `
     <section class="card">
       <div class="timer-box">
-        <div style="font-size:13px;font-weight:700;color:#4338CA;">⏱️ 실시간 보상 시간 타이머 (보유 ${st.timeMin}분)</div>
+        <div style="font-size:13px;font-weight:700;color:#4338CA;">⏱️ 보상 시간 타이머 · 보유 ${st.timeMin}분</div>
         <div class="timer-digits mono" id="timerDigits">${formatSec(timerRunning ? timerSec : st.timeMin * 60)}</div>
         <div style="display:flex;justify-content:center;gap:8px;">
-          <button class="btn-primary" onclick="toggleTimer()">${timerRunning ? '⏸ 일시정지' : '▶ 타이머 시작'}</button>
-          <button class="btn-sm" onclick="resetTimer()">🔄 다시 맞추기</button>
+          <button class="btn-primary" onclick="toggleTimer()">${timerRunning ? '⏸ 일시정지' : '▶ 시작'}</button>
+          <button class="btn-sm" onclick="resetTimer()">🔄 초기화</button>
         </div>
       </div>
 
-      <h2 class="card-title"><span>🎮 보상 교환소</span><span style="font-size:12px;color:var(--muted);">오늘 게임 교환 ${st.shopGameToday}/120분</span></h2>
+      <h2 class="card-title"><span>🎮 보상 교환소</span><span class="title-cnt">게임 ${st.shopGameToday}/120분</span></h2>
       <div class="shop-grid">${itemsHTML}</div>
     </section>
   `;
@@ -1689,7 +1976,7 @@ function adoptPokemon(id) {
     showToast(`보석이 ${p.cost - st.gems}💎 더 필요해요!`);
     return;
   }
-  setNum('gems', st.gems - p.cost);
+  recordGemChange(activeKid, -p.cost, { reason: `포켓몬: ${p.name}`, kind: 'pokemon' });
   setJSON('owned_pokes', [...st.ownedPokes, id]);
   localStorage.setItem(kKey('rep_poke'), id);
   showToast(`🎉 ${p.name} 친구가 마을에 왔어요!`);
@@ -1704,10 +1991,9 @@ function renderPokemonTab() {
     const isRep = st.repPoke === p.id;
     return `
       <div class="poke-card ${isOwned ? 'owned' : ''} ${isRep ? 'rep' : ''}">
-        ${renderPokemonSVG(p.id, 66)}
-        <div style="font-weight:800;font-size:14px;">${p.name}</div>
-        <div style="font-size:11px;color:var(--muted);">${p.type}</div>
-        <div style="font-size:11px;color:#475569;min-height:30px;">${p.desc}</div>
+        ${renderPokemonSVG(p.id, 82)}
+        <div style="font-weight:800;font-size:15px;">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">${p.type}</div>
         ${isRep
           ? `<span style="font-size:11px;font-weight:800;color:#B45309;padding:4px 8px;background:#FEF3C7;border-radius:999px;">⭐ 대표 포켓몬</span>`
           : isOwned
@@ -1787,7 +2073,7 @@ function renderTimetableTab() {
 
   return `
     <section class="card">
-      <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span style="font-size:12px;color:var(--muted);">오늘 요일은 퀘스트에 자동 반영 · 🔒 수정은 부모님 확인</span></h2>
+      <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span class="title-cnt">🔒 수정은 부모님 확인</span></h2>
       ${html}
     </section>
   `;
@@ -1918,7 +2204,8 @@ function registerWorkbookPhoto(photo, kid = activeKid) {
   };
   const next = [item, ...list];
   if (!saveWorkbooks(next, kid)) return false;
-  addReward(WORKBOOK_REWARD.gems, WORKBOOK_REWARD.xp, kid);
+  recordGemChange(kid, WORKBOOK_REWARD.gems, { reason: `문제집 등록 (${item.title})`, kind: 'workbook', ref: `workbook:${item.id}` });
+  recordXpChange(kid, WORKBOOK_REWARD.xp);
   showToast(`📚 문제집 등록 완료! +${WORKBOOK_REWARD.gems}💎 · +${WORKBOOK_REWARD.xp}XP 획득! (제목·과목은 아래에서 바꿀 수 있어요)`);
   renderAll();
   return true;
@@ -1962,9 +2249,8 @@ function deleteWorkbook(id) {
     const rg = Number(target.rewardGems) || 0;
     const rx = Number(target.rewardXp) || 0;
     if (rg > 0 || rx > 0) {
-      const st = getKidState(kid);
-      setNum('gems', Math.max(0, st.gems - rg), kid);
-      setNum('xp', Math.max(0, st.xp - rx), kid);
+      recordGemChange(kid, -rg, { reason: `문제집 삭제 (${target.title})`, kind: 'workbook_del', ref: `workbook:${target.id}` });
+      recordXpChange(kid, -rx);
       showToast(`문제집 삭제 및 +${rg}💎 · +${rx}XP 회수 완료`);
     } else {
       showToast('문제집을 삭제했어요');
@@ -2039,7 +2325,7 @@ function renderWorkbooksTab() {
           <span style="font-size:13px;color:#92400E;font-weight:800;">📚 ${list.length}권</span>
         </h2>
         <div class="wb-reward-badge">🎁 1권 완료 시 +${WORKBOOK_REWARD.gems}💎 · +${WORKBOOK_REWARD.xp}XP</div>
-        <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin:8px 0 10px;">문제집을 다 풀면 사진을 찍어 바로 등록하세요! 사진만 찍으면 자동으로 기록되고 보상을 받아요.</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:700;margin:8px 0 10px;">다 풀면 사진만 찍으면 끝!</div>
         <div class="wb-camera-row">
           <input class="wb-camera-input" id="wbCameraInput" type="file" accept="image/*" capture="environment" onchange="onWorkbookFilePicked(this)" aria-label="사진 찍어 문제집 등록" />
           <input class="wb-camera-input" id="wbAlbumInput" type="file" accept="image/*" onchange="onWorkbookFilePicked(this)" aria-label="앨범에서 문제집 사진 선택" />
@@ -2050,8 +2336,8 @@ function renderWorkbooksTab() {
       </section>
 
       <section class="card">
-        <h2 class="card-title"><span>🗂️ 문제집 앨범</span><span style="font-size:12px;color:var(--muted);">사진을 누르면 크게 볼 수 있어요</span></h2>
-        ${list.length ? `<div class="wb-grid">${cardsHTML}</div>` : `<div class="wb-empty">아직 등록한 문제집이 없어요. 위의 📷 사진 찍어 바로 등록 버튼으로 첫 문제집을 남겨 보세요!</div>`}
+        <h2 class="card-title"><span>🗂️ 문제집 앨범</span><span class="title-cnt">${list.length}권</span></h2>
+        ${list.length ? `<div class="wb-grid">${cardsHTML}</div>` : `<div class="wb-empty">아직 등록한 문제집이 없어요</div>`}
       </section>
     </div>
   `;
@@ -2070,7 +2356,8 @@ function addBook() {
     setJSON('books', nextBooks);
     const liveBooksToday = nextBooks.filter(b => b && b.date === todayKey()).length;
     patchHistoryDay(todayKey(), (cur) => ({ books: Math.max(cur.books + 1, liveBooksToday) }));
-    addReward(15, 20);
+    recordGemChange(activeKid, 15, { reason: `독서: ${title}`, kind: 'book' });
+    recordXpChange(activeKid, 20);
     if (curInp) curInp.value = '';
     renderAll();
 
@@ -2154,10 +2441,108 @@ function drawSecretGift() {
   `;
 }
 
+// ==================== 💎 보석 · 🟨 옐로카드 이력 모달 ====================
+let logModalState = null;
+
+function fmtLogWhen(e) {
+  const date = String((e && e.date) || '');
+  const md = /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date.slice(5, 7)}/${date.slice(8, 10)}` : '';
+  const time = String((e && e.time) || '');
+  return [md, time].filter(Boolean).join(' ') || '—';
+}
+
+function renderGemsLogModalBody(kid) {
+  const prof = KIDS_PROFILES[kid];
+  const st = getKidState(kid);
+  const log = sortLogDesc(getRewardLog('gems', kid));
+  const rows = log.length
+    ? log.map(e => {
+        const d = Math.round(Number(e.delta) || 0);
+        const cls = d > 0 ? 'plus' : (d < 0 ? 'minus' : 'zero');
+        return `<div class="log-row">
+          <div class="log-main">
+            <div class="log-reason">${escapeHtml(e.reason || '보석 변동')}</div>
+            <div class="log-when">${escapeHtml(fmtLogWhen(e))}</div>
+          </div>
+          <div class="log-delta ${cls}">${d > 0 ? '+' : ''}${d}💎</div>
+        </div>`;
+      }).join('')
+    : `<div class="log-empty">아직 보석 이력이 없어요.</div>`;
+  return `
+    <div class="log-head">
+      <h2 class="log-title">💎 ${escapeHtml(prof.name)} 보석 이력</h2>
+      <button type="button" class="btn-sm" onclick="closeModal('logModal')">닫기</button>
+    </div>
+    <div class="log-total">현재 보유 <b>💎 ${st.gems}</b></div>
+    <div class="log-list">${rows}</div>
+    <div class="log-note">이력 도입 전에 모은 보석이 포함되어 있어요.</div>
+  `;
+}
+
+function renderYellowLogModalBody(kid) {
+  const prof = KIDS_PROFILES[kid];
+  const st = getKidState(kid);
+  const log = sortLogDesc(getRewardLog('yellow', kid));
+  const rows = log.length
+    ? log.map(e => {
+        const d = Math.round(Number(e.delta) || 0);
+        const gd = Math.round(Number(e.gemsDelta) || 0);
+        const cls = (d > 0 || gd > 0) ? 'plus' : ((d < 0 || gd < 0) ? 'minus' : 'zero');
+        const gTxt = gd ? ` · ${gd > 0 ? '+' : ''}${gd}💎` : '';
+        return `<div class="log-row">
+          <div class="log-main">
+            <div class="log-reason">${escapeHtml(e.reason || '옐로카드 변동')}</div>
+            <div class="log-when">${escapeHtml(fmtLogWhen(e))}</div>
+          </div>
+          <div class="log-delta ${cls}">🟨 ${d > 0 ? '+' : ''}${d}${gTxt}</div>
+        </div>`;
+      }).join('')
+    : `<div class="log-empty">아직 옐로카드 이력이 없어요.</div>`;
+  return `
+    <div class="log-head">
+      <h2 class="log-title">🟨 ${escapeHtml(prof.name)} 옐로카드 이력</h2>
+      <button type="button" class="btn-sm" onclick="closeModal('logModal')">닫기</button>
+    </div>
+    <div class="log-total">현재 누적 <b>🟨 ${st.yellow}/3</b></div>
+    <div class="log-list">${rows}</div>
+    <div class="log-note">3회 누적 시 -100💎 · 포켓몬 1마리 차감 패널티가 있어요.</div>
+  `;
+}
+
+function openGemsLogModal(kid) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  logModalState = { type: 'gems', kid };
+  const body = document.getElementById('logModalBody');
+  if (body) body.innerHTML = renderGemsLogModalBody(kid);
+  const modal = document.getElementById('logModal');
+  if (modal) modal.classList.add('open');
+}
+
+function openYellowLogModal(kid) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  logModalState = { type: 'yellow', kid };
+  const body = document.getElementById('logModalBody');
+  if (body) body.innerHTML = renderYellowLogModalBody(kid);
+  const modal = document.getElementById('logModal');
+  if (modal) modal.classList.add('open');
+}
+
+function refreshLogModalIfOpen() {
+  if (!logModalState) return;
+  const modal = document.getElementById('logModal');
+  if (!modal || !modal.classList.contains('open')) return;
+  const body = document.getElementById('logModalBody');
+  if (!body) return;
+  body.innerHTML = logModalState.type === 'yellow'
+    ? renderYellowLogModalBody(logModalState.kid)
+    : renderGemsLogModalBody(logModalState.kid);
+}
+
 // ==================== ADMIN MODAL (parent PIN asked every time) ====================
 function openAdminModal() {
   requestParentPin(() => {
     adminUnlocked = true;
+    adminLogKid = activeKid;
     renderAdminModal();
   });
 }
@@ -2166,6 +2551,11 @@ function renderAdminModal() {
   if (!adminUnlocked) { openAdminModal(); return; }
   const prof = KIDS_PROFILES[activeKid];
   const st = getKidState();
+  const logKid = (adminLogKid && KIDS_PROFILES[adminLogKid]) ? adminLogKid : activeKid;
+  const logProf = KIDS_PROFILES[logKid];
+  const logSt = getKidState(logKid);
+  const gemsLogList = sortLogDesc(getRewardLog('gems', logKid));
+  const yellowLogList = sortLogDesc(getRewardLog('yellow', logKid));
   document.getElementById('adminModalBody').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <h2 style="margin:0;">⚙️ 부모 관리 (${prof.name})</h2>
@@ -2204,6 +2594,22 @@ function renderAdminModal() {
         </div>
       </div>
 
+      <div style="background:#F5F3FF;padding:12px;border-radius:14px;border:1px solid #DDD6FE;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">📒 보석·옐로카드 이력 편집</div>
+        <div class="alog-kid-tabs">
+          ${Object.values(KIDS_PROFILES).map(p => `<button type="button" class="g-pill ${p.id === logKid ? 'active' : ''}" onclick="adminSwitchLogKid('${p.id}')">${p.name}</button>`).join('')}
+        </div>
+        <div style="font-size:12px;color:#5B21B6;font-weight:700;margin-bottom:8px;">${escapeHtml(logProf.name)} · 현재 💎 ${logSt.gems} · 🟨 ${logSt.yellow}/3</div>
+
+        <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;">💎 보석 이력 (${gemsLogList.length}건)</div>
+        ${adminLogAddHtml('gems', logKid)}
+        <div class="alog-list">${gemsLogList.length ? gemsLogList.map(e => adminLogRowHtml('gems', logKid, e)).join('') : '<div class="alog-empty">보석 이력이 없어요.</div>'}</div>
+
+        <div style="font-weight:800;font-size:12.5px;margin:10px 0 4px;">🟨 옐로카드 이력 (${yellowLogList.length}건)</div>
+        ${adminLogAddHtml('yellow', logKid)}
+        <div class="alog-list">${yellowLogList.length ? yellowLogList.map(e => adminLogRowHtml('yellow', logKid, e)).join('') : '<div class="alog-empty">옐로카드 이력이 없어요.</div>'}</div>
+      </div>
+
       <div style="background:#EFF6FF;padding:12px;border-radius:14px;border:1px solid #BFDBFE;">
         <div style="font-weight:700;font-size:13px;margin-bottom:8px;">🔒 가족 4자리 비밀번호 변경</div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -2226,8 +2632,12 @@ function adminAdjust(field, delta) {
   const d = Number(delta);
   if (!Number.isFinite(d) || d === 0) return;
   ensureAdminUnlocked(() => {
-    const cur = getNum(field, 0);
-    setNum(field, Math.max(0, cur + d));
+    if (field === 'gems') {
+      recordGemChange(activeKid, d, { reason: '관리자 수정', kind: 'admin' });
+    } else {
+      const before = getNum('time_min', 0);
+      setNum('time_min', Math.max(0, before + d));
+    }
     renderAll();
     renderAdminModal();
   });
@@ -2238,8 +2648,8 @@ function giveYellowCard() {
     const st = getKidState();
     const next = st.yellow + 1;
     if (next >= 3) {
-      setNum('yellow', 0);
-      setNum('gems', Math.max(0, st.gems - 100));
+      recordYellowChange(activeKid, -st.yellow, { reason: '3회 누적 패널티 (-100💎) · 초기화', kind: 'yellow_penalty', gemsDelta: -100 });
+      recordGemChange(activeKid, -100, { reason: '옐로카드 3회 누적 패널티', kind: 'yellow_penalty' });
       let removedName = '';
       if (st.ownedPokes.length > 1) {
         const removable = st.ownedPokes.filter(id => id !== 'pikachu');
@@ -2252,7 +2662,7 @@ function giveYellowCard() {
       }
       showToast(`🟨 3회 누적! -100💎${removedName ? ` & ${removedName} 차감` : ''}`);
     } else {
-      setNum('yellow', next);
+      recordYellowChange(activeKid, 1, { reason: '옐로카드 부여', kind: 'yellow' });
       showToast(`🟨 옐로카드 부여 (${next}/3)`);
     }
     patchHistoryDay(todayKey(), (cur) => ({ yellow: cur.yellow + 1 }));
@@ -2263,6 +2673,8 @@ function giveYellowCard() {
 
 function resetYellowCard() {
   ensureAdminUnlocked(() => {
+    const curY = getNum('yellow', 0);
+    recordYellowChange(activeKid, -curY, { reason: '0으로 초기화', kind: 'yellow_reset' });
     setNum('yellow', 0);
     patchHistoryDay(todayKey(), { yellow: 0 });
     showToast('옐로카드가 0으로 초기화되었어요');
@@ -2273,11 +2685,274 @@ function resetYellowCard() {
 
 function resetTodayQuests() {
   ensureAdminUnlocked(() => {
+    // 오늘 지급된 퀘스트 보상도 장부에서 되돌려 장부 순증을 0으로 만든다(초기화 후 다시 하면 다시 지급).
+    const st = getKidState(activeKid);
+    const qGroups = getAllTodayQuestItems(st);
+    const refs = [
+      ...[...qGroups.morning, ...qGroups.academies, ...qGroups.study, ...qGroups.evening].map(q => `quest:${todayKey()}:${q.id}`),
+      `allclear:${todayKey()}`
+    ];
+    refs.forEach(ref => {
+      const net = gemLogRefNet(activeKid, ref);
+      if (net > 0) recordGemChange(activeKid, -net, { reason: '오늘 퀘스트 초기화', kind: 'quest_reset', ref });
+    });
     setJSON(`quests_${todayKey()}`, { checked: [], allClear: false });
     syncTodayQuestHistory(activeKid);
     showToast('오늘 퀘스트 체크가 초기화되었어요');
     renderAll();
     closeModal('adminModal');
+  });
+}
+
+// ==================== ⚙️ 관리: 보석·옐로카드 이력 편집 ====================
+let adminLogKid = null;
+
+function adminSwitchLogKid(kid) {
+  if (!KIDS_PROFILES[kid]) return;
+  adminLogKid = kid;
+  renderAdminModal();
+}
+
+function parseLogTime(v, fallback) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v == null ? '' : v).trim());
+  if (!m) return fallback || nowTimeStr();
+  const hh = Math.min(23, Math.max(0, Number(m[1])));
+  const mm = Math.min(59, Math.max(0, Number(m[2])));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+function tsFromDateTime(dateStr, timeStr, prevTs) {
+  if (!isValidDateKey(dateStr)) return Number(prevTs) || Date.now();
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const tm = parseLogTime(timeStr, '00:00').split(':').map(Number);
+  const ts = new Date(y, m - 1, d, tm[0] || 0, tm[1] || 0).getTime();
+  return Number.isFinite(ts) ? ts : (Number(prevTs) || Date.now());
+}
+function adjustHistoryYellowIfExists(kid, dateStr, diff) {
+  if (!isValidDateKey(dateStr) || !diff) return;
+  const hist = getHistory(kid);
+  if (!hist[dateStr] || typeof hist[dateStr] !== 'object') return;
+  patchHistoryDay(dateStr, (cur) => ({ yellow: Math.max(0, cur.yellow + diff) }), kid);
+}
+
+// 보석 이력 한 줄 수정: 바뀐 증감만큼 아이의 실제 보석 잔액도 다시 맞춘다.
+function adminEditGemsLog(kid, entryId, patch) {
+  if (!KIDS_PROFILES[kid]) return false;
+  const log = getRewardLog('gems', kid);
+  const idx = log.findIndex(e => e && e.id === entryId);
+  if (idx === -1) return false;
+  const cur = log[idx];
+  const oldDelta = Math.round(Number(cur.delta) || 0);
+  const requested = (patch && patch.delta !== undefined) ? Math.round(Number(patch.delta) || 0) : oldDelta;
+  const before = getNum('gems', 100, kid);
+  const after = Math.max(0, before + (requested - oldDelta));
+  const appliedDiff = after - before;
+  const next = Object.assign({}, cur);
+  if (patch && patch.date !== undefined) next.date = isValidDateKey(patch.date) ? patch.date : cur.date;
+  if (patch && patch.time !== undefined) next.time = parseLogTime(patch.time, cur.time);
+  if (patch && patch.reason !== undefined) {
+    const r = String(patch.reason == null ? '' : patch.reason).trim().slice(0, 60);
+    next.reason = r || cur.reason || '보석 변동';
+  }
+  next.delta = oldDelta + appliedDiff;
+  if (patch && (patch.date !== undefined || patch.time !== undefined)) {
+    next.ts = tsFromDateTime(next.date, next.time, cur.ts);
+  }
+  log[idx] = next;
+  saveRewardLog('gems', log, kid);
+  setNum('gems', after, kid);
+  return true;
+}
+
+function adminDeleteGemsLog(kid, entryId) {
+  if (!KIDS_PROFILES[kid]) return false;
+  const log = getRewardLog('gems', kid);
+  const idx = log.findIndex(e => e && e.id === entryId);
+  if (idx === -1) return false;
+  const oldDelta = Math.round(Number(log[idx].delta) || 0);
+  const before = getNum('gems', 100, kid);
+  const after = Math.max(0, before - oldDelta);
+  log.splice(idx, 1);
+  saveRewardLog('gems', log, kid);
+  setNum('gems', after, kid);
+  return true;
+}
+
+function adminAddGemsLog(kid, entry) {
+  if (!KIDS_PROFILES[kid] || !entry) return 0;
+  const date = isValidDateKey(entry.date) ? entry.date : todayKey();
+  const time = parseLogTime(entry.time, nowTimeStr());
+  const reason = String(entry.reason == null ? '' : entry.reason).trim().slice(0, 60) || '관리자 보석 보정';
+  const want = Math.round(Number(entry.delta) || 0);
+  const before = getNum('gems', 100, kid);
+  const after = Math.max(0, before + want);
+  const applied = after - before;
+  const log = getRewardLog('gems', kid);
+  log.push({
+    id: newLogId('gl'),
+    ts: tsFromDateTime(date, time, Date.now()),
+    date, time, reason,
+    delta: applied,
+    ref: '',
+    kind: 'admin'
+  });
+  saveRewardLog('gems', log, kid);
+  setNum('gems', after, kid);
+  return applied;
+}
+
+// 옐로카드 이력 한 줄 수정: 바뀐 증감만큼 현재 누적(yellow)과 날짜별 기록도 맞춘다.
+function adminEditYellowLog(kid, entryId, patch) {
+  if (!KIDS_PROFILES[kid]) return false;
+  const log = getRewardLog('yellow', kid);
+  const idx = log.findIndex(e => e && e.id === entryId);
+  if (idx === -1) return false;
+  const cur = log[idx];
+  const oldDelta = Math.round(Number(cur.delta) || 0);
+  const requested = (patch && patch.delta !== undefined) ? Math.round(Number(patch.delta) || 0) : oldDelta;
+  const before = getNum('yellow', 0, kid);
+  const after = Math.max(0, Math.min(3, before + (requested - oldDelta)));
+  const appliedDiff = after - before;
+  const next = Object.assign({}, cur);
+  const oldDate = cur.date;
+  if (patch && patch.date !== undefined) next.date = isValidDateKey(patch.date) ? patch.date : cur.date;
+  if (patch && patch.time !== undefined) next.time = parseLogTime(patch.time, cur.time);
+  if (patch && patch.reason !== undefined) {
+    const r = String(patch.reason == null ? '' : patch.reason).trim().slice(0, 60);
+    next.reason = r || cur.reason || '옐로카드 변동';
+  }
+  next.delta = oldDelta + appliedDiff;
+  if (patch && (patch.date !== undefined || patch.time !== undefined)) {
+    next.ts = tsFromDateTime(next.date, next.time, cur.ts);
+  }
+  log[idx] = next;
+  saveRewardLog('yellow', log, kid);
+  setNum('yellow', after, kid);
+  if (oldDate !== next.date) {
+    adjustHistoryYellowIfExists(kid, oldDate, -oldDelta);
+    adjustHistoryYellowIfExists(kid, next.date, next.delta);
+  } else {
+    adjustHistoryYellowIfExists(kid, next.date, appliedDiff);
+  }
+  return true;
+}
+
+function adminDeleteYellowLog(kid, entryId) {
+  if (!KIDS_PROFILES[kid]) return false;
+  const log = getRewardLog('yellow', kid);
+  const idx = log.findIndex(e => e && e.id === entryId);
+  if (idx === -1) return false;
+  const cur = log[idx];
+  const oldDelta = Math.round(Number(cur.delta) || 0);
+  const before = getNum('yellow', 0, kid);
+  const after = Math.max(0, Math.min(3, before - oldDelta));
+  log.splice(idx, 1);
+  saveRewardLog('yellow', log, kid);
+  setNum('yellow', after, kid);
+  adjustHistoryYellowIfExists(kid, cur.date, -oldDelta);
+  return true;
+}
+
+function adminAddYellowLog(kid, entry) {
+  if (!KIDS_PROFILES[kid] || !entry) return 0;
+  const date = isValidDateKey(entry.date) ? entry.date : todayKey();
+  const time = parseLogTime(entry.time, nowTimeStr());
+  const reason = String(entry.reason == null ? '' : entry.reason).trim().slice(0, 60) || '관리자 옐로카드 보정';
+  const want = Math.round(Number(entry.delta) || 0);
+  const before = getNum('yellow', 0, kid);
+  const after = Math.max(0, Math.min(3, before + want));
+  const applied = after - before;
+  const log = getRewardLog('yellow', kid);
+  log.push({
+    id: newLogId('yl'),
+    ts: tsFromDateTime(date, time, Date.now()),
+    date, time, reason,
+    delta: applied,
+    gemsDelta: Math.round(Number(entry.gemsDelta) || 0),
+    kind: 'admin'
+  });
+  saveRewardLog('yellow', log, kid);
+  setNum('yellow', after, kid);
+  adjustHistoryYellowIfExists(kid, date, applied);
+  return applied;
+}
+
+function adminLogRowHtml(type, kid, e) {
+  const jsId = String(e.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+  const p = type === 'gems' ? 'alg' : 'aly';
+  const delta = Math.round(Number(e.delta) || 0);
+  return `<div class="alog-row" data-log-id="${escapeHtml(jsId)}">
+    <input id="${p}_${jsId}_date" class="wb-input alog-in" type="date" value="${escapeHtml(isValidDateKey(e.date) ? e.date : '')}" aria-label="이력 날짜" />
+    <input id="${p}_${jsId}_time" class="wb-input alog-in" type="text" maxlength="5" value="${escapeHtml(String(e.time || ''))}" placeholder="08:13" aria-label="이력 시간" />
+    <input id="${p}_${jsId}_reason" class="wb-input alog-in" type="text" maxlength="40" value="${escapeHtml(String(e.reason || ''))}" aria-label="이력 사유" />
+    <input id="${p}_${jsId}_delta" class="wb-input alog-in" type="number" value="${delta}" aria-label="${type === 'gems' ? '보석 증감' : '옐로카드 증감'}" />
+    <div class="alog-btns">
+      <button type="button" class="btn-sm" onclick="adminSaveLogRow('${type}', '${kid}', '${jsId}')">수정</button>
+      <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminDeleteLogRow('${type}', '${kid}', '${jsId}')">삭제</button>
+    </div>
+  </div>`;
+}
+
+function adminLogAddHtml(type, kid) {
+  const p = type === 'gems' ? 'algAdd' : 'alyAdd';
+  return `<div class="alog-add">
+    <input id="${p}_date" class="wb-input alog-in" type="date" value="${todayKey()}" aria-label="새 이력 날짜" />
+    <input id="${p}_time" class="wb-input alog-in" type="text" maxlength="5" value="${nowTimeStr()}" placeholder="08:13" aria-label="새 이력 시간" />
+    <input id="${p}_reason" class="wb-input alog-in" type="text" maxlength="40" placeholder="${type === 'gems' ? '사유 (예: 보석 보정)' : '사유 (예: 지난주 옐로카드)'}" aria-label="새 이력 사유" />
+    <input id="${p}_delta" class="wb-input alog-in" type="number" placeholder="${type === 'gems' ? '+10 / -10' : '+1 / -1'}" aria-label="새 이력 증감" />
+    <button type="button" class="btn-sm alog-add-btn" onclick="adminAddLogRow('${type}', '${kid}')">+ 이력 추가</button>
+  </div>`;
+}
+
+function adminLogInputVal(prefix, suffix) {
+  const el = document.getElementById(`${prefix}_${suffix}`);
+  return el ? el.value : '';
+}
+
+function adminSaveLogRow(type, kid, entryId) {
+  const p = type === 'gems' ? 'alg' : 'aly';
+  const patch = {
+    date: adminLogInputVal(`${p}_${entryId}`, 'date'),
+    time: adminLogInputVal(`${p}_${entryId}`, 'time'),
+    reason: adminLogInputVal(`${p}_${entryId}`, 'reason'),
+    delta: Number(adminLogInputVal(`${p}_${entryId}`, 'delta'))
+  };
+  ensureAdminUnlocked(() => {
+    const ok = type === 'gems' ? adminEditGemsLog(kid, entryId, patch) : adminEditYellowLog(kid, entryId, patch);
+    if (ok) {
+      showToast('이력을 수정했어요');
+      renderAll();
+      renderAdminModal();
+      refreshLogModalIfOpen();
+    }
+  });
+}
+
+function adminDeleteLogRow(type, kid, entryId) {
+  ensureAdminUnlocked(() => {
+    const ok = type === 'gems' ? adminDeleteGemsLog(kid, entryId) : adminDeleteYellowLog(kid, entryId);
+    if (ok) {
+      showToast('이력을 삭제했어요');
+      renderAll();
+      renderAdminModal();
+      refreshLogModalIfOpen();
+    }
+  });
+}
+
+function adminAddLogRow(type, kid) {
+  const p = type === 'gems' ? 'algAdd' : 'alyAdd';
+  const entry = {
+    date: adminLogInputVal(p, 'date'),
+    time: adminLogInputVal(p, 'time'),
+    reason: adminLogInputVal(p, 'reason'),
+    delta: Number(adminLogInputVal(p, 'delta'))
+  };
+  ensureAdminUnlocked(() => {
+    if (type === 'gems') adminAddGemsLog(kid, entry); else adminAddYellowLog(kid, entry);
+    showToast('이력을 추가했어요');
+    renderAll();
+    renderAdminModal();
+    refreshLogModalIfOpen();
   });
 }
 
@@ -2510,11 +3185,11 @@ function renderParentTab(role) {
         <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:none;">지도 앱에서 열기 →</a>
       </div>
     `
-    : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin-top:10px;">아직 공유된 위치가 없어요. 아이가 위의 <b>📍 위치 알려주세요</b>를 누르거나 부모님이 <b>📍 내 위치 올리기(부모님용)</b> 버튼을 누르면 지도에 위치가 떠요!</div>`;
+    : `<div style="background:#F8FAFC;border:1.5px dashed #CBD5E1;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-top:10px;">아직 위치가 없어요 · 📍 위치 알려주세요 또는 부모님이 위치를 올려주세요</div>`;
 
   const callBtn = phone
     ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-         <a href="facetime-audio:${escapeHtml(ftPhone)}" class="btn-primary" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
+         <a href="facetime-audio:${escapeHtml(ftPhone)}" class="btn-primary btn-call-big" style="text-decoration:none;background:#16A34A;">🎧 ${label} FaceTime 통화</a>
        </div>`
     : `<div style="display:flex;gap:6px;align-items:center;">
          <input id="momPhoneInput" class="txt-input" style="width:130px;padding:6px 8px;font-size:12px;" placeholder="엄마 번호 010..." />
@@ -2564,7 +3239,7 @@ function renderParentTab(role) {
   return `
     <div style="display:flex;flex-direction:column;gap:14px;">
       ${askBanners}
-      <div class="parent-lock-hint">💬 지금 뭐해요? · 📍 위치 알려주세요 는 누구나 눌러 채팅이나 문자로 요청할 수 있어요 · 상태·한마디·내 위치 올리기·전화번호 변경과 쪽지 삭제는 부모님 비밀번호가 필요해요 · 쪽지 남기기와 FaceTime은 누구나 할 수 있어요</div>
+      <div class="parent-lock-hint">🔒 상태·위치·전화번호·삭제는 부모님 확인 · 💬 쪽지·FaceTime은 누구나</div>
       <section class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <h2 class="card-title" style="margin:0;">${emoji} ${label}는 지금</h2>
@@ -2587,7 +3262,7 @@ function renderParentTab(role) {
           <h2 class="card-title" style="margin:0;">📍 ${label} 위치</h2>
           <button type="button" class="btn-parent-gps" title="부모님 확인(4자리 비밀번호) 후 이 기기의 위치를 지도에 올려요" onclick="updateParentLocation('${role}')">📍 내 위치 올리기 (부모님용)</button>
         </div>
-        <div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;">🔒 부모님용 · 아이가 위치를 요청하면 이 버튼으로 지금 계신 곳을 올려주세요</div>
+        <div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;">🔒 부모님용 · 아이가 요청하면 이 버튼으로 위치를 올려주세요</div>
         ${mapBlock}
       </section>
 
@@ -3361,20 +4036,32 @@ function parentPinClear() {
   const sb = window.supabase.createClient(SB_URL, SB_KEY);
   const rawSetItem = Storage.prototype.setItem;
   let applyingRemote = false;
+  const ECHO_GUARD_MS = 5000;
+  // 같은 키의 upsert는 큐로 순서를 보장하고, 방금 이 기기가 쓴 값과 다른 에코(늦게 도착한
+  // 이전 쓰기의 메아리)는 로컬 상태를 되돌리지 않도록 무시한다.
+  const pushChains = new Map();
+  const lastLocalWrite = new Map(); // k -> { v, at }
 
-  async function pushKey(k, v) {
+  function pushKey(k, v) {
     if (LOCAL_ONLY_KEYS.has(k)) return;
-    try {
-      await sb.from('kv_sync').upsert({ k, v: String(v) }, { onConflict: 'k' });
-      setBadge('☁️ 동기화됨');
-    } catch (e) {
-      setBadge('⚠️ 동기화 대기');
-    }
+    const val = String(v);
+    const prev = pushChains.get(k) || Promise.resolve();
+    const next = prev.catch(() => {}).then(async () => {
+      try {
+        await sb.from('kv_sync').upsert({ k, v: val }, { onConflict: 'k' });
+        setBadge('☁️ 동기화됨');
+      } catch (e) {
+        setBadge('⚠️ 동기화 대기');
+      }
+    });
+    pushChains.set(k, next);
+    next.then(() => { if (pushChains.get(k) === next) pushChains.delete(k); });
   }
 
   Storage.prototype.setItem = function(k, v) {
     rawSetItem.call(this, k, v);
     if (!applyingRemote && this === window.localStorage) {
+      lastLocalWrite.set(k, { v: String(v), at: Date.now() });
       pushKey(k, v);
     }
   };
@@ -3387,6 +4074,8 @@ function parentPinClear() {
         applyingRemote = true;
         for (const row of data) {
           if (row && row.k && !LOCAL_ONLY_KEYS.has(row.k)) {
+            const lw = lastLocalWrite.get(row.k);
+            if (lw && (Date.now() - lw.at) < ECHO_GUARD_MS) continue; // 시작 직후 내 쓰기가 우선
             rawSetItem.call(window.localStorage, row.k, row.v);
           }
         }
@@ -3407,11 +4096,17 @@ function parentPinClear() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kv_sync' }, payload => {
       const row = payload.new;
       if (!row || !row.k || LOCAL_ONLY_KEYS.has(row.k)) return;
-      if (window.localStorage.getItem(row.k) === row.v) return;
+      const localV = window.localStorage.getItem(row.k);
+      if (localV === row.v) return;
+      if (isStaleEcho(localV, row.v, lastLocalWrite.get(row.k), Date.now(), ECHO_GUARD_MS)) return;
       applyingRemote = true;
       rawSetItem.call(window.localStorage, row.k, row.v);
       applyingRemote = false;
       if (row.k === 'family_pin_hash') checkPinLock();
+      if (row.k === 'kid_ijun_gems' || row.k === 'kid_seeun_gems' || row.k === 'kid_sea_gems' ||
+          row.k.endsWith('_gems_log') || row.k.endsWith('_yellow') || row.k.endsWith('_yellow_log')) {
+        refreshLogModalIfOpen();
+      }
       renderAll();
       setBadge('☁️ 방금 업데이트됨');
     })

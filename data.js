@@ -9,12 +9,12 @@ const KIDS_PROFILES = {
     badgeColor: '#DBEAFE',
     badgeText: '#1D4ED8',
     defaultStudy: [
-      { id: 's1', title: '연산 2쪽 풀기', gems: 15, xp: 20 },
-      { id: 's2', title: '수학 문제집 1단원', gems: 20, xp: 25 },
-      { id: 's3', title: '국어 독해 지문 2개', gems: 15, xp: 20 },
-      { id: 's4', title: '영어 단어·문장 읽기', gems: 15, xp: 20 },
-      { id: 's5', title: '오늘 일기 쓰기', gems: 15, xp: 20 },
-      { id: 's6', title: '한자 공부 5글자', gems: 15, xp: 20 }
+      { id: 's1', title: '연산 2쪽', gems: 15, xp: 20 },
+      { id: 's2', title: '수학 1단원', gems: 20, xp: 25 },
+      { id: 's3', title: '국어 독해', gems: 15, xp: 20 },
+      { id: 's4', title: '영어 단어·문장', gems: 15, xp: 20 },
+      { id: 's5', title: '일기 쓰기', gems: 15, xp: 20 },
+      { id: 's6', title: '한자 5글자', gems: 15, xp: 20 }
     ],
     defaultSchedule: {
       1: [{ time: '14:00', name: '피아노' }, { time: '17:00', name: '검도' }],
@@ -34,11 +34,11 @@ const KIDS_PROFILES = {
     badgeColor: '#FCE7F3',
     badgeText: '#BE185D',
     defaultStudy: [
-      { id: 's1', title: '재미있는 숫자 놀이·연산', gems: 15, xp: 20 },
-      { id: 's2', title: '한글 낱말 따라 읽기', gems: 15, xp: 20 },
-      { id: 's3', title: '영어 알파벳·단어 노래', gems: 15, xp: 20 },
-      { id: 's4', title: '오늘 기분 그림일기', gems: 15, xp: 20 },
-      { id: 's5', title: '쉬운 한자 1글자 그리기', gems: 15, xp: 20 }
+      { id: 's1', title: '숫자 놀이·연산', gems: 15, xp: 20 },
+      { id: 's2', title: '한글 읽기', gems: 15, xp: 20 },
+      { id: 's3', title: '영어 알파벳 노래', gems: 15, xp: 20 },
+      { id: 's4', title: '그림일기', gems: 15, xp: 20 },
+      { id: 's5', title: '한자 1글자', gems: 15, xp: 20 }
     ],
     defaultSchedule: {
       1: [{ time: '14:00', name: '피아노' }],
@@ -58,11 +58,11 @@ const KIDS_PROFILES = {
     badgeColor: '#FEF3C7',
     badgeText: '#B45309',
     defaultStudy: [
-      { id: 's1', title: '재미있는 숫자 놀이·연산', gems: 15, xp: 20 },
-      { id: 's2', title: '한글 낱말 따라 읽기', gems: 15, xp: 20 },
-      { id: 's3', title: '영어 알파벳·단어 노래', gems: 15, xp: 20 },
-      { id: 's4', title: '오늘 기분 그림일기', gems: 15, xp: 20 },
-      { id: 's5', title: '쉬운 한자 1글자 그리기', gems: 15, xp: 20 }
+      { id: 's1', title: '숫자 놀이·연산', gems: 15, xp: 20 },
+      { id: 's2', title: '한글 읽기', gems: 15, xp: 20 },
+      { id: 's3', title: '영어 알파벳 노래', gems: 15, xp: 20 },
+      { id: 's4', title: '그림일기', gems: 15, xp: 20 },
+      { id: 's5', title: '한자 1글자', gems: 15, xp: 20 }
     ],
     defaultSchedule: {
       1: [{ time: '14:00', name: '피아노' }],
@@ -84,9 +84,9 @@ const MORNING_STEPS = [
 ];
 
 const EVENING_QUESTS = [
-  { id: 'e1', title: '내일 가방·준비물 챙기기', gems: 10, xp: 15 },
-  { id: 'e2', title: '장난감·책상 제자리 정리', gems: 10, xp: 15 },
-  { id: 'e3', title: '자기 전 양치하고 9시 반 취침', gems: 15, xp: 20 }
+  { id: 'e1', title: '가방 챙기기', gems: 10, xp: 15 },
+  { id: 'e2', title: '장난감·책상 정리', gems: 10, xp: 15 },
+  { id: 'e3', title: '양치·취침', gems: 15, xp: 20 }
 ];
 
 const AFFIRMATIONS = [
@@ -102,11 +102,11 @@ const AFFIRMATIONS = [
 ];
 
 const SHOP_REWARDS = [
-  { id: 'r_game10', name: '주말 게임 시간 10분', desc: '1일 최대 120분까지 교환 가능', cost: 120, addMin: 10, icon: '🎮', bg: '#EDE9FE' },
-  { id: 'r_yt15', name: '유튜브 시청 15분', desc: '부모님 허락 후 타이머 시작', cost: 150, addMin: 15, icon: '📺', bg: '#FEE2E2' },
-  { id: 'r_snack', name: '편의점 간식 쿠폰', desc: '원하는 간식 1개 고르기', cost: 200, addMin: 0, icon: '🍦', bg: '#FEF3C7' },
-  { id: 'r_money', name: '용돈 1,000원 쿠폰', desc: '저금통에 쏙 또는 원하는 곳에', cost: 300, addMin: 0, icon: '💰', bg: '#DCFCE7' },
-  { id: 'r_movie', name: '주말 가족 영화 선택권', desc: '보고 싶은 영화를 내가 골라요', cost: 250, addMin: 0, icon: '🍿', bg: '#E0F2FE' }
+  { id: 'r_game10', name: '게임 10분', desc: '1일 최대 120분까지 교환 가능', cost: 120, addMin: 10, icon: '🎮', bg: '#EDE9FE' },
+  { id: 'r_yt15', name: '유튜브 15분', desc: '부모님 허락 후 타이머 시작', cost: 150, addMin: 15, icon: '📺', bg: '#FEE2E2' },
+  { id: 'r_snack', name: '간식 쿠폰', desc: '원하는 간식 1개 고르기', cost: 200, addMin: 0, icon: '🍦', bg: '#FEF3C7' },
+  { id: 'r_money', name: '용돈 1,000원', desc: '저금통에 쏙 또는 원하는 곳에', cost: 300, addMin: 0, icon: '💰', bg: '#DCFCE7' },
+  { id: 'r_movie', name: '영화 선택권', desc: '보고 싶은 영화를 내가 골라요', cost: 250, addMin: 0, icon: '🍿', bg: '#E0F2FE' }
 ];
 
 const SECRET_GIFTS = [
