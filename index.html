@@ -898,14 +898,15 @@
   .sched-cal-cell.today { box-shadow: 0 0 0 2px #3B82F6; }
   .sched-cal-day { font-size: 12px; font-weight: 800; line-height: 1.1; }
   .sched-cal-sum {
-    font-size: 8.5px; font-weight: 800; color: #C2410C; max-width: 100%;
+    font-size: 8.5px; font-weight: 800; color: #64748B; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1;
   }
+  .sched-cal-cell.custom .sched-cal-sum { color: #C2410C; }
   .sched-cal-cell.off .sched-cal-sum { color: #B91C1C; }
 
-  /* 아침 4칸 카드에서 '유치원 등원'이 좁은 태블릿 폭(560~880px)에서도 한 줄에 들어가게 */
-  @media (min-width: 560px) and (max-width: 880px) {
-    .m-sticker { font-size: 18px; }
+  /* 아침 4칸 카드에서 '유치원 등원'이 좁은 태블릿 폭(560~900px)에서도 한 줄에 들어가게 */
+  @media (min-width: 560px) and (max-width: 900px) {
+    .m-sticker { font-size: clamp(12px, 2.2vw, 20px); }
   }
 </style>
 </head>
@@ -3046,6 +3047,7 @@ function renderAdminSchedDay() {
       <button type="button" class="btn-sm" onclick="adminSchedSetDayDate(todayKey())">오늘</button>
     </div>
     <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">${m}월 ${d}일 (${DAY_NAMES[dow]}) · ${schedSourceTag(kid, dateStr)}</div>
+    ${list.length ? `<div style="display:grid;grid-template-columns:64px minmax(0,1fr) 46px;gap:4px;font-size:10.5px;font-weight:800;color:#9A3412;padding:0 6px 2px;"><span>시간</span><span>학원 이름</span><span></span></div>` : ''}
     <div style="margin-bottom:6px;">${rows}</div>
     <div class="sched-add" style="grid-template-columns:64px minmax(0,1fr) 46px;">
       <input id="admSdAddTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="추가할 학원 시간" />
@@ -3470,6 +3472,7 @@ function renderAdminShopBlock() {
     <div id="admShopBlock" style="background:#FDF4FF;padding:12px;border-radius:14px;border:1px solid #F0ABFC;">
       <div style="font-weight:800;font-size:13px;margin-bottom:4px;">🎮 보상 교환소 관리 <span style="font-size:11.5px;color:#86198F;">(${isCustom ? '직접 설정' : '기본값 5개'})</span></div>
       <div style="font-size:11.5px;color:#86198F;font-weight:700;margin-bottom:8px;">아이콘 · 이름 · 필요 보석 · 추가 시간(분)을 바꿀 수 있어요. 추가 시간이 0이면 쿠폰으로 보관함에 들어가요.</div>
+      <div style="display:grid;grid-template-columns:42px minmax(0,1.2fr) 60px 52px;gap:4px;font-size:10.5px;font-weight:800;color:#86198F;padding:0 6px 2px;"><span>아이콘</span><span>이름</span><span>보석</span><span>분</span></div>
       <div style="margin-bottom:6px;">${rows}</div>
       <div class="shop-add" style="grid-template-columns:42px minmax(0,1.2fr) 60px 52px;">
         <input id="admShopAdd_icon" class="wb-input alog-in" type="text" maxlength="4" placeholder="🎁" value="🎁" aria-label="새 보상 아이콘" />
