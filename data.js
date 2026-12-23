@@ -83,6 +83,19 @@ const MORNING_STEPS = [
   { id: 'm4', step: 'school', label: '등교·등원', sub: '가방 메고 출발!', gems: 15, xp: 20, bg: '#FCE7F3' }
 ];
 
+// 아침 마지막 단계(m4)는 아이마다 문구가 다르다: 이준은 학교 등교, 쌍둥이는 유치원 등원.
+// id/step/보상/순서는 MORNING_STEPS 그대로 두고 label만 아이별로 바꿔 쓴다.
+const MORNING_STEP_LABELS_BY_KID = {
+  ijun: { m4: '등교' },
+  seeun: { m4: '유치원 등원' },
+  sea: { m4: '유치원 등원' }
+};
+
+function getMorningStepsForKid(kid) {
+  const overrides = MORNING_STEP_LABELS_BY_KID[kid] || {};
+  return MORNING_STEPS.map(m => (overrides[m.id] ? Object.assign({}, m, { label: overrides[m.id] }) : m));
+}
+
 const EVENING_QUESTS = [
   { id: 'e1', title: '가방 챙기기', gems: 10, xp: 15 },
   { id: 'e2', title: '장난감·책상 정리', gems: 10, xp: 15 },

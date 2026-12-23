@@ -863,6 +863,50 @@
   .alog-add .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
   .alog-add-btn { grid-column: 1 / -1; justify-self: end; }
   .alog-empty { font-size: 12px; color: var(--muted); font-weight: 700; padding: 4px 2px 6px; }
+
+  /* ===== 🏫 학원 일정 관리(관리 모달) · 시간표 주간 ===== */
+  .sched-kid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sched-row, .sched-add, .shop-row, .shop-add { display: grid; gap: 4px; align-items: center; padding: 6px; min-width: 0; }
+  .sched-row, .shop-row { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 5px; }
+  .sched-add, .shop-add { background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; margin-bottom: 8px; }
+  .sched-row .alog-in, .sched-add .alog-in, .shop-row .alog-in, .shop-add .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
+  .sched-add .alog-add-btn, .shop-add .alog-add-btn { grid-column: 1 / -1; justify-self: end; }
+  .tt-week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .sched-tag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; border: 1px solid transparent; }
+  .sched-tag.base { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+  .sched-tag.custom { background: #FFF7ED; color: #C2410C; border-color: #FDBA74; }
+  .sched-tag.off { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+  .sched-week { display: flex; flex-direction: column; gap: 5px; }
+  .sched-week-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px; padding: 6px;
+  }
+  .sched-week-row.today { border-color: #FDBA74; background: #FFFBF5; }
+  .sched-week-day { width: 52px; flex-shrink: 0; font-size: 12.5px; display: flex; flex-direction: column; line-height: 1.15; }
+  .sched-week-day span { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .sched-week-list { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .sched-cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: 11px; font-weight: 800; color: var(--muted); text-align: center; margin-bottom: 3px; }
+  .sched-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .sched-cal-cell {
+    appearance: none; font: inherit; cursor: pointer; min-height: 44px; min-width: 0; padding: 2px 1px;
+    border: 1.5px solid var(--border); background: #FFFFFF; border-radius: 10px; color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px;
+  }
+  .sched-cal-cell.blank { border: none; background: transparent; cursor: default; }
+  .sched-cal-cell.custom { background: #FFF7ED; border-color: #FDBA74; }
+  .sched-cal-cell.off { background: #FEE2E2; border-color: #FCA5A5; }
+  .sched-cal-cell.today { box-shadow: 0 0 0 2px #3B82F6; }
+  .sched-cal-day { font-size: 12px; font-weight: 800; line-height: 1.1; }
+  .sched-cal-sum {
+    font-size: 8.5px; font-weight: 800; color: #C2410C; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1;
+  }
+  .sched-cal-cell.off .sched-cal-sum { color: #B91C1C; }
+
+  /* 아침 4칸 카드에서 '유치원 등원'이 좁은 태블릿 폭(560~880px)에서도 한 줄에 들어가게 */
+  @media (min-width: 560px) and (max-width: 880px) {
+    .m-sticker { font-size: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -998,8 +1042,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="svg.js?v=20261224a"></script>
-<script src="data.js?v=20261224a"></script>
+<script src="svg.js?v=20261224b"></script>
+<script src="data.js?v=20261224b"></script>
 <script>
 // ==================== STATE & STORAGE (key-per-item) ====================
 function dateKeyOf(d) {
@@ -1069,6 +1113,85 @@ function getKidState(kid = activeKid) {
     schedule: getJSON('schedule', prof.defaultSchedule, kid),
     studyList: getJSON('study_list', prof.defaultStudy, kid)
   };
+}
+
+// ==================== 학원 일정: 날짜별 오버라이드 ====================
+// kid_<kid>_schedule          : 요일별 기본 시간표 { 0..6: [{time,name}] } (템플릿)
+// kid_<kid>_schedule_overrides: 날짜별 예외 { 'YYYY-MM-DD': [{time,name}] }
+//   - 그 날짜 키가 존재하면 그날은 기본 요일 시간표 대신 오버라이드 목록을 쓴다.
+//   - 빈 배열([])이면 그날은 휴강(학원 없음). 키를 지우면 다시 요일 기본 시간표로 돌아간다.
+function normalizeAcademyList(list) {
+  return (Array.isArray(list) ? list : [])
+    .map(a => {
+      const time = String((a && a.time) || '').trim().slice(0, 20);
+      const name = String((a && a.name) || '').trim().slice(0, 40);
+      return name ? { time, name } : null;
+    })
+    .filter(Boolean);
+}
+
+function sortAcademyList(list) {
+  return (Array.isArray(list) ? list : []).slice().sort((a, b) =>
+    String(a.time || '').localeCompare(String(b.time || '')) || String(a.name || '').localeCompare(String(b.name || '')));
+}
+
+function getScheduleTemplate(kid = activeKid) {
+  const prof = KIDS_PROFILES[kid] || KIDS_PROFILES[activeKid];
+  const def = (prof && prof.defaultSchedule) || {};
+  const raw = getJSON('schedule', def, kid);
+  return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : def;
+}
+
+function getScheduleOverrides(kid = activeKid) {
+  const raw = getJSON('schedule_overrides', {}, kid);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  Object.keys(raw).forEach(d => {
+    if (isValidDateKey(d) && Array.isArray(raw[d])) out[d] = sortAcademyList(normalizeAcademyList(raw[d]));
+  });
+  return out;
+}
+
+function saveScheduleOverrides(map, kid = activeKid) {
+  const clean = {};
+  Object.keys(map || {}).forEach(d => {
+    if (isValidDateKey(d) && Array.isArray(map[d])) clean[d] = sortAcademyList(normalizeAcademyList(map[d]));
+  });
+  setJSON('schedule_overrides', clean, kid);
+}
+
+function hasScheduleOverride(kid, dateStr) {
+  if (!isValidDateKey(dateStr)) return false;
+  const ov = getScheduleOverrides(kid);
+  return Object.prototype.hasOwnProperty.call(ov, dateStr);
+}
+
+function dowOfDateKey(dateStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+function addDaysToDateKey(dateStr, n) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  return dateKeyOf(new Date(y, m - 1, d + Number(n || 0)));
+}
+
+// 월요일 시작 주의 첫 날(YYYY-MM-DD)
+function weekStartMonday(dateStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  const offset = dow === 0 ? -6 : 1 - dow;
+  return dateKeyOf(new Date(y, m - 1, d + offset));
+}
+
+// 그 날짜의 실제 학원 목록 (오버라이드 > 요일 기본 시간표)
+function getAcademiesForDate(kid, dateStr) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
+  const d = isValidDateKey(dateStr) ? dateStr : todayKey();
+  const overrides = getScheduleOverrides(kid);
+  if (Object.prototype.hasOwnProperty.call(overrides, d)) return overrides[d].slice();
+  const tpl = getScheduleTemplate(kid);
+  return sortAcademyList(normalizeAcademyList(tpl[dowOfDateKey(d)]));
 }
 
 function showToast(msg) {
@@ -1262,13 +1385,15 @@ function getMorningMinutesLeft(targetStr) {
   return diff;
 }
 
-function getAllTodayQuestItems(st) {
+function getAllTodayQuestItems(st, kid) {
+  if (!KIDS_PROFILES[kid]) kid = activeKid;
   const dow = new Date().getDay();
-  const academies = (st.schedule[dow] || []).map((a, idx) => ({
-    id: `ac_${dow}_${idx}`, title: `${a.time} ${a.name}`, name: a.name, time: a.time, gems: 15, xp: 20
+  const today = todayKey();
+  const academies = getAcademiesForDate(kid, today).map((a, idx) => ({
+    id: `ac_${dow}_${idx}`, title: `${a.time} ${a.name}`.trim(), name: a.name, time: a.time, gems: 15, xp: 20
   }));
   return {
-    morning: MORNING_STEPS,
+    morning: getMorningStepsForKid(kid),
     academies,
     study: st.studyList,
     evening: EVENING_QUESTS
@@ -1302,8 +1427,8 @@ function getQuestIconInfo(title, id) {
   return { icon: '⭐', bg: '#F1F5F9' };
 }
 
-function getQuestProgress(st) {
-  const qGroups = getAllTodayQuestItems(st);
+function getQuestProgress(st, kid) {
+  const qGroups = getAllTodayQuestItems(st, kid);
   const allIds = [
     ...qGroups.morning.map(x => x.id),
     ...qGroups.academies.map(x => x.id),
@@ -1325,7 +1450,7 @@ function renderStatusCard() {
   const level = Math.floor(st.xp / 100) + 1;
   const xpInLv = st.xp % 100;
 
-  const qGroups = getAllTodayQuestItems(st);
+  const qGroups = getAllTodayQuestItems(st, activeKid);
   const totalQ = qGroups.morning.length + qGroups.academies.length + qGroups.study.length + qGroups.evening.length;
   const checkedSet = new Set(st.quests.checked);
   const doneCount = [
@@ -1401,7 +1526,7 @@ function renderKidOverviewCard(prof) {
   const st = getKidState(kid);
   const level = Math.floor(st.xp / 100) + 1;
   const xpInLv = st.xp % 100;
-  const qGroups = getAllTodayQuestItems(st);
+  const qGroups = getAllTodayQuestItems(st, kid);
   const morningItems = qGroups.morning.map(m => ({ id: m.id, title: m.label, gems: m.gems, xp: m.xp }));
   const allItems = [...morningItems, ...qGroups.academies, ...qGroups.study, ...qGroups.evening];
   const checked = new Set(st.quests.checked);
@@ -1524,7 +1649,7 @@ function toggleQuest(id, gems, xp, kid) {
   const st = getKidState(kid);
   const tKey = `quests_${todayKey()}`;
   const checked = new Set(st.quests.checked);
-  const qGroups = getAllTodayQuestItems(st);
+  const qGroups = getAllTodayQuestItems(st, kid);
   const title = questTitleOf(id, qGroups);
   const ref = `quest:${todayKey()}:${id}`;
   const gemN = Math.round(Number(gems) || 0);
@@ -1585,7 +1710,7 @@ function toggleQuest(id, gems, xp, kid) {
 
 function renderQuestsTab() {
   const st = getKidState();
-  const qGroups = getAllTodayQuestItems(st);
+  const qGroups = getAllTodayQuestItems(st, activeKid);
   const checked = new Set(st.quests.checked);
   const dowName = DAY_NAMES[new Date().getDay()];
 
@@ -1859,8 +1984,62 @@ let timerSec = 0;
 let timerInterval = null;
 let timerRunning = false;
 
+// ==================== 보상 교환소: 기본값 + 관리자 커스텀 ====================
+// SHOP_REWARDS(data.js)는 기본값으로 두고, 관리자가 수정하면 공용 키
+// 'shop_rewards_custom' (kv_sync 자동 동기화)에 전체 목록을 저장한다.
+// 키가 없거나 null이면 기본값 SHOP_REWARDS를 쓴다. 빈 배열([])은 '보상 없음'.
+const SHOP_REWARDS_CUSTOM_KEY = 'shop_rewards_custom';
+const SHOP_BG_PALETTE = ['#EDE9FE', '#FEE2E2', '#FEF3C7', '#DCFCE7', '#E0F2FE', '#FCE7F3', '#FFEDD5'];
+
+function newShopRewardId() {
+  return 'r_c' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function normalizeShopReward(r) {
+  if (!r || typeof r !== 'object') return null;
+  const name = String(r.name || '').trim().slice(0, 30);
+  const cost = Math.floor(Number(r.cost));
+  const addMin = Math.floor(Number(r.addMin));
+  if (!name || !Number.isFinite(cost) || cost < 1 || !Number.isFinite(addMin) || addMin < 0) return null;
+  const id = String(r.id || '').replace(/[^A-Za-z0-9_-]/g, '') || newShopRewardId();
+  const bg = /^#[0-9A-Fa-f]{3,8}$/.test(String(r.bg || '')) ? String(r.bg) : SHOP_BG_PALETTE[0];
+  return {
+    id,
+    name,
+    desc: String(r.desc || '').slice(0, 60),
+    cost,
+    addMin,
+    icon: String(r.icon || '').trim().slice(0, 4) || '🎁',
+    bg
+  };
+}
+
+function getShopRewardsCustom() {
+  try {
+    const v = localStorage.getItem(SHOP_REWARDS_CUSTOM_KEY);
+    if (v === null || v === '') return null;
+    const parsed = JSON.parse(v);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveShopRewardsCustom(list) {
+  // null을 저장하면(=기본값 복원) 다른 기기에도 'null'이 동기화되어 기본값으로 돌아간다.
+  if (list === null) { localStorage.setItem(SHOP_REWARDS_CUSTOM_KEY, 'null'); return; }
+  localStorage.setItem(SHOP_REWARDS_CUSTOM_KEY, JSON.stringify(list));
+}
+
+function getShopRewards() {
+  const raw = getShopRewardsCustom();
+  if (raw) return raw.map(normalizeShopReward).filter(Boolean);
+  return SHOP_REWARDS.slice();
+}
+
 function buyReward(id) {
-  const r = SHOP_REWARDS.find(x => x.id === id);
+  const r = getShopRewards().find(x => x.id === id);
+  if (!r) { showToast('없는 보상이에요'); return; }
   const st = getKidState();
   if (st.gems < r.cost) {
     showToast(`보석이 ${r.cost - st.gems}💎 부족해요!`);
@@ -1937,13 +2116,14 @@ function formatSec(sec) {
 function renderShopTab() {
   const st = getKidState();
   if (!timerRunning && timerSec === 0 && st.timeMin > 0) timerSec = st.timeMin * 60;
-  const itemsHTML = SHOP_REWARDS.map(r => `
+  const rewards = getShopRewards();
+  const itemsHTML = rewards.length ? rewards.map(r => `
     <div class="shop-card" style="background:${r.bg};">
-      <div class="shop-icon" title="${escapeHtml(r.desc)}">${r.icon}</div>
+      <div class="shop-icon" title="${escapeHtml(r.desc)}">${escapeHtml(r.icon)}</div>
       <div class="shop-name">${escapeHtml(r.name)}</div>
       <button class="btn-primary shop-buy" onclick="buyReward('${r.id}')">💎 ${r.cost} 교환</button>
     </div>
-  `).join('');
+  `).join('') : `<div class="log-empty" style="grid-column:1/-1;">등록된 보상이 없어요. ⚙️ 관리에서 추가해 보세요.</div>`;
 
   return `
     <section class="card">
@@ -2048,7 +2228,41 @@ function removeScheduleItem(dow, idx) {
 }
 
 function renderTimetableTab() {
-  const st = getKidState();
+  const kid = activeKid;
+  const st = getKidState(kid);
+  const today = todayKey();
+  const todayList = getAcademiesForDate(kid, today);
+  const todayOv = hasScheduleOverride(kid, today);
+  const [ty, tm, td] = today.split('-').map(Number);
+  const todayTitle = `${tm}월 ${td}일 (${DAY_NAMES[dowOfDateKey(today)]})`;
+  const todayTag = todayOv
+    ? (todayList.length ? '<span class="sched-tag custom">직접 변경</span>' : '<span class="sched-tag off">휴강</span>')
+    : '<span class="sched-tag base">요일 기본</span>';
+
+  const mon = weekStartMonday(today);
+  const weekRows = [];
+  for (let i = 0; i < 7; i++) {
+    const ds = addDaysToDateKey(mon, i);
+    const dow = dowOfDateKey(ds);
+    const list = getAcademiesForDate(kid, ds);
+    const ov = hasScheduleOverride(kid, ds);
+    const [, mm, dd] = ds.split('-').map(Number);
+    const tag = ov
+      ? (list.length ? '<span class="sched-tag custom">변경</span>' : '<span class="sched-tag off">휴강</span>')
+      : '';
+    weekRows.push(`
+      <div class="tt-day" style="margin-bottom:0;${ds === today ? 'border-color:#FDBA74;background:#FFF7ED;' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b>${DAY_NAMES[dow]} ${mm}/${dd}${ds === today ? ' · 오늘' : ''}</b> ${tag}
+        </div>
+        <div class="tt-items">
+          ${list.length
+            ? list.map(it => `<span class="tt-chip">${escapeHtml(it.time)} ${escapeHtml(it.name)}</span>`).join('')
+            : `<span style="font-size:12px;color:var(--muted);">${ov ? '휴강 (학원 없음)' : '일정 없음'}</span>`}
+        </div>
+      </div>`);
+  }
+
   const order = [1, 2, 3, 4, 5, 6, 0];
   const html = order.map(dow => {
     const items = st.schedule[dow] || [];
@@ -2072,10 +2286,29 @@ function renderTimetableTab() {
   }).join('');
 
   return `
-    <section class="card">
-      <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span class="title-cnt">🔒 수정은 부모님 확인</span></h2>
-      ${html}
-    </section>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card" style="background:#FFF7ED;border-color:#FED7AA;">
+        <h2 class="card-title"><span>📌 오늘의 학원</span><span class="title-cnt">${todayTitle}</span></h2>
+        <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">${todayTag}</div>
+        <div class="tt-items" style="margin-top:0;">
+          ${todayList.length
+            ? todayList.map(it => `<span class="tt-chip">${escapeHtml(it.time)} ${escapeHtml(it.name)}</span>`).join('')
+            : `<span style="font-size:13px;color:var(--muted);font-weight:700;">${todayOv ? '오늘은 휴강이에요 (학원 없음)' : '오늘은 학원 일정이 없어요'}</span>`}
+        </div>
+        <div style="font-size:11.5px;color:#9A3412;font-weight:700;margin-top:8px;">날짜별 변경·주간·월간 일괄 관리는 ⚙️ 관리 → 🏫 학원 일정 관리에서 해요.</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span>🗓️ 이번 주 학원 일정</span><span class="title-cnt">날짜별 실제 적용</span></h2>
+        <div class="tt-week-grid">${weekRows.join('')}</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title"><span>📅 요일별 학원 시간표</span><span class="title-cnt">🔒 수정은 부모님 확인</span></h2>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;">요일별 기본 시간표예요. 특정 날짜만 바꾸려면 ⚙️ 관리의 학원 일정 관리(일별/주간/월간)를 쓰세요.</div>
+        ${html}
+      </section>
+    </div>
   `;
 }
 
@@ -2539,10 +2772,21 @@ function refreshLogModalIfOpen() {
 }
 
 // ==================== ADMIN MODAL (parent PIN asked every time) ====================
+// 학원 일정 관리 UI 상태 (관리 모달이 다시 그려져도 유지)
+let admSchedKid = null;
+let admSchedMode = 'day';      // 'day' | 'week' | 'month'
+let admSchedDate = null;       // YYYY-MM-DD (일별 기준 날짜 / 주간 기준 날짜)
+let admSchedMonth = null;      // YYYY-MM
+let admSchedMonthDows = [1, 2, 3, 4, 5];
+
 function openAdminModal() {
   requestParentPin(() => {
     adminUnlocked = true;
     adminLogKid = activeKid;
+    admSchedKid = activeKid;
+    admSchedMode = 'day';
+    admSchedDate = todayKey();
+    admSchedMonth = todayKey().slice(0, 7);
     renderAdminModal();
   });
 }
@@ -2556,6 +2800,12 @@ function renderAdminModal() {
   const logSt = getKidState(logKid);
   const gemsLogList = sortLogDesc(getRewardLog('gems', logKid));
   const yellowLogList = sortLogDesc(getRewardLog('yellow', logKid));
+  if (!KIDS_PROFILES[admSchedKid]) admSchedKid = activeKid;
+  if (!isValidDateKey(admSchedDate)) admSchedDate = todayKey();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(admSchedMonth || ''))) admSchedMonth = todayKey().slice(0, 7);
+  if (!['day', 'week', 'month'].includes(admSchedMode)) admSchedMode = 'day';
+  const scheduleBlockHtml = renderAdminScheduleBlock();
+  const shopBlockHtml = renderAdminShopBlock();
   document.getElementById('adminModalBody').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <h2 style="margin:0;">⚙️ 부모 관리 (${prof.name})</h2>
@@ -2573,6 +2823,25 @@ function renderAdminModal() {
           <button class="btn-sm" onclick="adminAdjust('gems', -10)">-10</button>
           <button class="btn-sm" onclick="adminAdjust('gems', -50)">-50</button>
         </div>
+      </div>
+
+      <div style="background:#F0FDF4;padding:12px;border-radius:14px;border:1px solid #BBF7D0;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">⭐ 경험치(XP) 수정 · ${escapeHtml(prof.name)} <span style="color:#166534;">(현재 ${st.xp} XP · Lv.${levelOfXp(st.xp)})</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn-sm" onclick="adminAdjustXp(20)">+20</button>
+          <button class="btn-sm" onclick="adminAdjustXp(10)">+10</button>
+          <button class="btn-sm" onclick="adminAdjustXp(-10)">-10</button>
+          <button class="btn-sm" onclick="adminAdjustXp(-20)">-20</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+          <input id="xpDeltaInput" type="number" inputmode="numeric" class="txt-input" style="width:118px;padding:6px 8px;font-size:12px;" placeholder="증감 (+30 / -15)" aria-label="XP 증감" />
+          <button class="btn-sm" onclick="adminApplyXpDeltaInput()">증감 적용</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <input id="xpSetInput" type="number" inputmode="numeric" min="0" class="txt-input" style="width:118px;padding:6px 8px;font-size:12px;" placeholder="목표 XP" aria-label="목표 XP" />
+          <button class="btn-sm" onclick="adminSetXpFromInput()">직접 설정</button>
+        </div>
+        <div style="font-size:11.5px;color:#166534;font-weight:700;margin-top:6px;">100 XP마다 레벨 +1 · 0 미만으로는 내려가지 않아요</div>
       </div>
 
       <div style="background:#F8FAFC;padding:12px;border-radius:14px;border:1px solid var(--border);">
@@ -2593,6 +2862,10 @@ function renderAdminModal() {
           <button class="btn-sm" onclick="resetYellowCard()">0으로 초기화</button>
         </div>
       </div>
+
+      ${scheduleBlockHtml}
+
+      ${shopBlockHtml}
 
       <div style="background:#F5F3FF;padding:12px;border-radius:14px;border:1px solid #DDD6FE;">
         <div style="font-weight:800;font-size:13px;margin-bottom:6px;">📒 보석·옐로카드 이력 편집</div>
@@ -2643,6 +2916,638 @@ function adminAdjust(field, delta) {
   });
 }
 
+// ==================== ⭐ 관리: 경험치(XP) 직접 조정 ====================
+function levelOfXp(xp) {
+  return Math.floor(Math.max(0, Number(xp) || 0) / 100) + 1;
+}
+
+function adminApplyXpValue(nextVal) {
+  const n = Number(nextVal);
+  if (!Number.isFinite(n)) { showToast('XP 숫자를 입력해 주세요'); return; }
+  ensureAdminUnlocked(() => {
+    const kid = activeKid;
+    const before = getNum('xp', 0, kid);
+    const next = Math.max(0, Math.floor(n));
+    setNum('xp', next, kid);
+    const diff = next - before;
+    const name = (KIDS_PROFILES[kid] && KIDS_PROFILES[kid].name) || kid;
+    showToast(`⭐ ${name} 경험치 ${diff >= 0 ? '+' : ''}${diff} XP (현재 ${next} XP · Lv.${levelOfXp(next)})`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminAdjustXp(delta) {
+  const d = Math.round(Number(delta) || 0);
+  if (!Number.isFinite(d) || d === 0) { showToast('XP 숫자를 입력해 주세요'); return; }
+  ensureAdminUnlocked(() => {
+    const kid = activeKid;
+    const before = getNum('xp', 0, kid);
+    adminApplyXpValue(Math.max(0, before + d));
+  });
+}
+
+function adminApplyXpDeltaInput() {
+  const el = document.getElementById('xpDeltaInput');
+  const raw = el ? String(el.value).trim() : '';
+  if (raw === '' || !Number.isFinite(Number(raw))) { showToast('증감할 XP 숫자를 입력해 주세요'); return; }
+  const d = Math.round(Number(raw));
+  if (d === 0) { showToast('0이 아닌 숫자를 입력해 주세요'); return; }
+  adminAdjustXp(d);
+}
+
+function adminSetXpFromInput() {
+  const el = document.getElementById('xpSetInput');
+  const raw = el ? String(el.value).trim() : '';
+  if (raw === '' || !Number.isFinite(Number(raw))) { showToast('설정할 XP 숫자를 입력해 주세요'); return; }
+  adminApplyXpValue(Math.max(0, Math.floor(Number(raw))));
+}
+
+// ==================== 🏫 관리: 학원 일정 (일별 · 주간 · 월간) ====================
+function adminInputVal(id) {
+  const el = document.getElementById(id);
+  return el ? String(el.value == null ? '' : el.value).trim() : '';
+}
+
+function adminSchedScrollIntoView() {
+  try {
+    const el = document.getElementById('admSchedBlock');
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (e) {}
+}
+
+function schedSourceTag(kid, dateStr) {
+  if (!hasScheduleOverride(kid, dateStr)) return `<span class="sched-tag base">요일 기본</span>`;
+  return getAcademiesForDate(kid, dateStr).length
+    ? `<span class="sched-tag custom">직접 변경</span>`
+    : `<span class="sched-tag off">휴강</span>`;
+}
+
+function academyChipsHtml(list, emptyText) {
+  if (!list || !list.length) return `<span style="font-size:12px;color:var(--muted);font-weight:700;">${emptyText || '학원 없음'}</span>`;
+  return list.map(a => `<span class="tt-chip">${escapeHtml(a.time)} ${escapeHtml(a.name)}</span>`).join('');
+}
+
+function adminSchedWriteDate(kid, dateStr, list) {
+  const overrides = getScheduleOverrides(kid);
+  overrides[dateStr] = sortAcademyList(normalizeAcademyList(list));
+  saveScheduleOverrides(overrides, kid);
+}
+
+function renderAdminScheduleBlock() {
+  const kid = admSchedKid;
+  const prof = KIDS_PROFILES[kid];
+  const mode = admSchedMode;
+  const ovCount = Object.keys(getScheduleOverrides(kid)).length;
+  const modeTabs = [
+    ['day', '📅 일별 수정'],
+    ['week', '🗓️ 주간 일괄'],
+    ['month', '🗓 월간 일괄']
+  ].map(([m, label]) => `<button type="button" class="g-pill ${mode === m ? 'active' : ''}" onclick="adminSchedSetMode('${m}')">${label}</button>`).join('');
+  const kidTabs = Object.values(KIDS_PROFILES).map(p =>
+    `<button type="button" class="g-pill ${p.id === kid ? 'active' : ''}" onclick="adminSchedSetKid('${p.id}')">${p.name}</button>`).join('');
+  let body = '';
+  if (mode === 'week') body = renderAdminSchedWeek();
+  else if (mode === 'month') body = renderAdminSchedMonth();
+  else body = renderAdminSchedDay();
+  return `
+    <div id="admSchedBlock" style="background:#FFF7ED;padding:12px;border-radius:14px;border:1px solid #FED7AA;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div style="font-weight:800;font-size:13px;">🏫 학원 일정 관리 · ${escapeHtml(prof.name)}</div>
+        <div style="font-size:11.5px;color:#9A3412;font-weight:700;">날짜별 변경 ${ovCount}건</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">${modeTabs}</div>
+      <div class="sched-kid-tabs">${kidTabs}</div>
+      ${body}
+    </div>`;
+}
+
+function renderAdminSchedDay() {
+  const kid = admSchedKid;
+  const dateStr = admSchedDate;
+  const dow = dowOfDateKey(dateStr);
+  const [, m, d] = dateStr.split('-').map(Number);
+  const list = getAcademiesForDate(kid, dateStr);
+  const ov = hasScheduleOverride(kid, dateStr);
+  const rows = list.length ? list.map((it, idx) => `
+    <div class="sched-row" data-sched-idx="${idx}" style="grid-template-columns:64px minmax(0,1fr) 46px;">
+      <input id="admSd_time_${idx}" class="wb-input alog-in" type="text" maxlength="5" value="${escapeHtml(it.time)}" placeholder="14:00" aria-label="학원 시간" />
+      <input id="admSd_name_${idx}" class="wb-input alog-in" type="text" maxlength="40" value="${escapeHtml(it.name)}" placeholder="학원 이름" aria-label="학원 이름" />
+      <div class="alog-btns">
+        <button type="button" class="btn-sm" onclick="adminSchedDaySaveItem(${idx})">수정</button>
+        <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminSchedDayDeleteItem(${idx})">삭제</button>
+      </div>
+    </div>`).join('') : `<div class="alog-empty">이 날은 학원 일정이 없어요${ov ? ' (휴강으로 지정됨)' : ''}.</div>`;
+  return `
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="btn-sm" onclick="adminSchedShiftDay(-1)">◀ 전날</button>
+      <input id="admSdDate" type="date" class="wb-input alog-in" style="width:auto;min-width:140px;" value="${dateStr}" onchange="adminSchedSetDayDate(this.value)" aria-label="날짜 선택" />
+      <button type="button" class="btn-sm" onclick="adminSchedShiftDay(1)">다음날 ▶</button>
+      <button type="button" class="btn-sm" onclick="adminSchedSetDayDate(todayKey())">오늘</button>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">${m}월 ${d}일 (${DAY_NAMES[dow]}) · ${schedSourceTag(kid, dateStr)}</div>
+    <div style="margin-bottom:6px;">${rows}</div>
+    <div class="sched-add" style="grid-template-columns:64px minmax(0,1fr) 46px;">
+      <input id="admSdAddTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="추가할 학원 시간" />
+      <input id="admSdAddName" class="wb-input alog-in" type="text" maxlength="40" placeholder="학원 이름" aria-label="추가할 학원 이름" />
+      <button type="button" class="btn-sm alog-add-btn" onclick="adminSchedDayAddItem()">+ 추가</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" class="btn-sm" onclick="adminSchedDayMarkOff()">🚫 이 날 휴강(학원 없음)</button>
+      <button type="button" class="btn-sm" onclick="adminSchedDayResetToBase()">↩️ 요일 기본값으로 되돌리기</button>
+    </div>`;
+}
+
+function renderAdminSchedWeek() {
+  const kid = admSchedKid;
+  const mon = weekStartMonday(admSchedDate);
+  const sun = addDaysToDateKey(mon, 6);
+  const [, sm, sd] = mon.split('-').map(Number);
+  const [, em, ed] = sun.split('-').map(Number);
+  const rows = [];
+  for (let i = 0; i < 7; i++) {
+    const ds = addDaysToDateKey(mon, i);
+    const dow = dowOfDateKey(ds);
+    const list = getAcademiesForDate(kid, ds);
+    const [, mm, dd] = ds.split('-').map(Number);
+    rows.push(`
+      <div class="sched-week-row ${ds === todayKey() ? 'today' : ''}">
+        <div class="sched-week-day"><b>${DAY_NAMES[dow]}</b><span>${mm}/${dd}</span></div>
+        <div class="sched-week-list">${schedSourceTag(kid, ds)} ${academyChipsHtml(list, '없음')}</div>
+        <button type="button" class="btn-sm" onclick="adminSchedGoDay('${ds}')">편집</button>
+      </div>`);
+  }
+  return `
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+      <button type="button" class="btn-sm" onclick="adminSchedShiftWeek(-7)">◀ 이전 주</button>
+      <input id="admSwAnchor" type="date" class="wb-input alog-in" style="width:auto;min-width:140px;" value="${admSchedDate}" onchange="adminSchedSetDayDate(this.value)" aria-label="기준 날짜" />
+      <button type="button" class="btn-sm" onclick="adminSchedShiftWeek(7)">다음 주 ▶</button>
+      <button type="button" class="btn-sm" onclick="adminSchedSetDayDate(todayKey())">이번 주</button>
+    </div>
+    <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">${sm}월 ${sd}일 ~ ${em}월 ${ed}일 (월~일)</div>
+    <div class="sched-week">${rows.join('')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" class="btn-sm" onclick="adminSchedWeekCopyPrev()">📋 지난주 일정 이 주에 복사</button>
+      <button type="button" class="btn-sm" onclick="adminSchedWeekToTemplate()">📌 이 주 일정을 요일 기본 시간표로 덮어쓰기</button>
+      <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminSchedWeekClearOverrides()">🧹 이 주 변경 모두 지우기</button>
+    </div>`;
+}
+
+function renderAdminSchedMonth() {
+  const kid = admSchedKid;
+  const mk = admSchedMonth;
+  const [y, m] = mk.split('-').map(Number);
+  const firstDow = new Date(y, m - 1, 1).getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += `<div class="sched-cal-cell blank" aria-hidden="true"></div>`;
+  let monthOv = 0;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${mk}-${String(day).padStart(2, '0')}`;
+    const list = getAcademiesForDate(kid, ds);
+    const ov = hasScheduleOverride(kid, ds);
+    if (ov) monthOv += 1;
+    const summary = list.length
+      ? `${escapeHtml(list[0].name.slice(0, 4))}${list.length > 1 ? '+' + (list.length - 1) : ''}`
+      : (ov ? '휴강' : '');
+    const cls = ['sched-cal-cell', ov ? (list.length ? 'custom' : 'off') : '', ds === todayKey() ? 'today' : ''].filter(Boolean).join(' ');
+    cells += `<button type="button" class="${cls}" data-sched-date="${ds}" onclick="adminSchedGoDay('${ds}')" aria-label="${m}월 ${day}일 학원 ${escapeHtml(list.map(a => a.name).join(', ') || '없음')}">
+      <span class="sched-cal-day">${day}</span>
+      ${summary ? `<span class="sched-cal-sum">${summary}</span>` : ''}
+    </button>`;
+  }
+  const dowToggles = [1, 2, 3, 4, 5, 6, 0].map(dow => {
+    const on = admSchedMonthDows.includes(dow);
+    return `<button type="button" class="g-pill ${on ? 'active' : ''}" onclick="adminSchedToggleMonthDow(${dow})">${on ? '✓ ' : ''}${DAY_NAMES[dow]}</button>`;
+  }).join('');
+  return `
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="btn-sm" onclick="adminSchedShiftMonth(-1)">◀ 이전 달</button>
+      <input id="admSmMonth" type="month" class="wb-input alog-in" style="width:auto;min-width:130px;" value="${mk}" onchange="adminSchedSetMonth(this.value)" aria-label="월 선택" />
+      <button type="button" class="btn-sm" onclick="adminSchedShiftMonth(1)">다음 달 ▶</button>
+      <button type="button" class="btn-sm" onclick="adminSchedSetMonth(todayKey().slice(0, 7))">이번 달</button>
+    </div>
+    <div class="sched-cal-head"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="sched-cal-grid">${cells}</div>
+    <div style="font-size:11.5px;color:#9A3412;font-weight:700;margin:6px 0 8px;">날짜를 누르면 그 날의 일별 수정으로 이동해요 · 이 달 변경 ${monthOv}건</div>
+    <div style="border-top:1px dashed #FDBA74;padding-top:8px;">
+      <div style="font-size:12px;font-weight:800;margin-bottom:4px;">요일 선택 (월~일)</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">${dowToggles}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+        <button type="button" class="btn-sm" onclick="adminSchedMonthDowPreset('weekday')">월~금</button>
+        <button type="button" class="btn-sm" onclick="adminSchedMonthDowPreset('all')">전체</button>
+        <button type="button" class="btn-sm" onclick="adminSchedMonthDowPreset('none')">선택 해제</button>
+      </div>
+      <div class="sched-add" style="grid-template-columns:64px minmax(0,1fr);margin-bottom:8px;">
+        <input id="admSmTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="일괄 학원 시간" />
+        <input id="admSmName" class="wb-input alog-in" type="text" maxlength="40" placeholder="학원 이름" aria-label="일괄 학원 이름" />
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-sm" onclick="adminSchedMonthAdd()">➕ 선택 요일에 일괄 추가</button>
+        <button type="button" class="btn-sm" onclick="adminSchedMonthRemoveByName()">🗑️ 같은 이름 일괄 삭제</button>
+        <button type="button" class="btn-sm" onclick="adminSchedMonthMarkOff()">🚫 선택 요일 휴강 처리</button>
+        <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminSchedMonthClear()">🧹 이 달 변경 모두 지우기</button>
+      </div>
+    </div>`;
+}
+
+function adminSchedSetMode(mode) {
+  if (!['day', 'week', 'month'].includes(mode)) return;
+  ensureAdminUnlocked(() => { admSchedMode = mode; renderAdminModal(); });
+}
+
+function adminSchedSetKid(kid) {
+  if (!KIDS_PROFILES[kid]) return;
+  ensureAdminUnlocked(() => { admSchedKid = kid; renderAdminModal(); });
+}
+
+function adminSchedSetDayDate(dateStr) {
+  if (!isValidDateKey(dateStr)) return;
+  ensureAdminUnlocked(() => {
+    admSchedDate = dateStr;
+    admSchedMonth = dateStr.slice(0, 7);
+    renderAdminModal();
+  });
+}
+
+function adminSchedShiftDay(delta) {
+  ensureAdminUnlocked(() => {
+    admSchedDate = addDaysToDateKey(admSchedDate || todayKey(), Number(delta) || 0);
+    admSchedMonth = admSchedDate.slice(0, 7);
+    renderAdminModal();
+  });
+}
+
+function adminSchedShiftWeek(days) {
+  ensureAdminUnlocked(() => {
+    admSchedDate = addDaysToDateKey(admSchedDate || todayKey(), Number(days) || 0);
+    admSchedMonth = admSchedDate.slice(0, 7);
+    renderAdminModal();
+  });
+}
+
+function adminSchedGoDay(dateStr) {
+  if (!isValidDateKey(dateStr)) return;
+  ensureAdminUnlocked(() => {
+    admSchedDate = dateStr;
+    admSchedMonth = dateStr.slice(0, 7);
+    admSchedMode = 'day';
+    renderAdminModal();
+    adminSchedScrollIntoView();
+  });
+}
+
+function adminSchedDayAddItem() {
+  const time = adminInputVal('admSdAddTime').slice(0, 20);
+  const name = adminInputVal('admSdAddName').slice(0, 40);
+  if (!time || !name) { showToast('시간과 학원 이름을 입력해 주세요!'); return; }
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const dateStr = admSchedDate;
+    const cur = getAcademiesForDate(kid, dateStr).slice();
+    cur.push({ time, name });
+    adminSchedWriteDate(kid, dateStr, cur);
+    showToast(`${dateStr.slice(5).replace('-', '/')} 학원 일정을 추가했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedDaySaveItem(idx) {
+  const i = Number(idx);
+  const time = adminInputVal(`admSd_time_${i}`).slice(0, 20);
+  const name = adminInputVal(`admSd_name_${i}`).slice(0, 40);
+  if (!time || !name) { showToast('시간과 학원 이름을 입력해 주세요!'); return; }
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const dateStr = admSchedDate;
+    const cur = getAcademiesForDate(kid, dateStr).slice();
+    if (!cur[i]) return;
+    cur[i] = { time, name };
+    adminSchedWriteDate(kid, dateStr, cur);
+    showToast('학원 일정을 수정했어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedDayDeleteItem(idx) {
+  const i = Number(idx);
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const dateStr = admSchedDate;
+    const cur = getAcademiesForDate(kid, dateStr).slice();
+    if (!cur[i]) return;
+    cur.splice(i, 1);
+    adminSchedWriteDate(kid, dateStr, cur);
+    showToast(cur.length ? '학원 일정을 삭제했어요' : '학원 일정을 모두 지웠어요 (휴강)');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedDayMarkOff() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const dateStr = admSchedDate;
+    adminSchedWriteDate(kid, dateStr, []);
+    showToast(`${dateStr.slice(5).replace('-', '/')} 휴강으로 표시했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedDayResetToBase() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const dateStr = admSchedDate;
+    const overrides = getScheduleOverrides(kid);
+    if (!Object.prototype.hasOwnProperty.call(overrides, dateStr)) { showToast('이미 요일 기본 시간표를 쓰고 있어요'); return; }
+    delete overrides[dateStr];
+    saveScheduleOverrides(overrides, kid);
+    showToast('요일 기본 시간표로 되돌렸어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedWeekDates() {
+  const mon = weekStartMonday(admSchedDate || todayKey());
+  const out = [];
+  for (let i = 0; i < 7; i++) out.push(addDaysToDateKey(mon, i));
+  return out;
+}
+
+function adminSchedWeekCopyPrev() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    const dates = adminSchedWeekDates();
+    dates.forEach(ds => {
+      const prev = addDaysToDateKey(ds, -7);
+      if (hasScheduleOverride(kid, prev)) overrides[ds] = getAcademiesForDate(kid, prev).slice();
+      else delete overrides[ds];
+    });
+    saveScheduleOverrides(overrides, kid);
+    showToast('지난주 일정을 이 주에 복사했어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedWeekToTemplate() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const prof = KIDS_PROFILES[kid];
+    const overrides = getScheduleOverrides(kid);
+    const dates = adminSchedWeekDates();
+    const rawTpl = getJSON('schedule', prof.defaultSchedule, kid);
+    const tpl = (rawTpl && typeof rawTpl === 'object' && !Array.isArray(rawTpl)) ? Object.assign({}, rawTpl) : Object.assign({}, prof.defaultSchedule);
+    dates.forEach(ds => {
+      tpl[dowOfDateKey(ds)] = getAcademiesForDate(kid, ds).slice();
+      delete overrides[ds];
+    });
+    setJSON('schedule', tpl, kid);
+    saveScheduleOverrides(overrides, kid);
+    showToast('이 주 일정을 요일 기본 시간표로 저장했어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedWeekClearOverrides() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    let cleared = 0;
+    adminSchedWeekDates().forEach(ds => {
+      if (Object.prototype.hasOwnProperty.call(overrides, ds)) { delete overrides[ds]; cleared += 1; }
+    });
+    saveScheduleOverrides(overrides, kid);
+    showToast(cleared ? `이 주의 변경 ${cleared}건을 지웠어요` : '이 주에는 지울 변경이 없어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedToggleMonthDow(dow) {
+  const d = Number(dow);
+  if (!Number.isInteger(d) || d < 0 || d > 6) return;
+  ensureAdminUnlocked(() => {
+    const i = admSchedMonthDows.indexOf(d);
+    if (i >= 0) admSchedMonthDows.splice(i, 1); else admSchedMonthDows.push(d);
+    admSchedMonthDows.sort((a, b) => a - b);
+    renderAdminModal();
+  });
+}
+
+function adminSchedMonthDowPreset(kind) {
+  ensureAdminUnlocked(() => {
+    if (kind === 'weekday') admSchedMonthDows = [1, 2, 3, 4, 5];
+    else if (kind === 'all') admSchedMonthDows = [0, 1, 2, 3, 4, 5, 6];
+    else admSchedMonthDows = [];
+    renderAdminModal();
+  });
+}
+
+function adminSchedSetMonth(mk) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(mk || ''))) return;
+  ensureAdminUnlocked(() => { admSchedMonth = mk; renderAdminModal(); });
+}
+
+function adminSchedShiftMonth(delta) {
+  ensureAdminUnlocked(() => {
+    const [y, m] = admSchedMonth.split('-').map(Number);
+    const dt = new Date(y, m - 1 + (Number(delta) || 0), 1);
+    admSchedMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    renderAdminModal();
+  });
+}
+
+function adminSchedMonthDatesForSelectedDows() {
+  const [y, m] = admSchedMonth.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const list = [];
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${admSchedMonth}-${String(day).padStart(2, '0')}`;
+    if (admSchedMonthDows.includes(dowOfDateKey(ds))) list.push(ds);
+  }
+  return list;
+}
+
+function adminSchedMonthAdd() {
+  const time = adminInputVal('admSmTime').slice(0, 20);
+  const name = adminInputVal('admSmName').slice(0, 40);
+  if (!time || !name) { showToast('시간과 학원 이름을 입력해 주세요!'); return; }
+  ensureAdminUnlocked(() => {
+    const dates = adminSchedMonthDatesForSelectedDows();
+    if (!dates.length) { showToast('요일을 먼저 선택해 주세요'); return; }
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    let added = 0;
+    dates.forEach(ds => {
+      const cur = getAcademiesForDate(kid, ds).slice();
+      if (!cur.some(a => a.name === name && a.time === time)) { cur.push({ time, name }); added += 1; }
+      overrides[ds] = sortAcademyList(normalizeAcademyList(cur));
+    });
+    saveScheduleOverrides(overrides, kid);
+    showToast(`선택한 요일 ${dates.length}일 중 ${added}일에 추가했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedMonthRemoveByName() {
+  const name = adminInputVal('admSmName').slice(0, 40);
+  if (!name) { showToast('삭제할 학원 이름을 입력해 주세요!'); return; }
+  ensureAdminUnlocked(() => {
+    const dates = adminSchedMonthDatesForSelectedDows();
+    if (!dates.length) { showToast('요일을 먼저 선택해 주세요'); return; }
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    let removed = 0;
+    dates.forEach(ds => {
+      const cur = getAcademiesForDate(kid, ds).slice();
+      const next = cur.filter(a => a.name !== name);
+      if (next.length !== cur.length) {
+        removed += cur.length - next.length;
+        overrides[ds] = sortAcademyList(normalizeAcademyList(next));
+      }
+    });
+    if (!removed) { showToast(`'${name}' 학원이 선택한 요일에 없어요`); return; }
+    saveScheduleOverrides(overrides, kid);
+    showToast(`'${name}' 학원 ${removed}건을 일괄 삭제했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedMonthMarkOff() {
+  ensureAdminUnlocked(() => {
+    const dates = adminSchedMonthDatesForSelectedDows();
+    if (!dates.length) { showToast('요일을 먼저 선택해 주세요'); return; }
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    dates.forEach(ds => { overrides[ds] = []; });
+    saveScheduleOverrides(overrides, kid);
+    showToast(`선택한 요일 ${dates.length}일을 휴강 처리했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminSchedMonthClear() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const overrides = getScheduleOverrides(kid);
+    let cleared = 0;
+    Object.keys(overrides).forEach(ds => {
+      if (ds.slice(0, 7) === admSchedMonth) { delete overrides[ds]; cleared += 1; }
+    });
+    saveScheduleOverrides(overrides, kid);
+    showToast(cleared ? `이 달의 변경 ${cleared}건을 지웠어요` : '이 달에는 지울 변경이 없어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// ==================== 🎮 관리: 보상 교환소 편집 ====================
+function renderAdminShopBlock() {
+  const rewards = getShopRewards();
+  const isCustom = getShopRewardsCustom() !== null;
+  const rows = rewards.length ? rewards.map((r, idx) => `
+    <div class="shop-row" data-shop-id="${escapeHtml(r.id)}" style="grid-template-columns:42px minmax(0,1.2fr) 60px 52px;">
+      <input id="admShop_icon_${idx}" class="wb-input alog-in" type="text" maxlength="4" value="${escapeHtml(r.icon)}" aria-label="보상 아이콘" />
+      <input id="admShop_name_${idx}" class="wb-input alog-in" type="text" maxlength="30" value="${escapeHtml(r.name)}" aria-label="보상 이름" />
+      <input id="admShop_cost_${idx}" class="wb-input alog-in" type="number" min="1" value="${r.cost}" aria-label="필요 보석" />
+      <input id="admShop_addmin_${idx}" class="wb-input alog-in" type="number" min="0" value="${r.addMin}" aria-label="추가 시간(분)" />
+      <div class="alog-btns">
+        <button type="button" class="btn-sm" onclick="adminShopSaveItem(${idx})">수정</button>
+        <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminShopDeleteItem(${idx})">삭제</button>
+      </div>
+    </div>`).join('') : `<div class="alog-empty">등록된 보상이 없어요. 아래에서 추가해 보세요.</div>`;
+  return `
+    <div id="admShopBlock" style="background:#FDF4FF;padding:12px;border-radius:14px;border:1px solid #F0ABFC;">
+      <div style="font-weight:800;font-size:13px;margin-bottom:4px;">🎮 보상 교환소 관리 <span style="font-size:11.5px;color:#86198F;">(${isCustom ? '직접 설정' : '기본값 5개'})</span></div>
+      <div style="font-size:11.5px;color:#86198F;font-weight:700;margin-bottom:8px;">아이콘 · 이름 · 필요 보석 · 추가 시간(분)을 바꿀 수 있어요. 추가 시간이 0이면 쿠폰으로 보관함에 들어가요.</div>
+      <div style="margin-bottom:6px;">${rows}</div>
+      <div class="shop-add" style="grid-template-columns:42px minmax(0,1.2fr) 60px 52px;">
+        <input id="admShopAdd_icon" class="wb-input alog-in" type="text" maxlength="4" placeholder="🎁" value="🎁" aria-label="새 보상 아이콘" />
+        <input id="admShopAdd_name" class="wb-input alog-in" type="text" maxlength="30" placeholder="새 보상 이름" aria-label="새 보상 이름" />
+        <input id="admShopAdd_cost" class="wb-input alog-in" type="number" min="1" placeholder="보석" aria-label="새 보상 필요 보석" />
+        <input id="admShopAdd_addmin" class="wb-input alog-in" type="number" min="0" placeholder="분" aria-label="새 보상 추가 시간" />
+        <button type="button" class="btn-sm alog-add-btn" onclick="adminShopAddItem()">+ 보상 추가</button>
+      </div>
+      <button type="button" class="btn-sm" onclick="adminShopResetDefault()">↩️ 기본값으로 되돌리기</button>
+    </div>`;
+}
+
+function adminShopSaveItem(idx) {
+  const i = Number(idx);
+  const icon = (adminInputVal(`admShop_icon_${i}`) || '🎁').slice(0, 4) || '🎁';
+  const name = adminInputVal(`admShop_name_${i}`).slice(0, 30);
+  const costRaw = adminInputVal(`admShop_cost_${i}`);
+  const addRaw = adminInputVal(`admShop_addmin_${i}`);
+  const cost = Number(costRaw);
+  const addMin = addRaw === '' ? 0 : Number(addRaw);
+  if (!name) { showToast('보상 이름을 입력해 주세요'); return; }
+  if (costRaw === '' || !Number.isFinite(cost) || cost < 1 || Math.floor(cost) !== cost) { showToast('필요 보석은 1 이상의 정수로 입력해 주세요'); return; }
+  if (!Number.isFinite(addMin) || addMin < 0 || Math.floor(addMin) !== addMin) { showToast('추가 시간은 0 이상의 정수로 입력해 주세요'); return; }
+  ensureAdminUnlocked(() => {
+    const cur = getShopRewards();
+    if (!cur[i]) return;
+    cur[i] = Object.assign({}, cur[i], { icon, name, cost: Math.floor(cost), addMin: Math.floor(addMin) });
+    saveShopRewardsCustom(cur.map(normalizeShopReward).filter(Boolean));
+    showToast('보상을 수정했어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminShopDeleteItem(idx) {
+  const i = Number(idx);
+  ensureAdminUnlocked(() => {
+    const cur = getShopRewards();
+    if (!cur[i]) return;
+    const removed = cur[i];
+    cur.splice(i, 1);
+    saveShopRewardsCustom(cur.map(normalizeShopReward).filter(Boolean));
+    showToast(`'${removed.name}' 보상을 삭제했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminShopAddItem() {
+  const icon = (adminInputVal('admShopAdd_icon') || '🎁').slice(0, 4) || '🎁';
+  const name = adminInputVal('admShopAdd_name').slice(0, 30);
+  const costRaw = adminInputVal('admShopAdd_cost');
+  const addRaw = adminInputVal('admShopAdd_addmin');
+  const cost = Number(costRaw);
+  const addMin = addRaw === '' ? 0 : Number(addRaw);
+  if (!name) { showToast('보상 이름을 입력해 주세요'); return; }
+  if (costRaw === '' || !Number.isFinite(cost) || cost < 1 || Math.floor(cost) !== cost) { showToast('필요 보석은 1 이상의 정수로 입력해 주세요'); return; }
+  if (!Number.isFinite(addMin) || addMin < 0 || Math.floor(addMin) !== addMin) { showToast('추가 시간은 0 이상의 정수로 입력해 주세요'); return; }
+  ensureAdminUnlocked(() => {
+    const cur = getShopRewards();
+    const bg = SHOP_BG_PALETTE[cur.length % SHOP_BG_PALETTE.length];
+    cur.push({ id: newShopRewardId(), name, desc: '', cost: Math.floor(cost), addMin: Math.floor(addMin), icon, bg });
+    saveShopRewardsCustom(cur.map(normalizeShopReward).filter(Boolean));
+    showToast(`'${name}' 보상을 추가했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminShopResetDefault() {
+  ensureAdminUnlocked(() => {
+    saveShopRewardsCustom(null);
+    showToast('보상 교환소를 기본값으로 되돌렸어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
 function giveYellowCard() {
   ensureAdminUnlocked(() => {
     const st = getKidState();
@@ -2687,7 +3592,7 @@ function resetTodayQuests() {
   ensureAdminUnlocked(() => {
     // 오늘 지급된 퀘스트 보상도 장부에서 되돌려 장부 순증을 0으로 만든다(초기화 후 다시 하면 다시 지급).
     const st = getKidState(activeKid);
-    const qGroups = getAllTodayQuestItems(st);
+    const qGroups = getAllTodayQuestItems(st, activeKid);
     const refs = [
       ...[...qGroups.morning, ...qGroups.academies, ...qGroups.study, ...qGroups.evening].map(q => `quest:${todayKey()}:${q.id}`),
       `allclear:${todayKey()}`
@@ -3522,7 +4427,7 @@ function ensureTodayHistoryBackfill(kid = activeKid) {
   const t = todayKey();
   if (hist[t] && typeof hist[t] === 'object') return;
   const st = getKidState(kid);
-  const prog = getQuestProgress(st);
+  const prog = getQuestProgress(st, kid);
   const booksToday = (Array.isArray(st.books) ? st.books : []).filter(b => b && b.date === t).length;
   hist[t] = normalizeHistDay({
     qDone: prog.done,
@@ -3536,7 +4441,7 @@ function ensureTodayHistoryBackfill(kid = activeKid) {
 
 function syncTodayQuestHistory(kid = activeKid) {
   const st = getKidState(kid);
-  const prog = getQuestProgress(st);
+  const prog = getQuestProgress(st, kid);
   return patchHistoryDay(todayKey(), {
     qDone: prog.done,
     qTotal: prog.total,
@@ -3637,14 +4542,21 @@ function renderCalendarDetail(kid, dateStr, recs) {
   const r = recs[dateStr];
   const isToday = dateStr === todayKey();
   const head = `<h2 class="card-title"><span>📌 ${m}월 ${d}일 (${DAY_NAMES[dow]}) 기록${isToday ? ' · 오늘' : ''}</span></h2>`;
+  const acList = getAcademiesForDate(kid, dateStr);
+  const acOv = hasScheduleOverride(kid, dateStr);
+  const acText = acList.length
+    ? acList.map(a => `${a.time} ${a.name}`.trim()).join(', ')
+    : (acOv ? '휴강 (학원 없음)' : '없음');
+  const acRow = `<div class="cal-detail-row"><span>🏫 학원</span><span class="cal-detail-val">${escapeHtml(acText)}${acOv ? ' · 변경' : ''}</span></div>`;
   if (isEmptyRecord(r)) {
-    return `<section class="card cal-detail" data-cal-date="${dateStr}">${head}<div class="cal-empty">이 날의 기록이 아직 없어요.</div></section>`;
+    return `<section class="card cal-detail" data-cal-date="${dateStr}">${head}<div class="cal-empty">이 날의 기록이 아직 없어요.</div><div class="cal-detail-rows" style="margin-top:8px;">${acRow}</div></section>`;
   }
   const questText = r.qTotal > 0
     ? `${r.qDone} / ${r.qTotal} 완료${r.allClear ? ' · ⭐ 올클리어!' : ''}`
     : '기록 없음';
   const rows = `
     <div class="cal-detail-row"><span>✅ 퀘스트</span><span class="cal-detail-val">${questText}</span></div>
+    <div class="cal-detail-row"><span>🏫 학원</span><span class="cal-detail-val">${escapeHtml(acText)}${acOv ? ' · 변경' : ''}</span></div>
     <div class="cal-detail-row"><span>🌱 독서</span><span class="cal-detail-val">${r.books}권</span></div>
     <div class="cal-detail-row"><span>🟨 옐로카드</span><span class="cal-detail-val">${r.yellow}회</span></div>`;
   const wbs = r.workbooks || [];
