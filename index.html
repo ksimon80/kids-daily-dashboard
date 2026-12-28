@@ -866,11 +866,17 @@
 
   /* ===== 🏫 학원 일정 관리(관리 모달) · 시간표 주간 ===== */
   .sched-kid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .sched-row, .sched-add, .shop-row, .shop-add { display: grid; gap: 4px; align-items: center; padding: 6px; min-width: 0; }
-  .sched-row, .shop-row { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 5px; }
-  .sched-add, .shop-add { background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; margin-bottom: 8px; }
-  .sched-row .alog-in, .sched-add .alog-in, .shop-row .alog-in, .shop-add .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
-  .sched-add .alog-add-btn, .shop-add .alog-add-btn { grid-column: 1 / -1; justify-self: end; }
+  .sched-row, .sched-add, .shop-row, .shop-add, .study-row, .study-add { display: grid; gap: 4px; align-items: center; padding: 6px; min-width: 0; }
+  .sched-row, .shop-row, .study-row { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px; margin-bottom: 5px; }
+  .sched-add, .shop-add, .study-add { background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; margin-bottom: 8px; }
+  .sched-row .alog-in, .sched-add .alog-in, .shop-row .alog-in, .shop-add .alog-in, .study-row .alog-in, .study-add .alog-in { min-height: 36px; padding: 4px 6px; font-size: 12px; border-radius: 8px; min-width: 0; }
+  .sched-add .alog-add-btn, .shop-add .alog-add-btn, .study-add .alog-add-btn { grid-column: 1 / -1; justify-self: end; }
+  /* ===== ✏️ 방과후 공부 관리(관리 모달) ===== */
+  .stud-kid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .stud-confirm {
+    background: #FFFFFF; border: 1.5px solid #FCA5A5; border-radius: 12px; padding: 8px;
+    font-size: 12px; font-weight: 700; color: #991B1B; margin-top: 8px;
+  }
   .tt-week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .sched-tag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; border: 1px solid transparent; }
   .sched-tag.base { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
@@ -1096,6 +1102,53 @@ function setJSON(suffix, val, kid = activeKid) {
   localStorage.setItem(kKey(suffix, kid), JSON.stringify(val));
 }
 
+// ==================== ✏️ 방과후 공부 목록: 기본값 + 관리자 편집 ====================
+// kid_<kid>_study_list (kv_sync 자동 동기화)에 저장한다.
+// 키가 없으면 KIDS_PROFILES[kid].defaultStudy를 쓰고, 빈 배열([])은 '공부 항목 없음'.
+const STUDY_TITLE_MAX = 30;
+
+function newStudyId() {
+  return 's_c' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function normalizeStudyList(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  list.forEach((it, idx) => {
+    if (!it || typeof it !== 'object') return;
+    const title = String(it.title == null ? '' : it.title).trim().slice(0, STUDY_TITLE_MAX);
+    if (!title) return;
+    let gems = Math.floor(Number(it.gems));
+    if (!Number.isFinite(gems) || gems < 0) gems = 0;
+    let xp = Math.floor(Number(it.xp));
+    if (!Number.isFinite(xp) || xp < 0) xp = 0;
+    let id = String(it.id == null ? '' : it.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!id || seen.has(id)) {
+      let base = `s_auto${idx}`;
+      let cand = base;
+      let k = 1;
+      while (seen.has(cand)) { cand = `${base}_${k}`; k += 1; }
+      id = cand;
+    }
+    seen.add(id);
+    out.push({ id, title, gems, xp });
+  });
+  return out;
+}
+
+function getStudyList(kid = activeKid) {
+  const prof = KIDS_PROFILES[kid] || KIDS_PROFILES[activeKid];
+  const def = (prof && prof.defaultStudy) || [];
+  const raw = getJSON('study_list', def, kid);
+  if (!Array.isArray(raw)) return normalizeStudyList(def);
+  return normalizeStudyList(raw);
+}
+
+function saveStudyList(list, kid = activeKid) {
+  setJSON('study_list', normalizeStudyList(list), kid);
+}
+
 function getKidState(kid = activeKid) {
   const prof = KIDS_PROFILES[kid];
   const tKey = `quests_${todayKey()}`;
@@ -1112,7 +1165,7 @@ function getKidState(kid = activeKid) {
     playGemsToday: getNum(`play_gems_${todayKey()}`, 0, kid),
     shopGameToday: getNum(`shop_game_${todayKey()}`, 0, kid),
     schedule: getJSON('schedule', prof.defaultSchedule, kid),
-    studyList: getJSON('study_list', prof.defaultStudy, kid)
+    studyList: getStudyList(kid)
   };
 }
 
@@ -1606,7 +1659,7 @@ function renderKidOverviewCard(prof) {
 
       ${group('아침 준비', '🌞', morningItems)}
       ${group('오늘 학원', '🏫', qGroups.academies, '오늘 일정 없음')}
-      ${group('방과후 공부', '✏️', qGroups.study)}
+      ${group('방과후 공부', '✏️', qGroups.study, '방과후 공부 항목이 없어요')}
       ${group('저녁 마무리', '🌙', qGroups.evening)}
 
       <div class="ov-actions">
@@ -1751,7 +1804,9 @@ function renderQuestsTab() {
     ? qGroups.academies.map(a => questRow(a, { label: a.name || a.title, time: a.time || '' })).join('')
     : `<div class="q-empty">오늘은 학원 일정이 없어요</div>`;
 
-  const studyHTML = qGroups.study.map(s => questRow(s)).join('');
+  const studyHTML = qGroups.study.length
+    ? qGroups.study.map(s => questRow(s)).join('')
+    : `<div class="q-empty">방과후 공부 항목이 없어요</div>`;
   const eveningHTML = qGroups.evening.map(e => questRow(e)).join('');
   const countOf = (items) => `${items.filter(q => checked.has(q.id)).length}/${items.length}`;
 
@@ -1812,9 +1867,11 @@ function awardPlayground(gemsWant, xpGain, msg) {
 function renderPlaygroundTab() {
   const st = getKidState();
   const checked = new Set(st.quests.checked);
+  const studyTotal = st.studyList.length;
   const studyDoneCount = st.studyList.filter(s => checked.has(s.id)).length;
 
-  if (studyDoneCount < 1) {
+  // 방과후 공부 항목이 하나도 없으면(관리자가 전부 지운 경우) 놀이터가 영원히 잠기지 않게 열어 둔다.
+  if (studyTotal > 0 && studyDoneCount < 1) {
     return `
       <section class="card">
         <div class="lock-banner">
@@ -1902,6 +1959,7 @@ function renderPlaygroundTab() {
         <button class="g-pill ${pgGame==='english'?'active':''}" onclick="pgGame='english';renderTab()">🍎 영어 퀴즈</button>
         <button class="g-pill ${pgGame==='hanja'?'active':''}" onclick="pgGame='hanja';renderTab()">🀄 한자 퀴즈</button>
       </div>
+      ${studyTotal === 0 ? `<div class="q-empty" style="margin-bottom:8px;">방과후 공부 항목이 없어서 놀이터가 열려 있어요</div>` : ''}
       ${body}
     </section>
   `;
@@ -2779,6 +2837,9 @@ let admSchedMode = 'day';      // 'day' | 'week' | 'month'
 let admSchedDate = null;       // YYYY-MM-DD (일별 기준 날짜 / 주간 기준 날짜)
 let admSchedMonth = null;      // YYYY-MM
 let admSchedMonthDows = [1, 2, 3, 4, 5];
+// 방과후 공부 관리 UI 상태
+let admStudyKid = null;
+let admStudyResetArmed = false;
 
 function openAdminModal() {
   requestParentPin(() => {
@@ -2788,6 +2849,8 @@ function openAdminModal() {
     admSchedMode = 'day';
     admSchedDate = todayKey();
     admSchedMonth = todayKey().slice(0, 7);
+    admStudyKid = activeKid;
+    admStudyResetArmed = false;
     renderAdminModal();
   });
 }
@@ -2805,7 +2868,9 @@ function renderAdminModal() {
   if (!isValidDateKey(admSchedDate)) admSchedDate = todayKey();
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(admSchedMonth || ''))) admSchedMonth = todayKey().slice(0, 7);
   if (!['day', 'week', 'month'].includes(admSchedMode)) admSchedMode = 'day';
+  if (!KIDS_PROFILES[admStudyKid]) admStudyKid = activeKid;
   const scheduleBlockHtml = renderAdminScheduleBlock();
+  const studyBlockHtml = renderAdminStudyBlock();
   const shopBlockHtml = renderAdminShopBlock();
   document.getElementById('adminModalBody').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -2865,6 +2930,8 @@ function renderAdminModal() {
       </div>
 
       ${scheduleBlockHtml}
+
+      ${studyBlockHtml}
 
       ${shopBlockHtml}
 
@@ -3448,6 +3515,179 @@ function adminSchedMonthClear() {
     });
     saveScheduleOverrides(overrides, kid);
     showToast(cleared ? `이 달의 변경 ${cleared}건을 지웠어요` : '이 달에는 지울 변경이 없어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// ==================== ✏️ 관리: 방과후 공부 목록 편집 ====================
+// 아이별 kid_<kid>_study_list를 추가·수정(id 유지)·순서 이동·삭제·기본값 복원한다.
+// 이미 체크한 항목은 같은 id를 유지해 보석 장부 ref(quest:<날짜>:<id>)가 그대로 이어진다.
+function renderAdminStudyBlock() {
+  const kid = admStudyKid;
+  const prof = KIDS_PROFILES[kid];
+  const list = getStudyList(kid);
+  const defs = normalizeStudyList(prof.defaultStudy);
+  const isDefault = JSON.stringify(list) === JSON.stringify(defs);
+  const kidTabs = Object.values(KIDS_PROFILES).map(p =>
+    `<button type="button" class="g-pill ${p.id === kid ? 'active' : ''}" onclick="adminStudySetKid('${p.id}')">${p.name}</button>`).join('');
+  const rows = list.length ? list.map((s, idx) => `
+    <div class="study-row" data-study-id="${escapeHtml(s.id)}" style="grid-template-columns:minmax(0,1.3fr) 52px 52px;">
+      <input id="admStudy_title_${idx}" class="wb-input alog-in" type="text" maxlength="${STUDY_TITLE_MAX}" value="${escapeHtml(s.title)}" placeholder="공부 제목" aria-label="공부 제목" />
+      <input id="admStudy_gems_${idx}" class="wb-input alog-in" type="number" inputmode="numeric" min="0" step="1" value="${s.gems}" aria-label="보석" />
+      <input id="admStudy_xp_${idx}" class="wb-input alog-in" type="number" inputmode="numeric" min="0" step="1" value="${s.xp}" aria-label="경험치" />
+      <div class="alog-btns">
+        <button type="button" class="btn-sm" onclick="adminStudyMove(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="위로 이동">↑ 위로</button>
+        <button type="button" class="btn-sm" onclick="adminStudyMove(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} aria-label="아래로 이동">↓ 아래로</button>
+        <button type="button" class="btn-sm" onclick="adminStudySaveItem(${idx})">수정</button>
+        <button type="button" class="btn-sm" style="color:#B91C1C;" onclick="adminStudyDeleteItem(${idx})">삭제</button>
+      </div>
+    </div>`).join('') : `<div class="alog-empty">방과후 공부 항목이 없어요. 아래에서 추가해 보세요.</div>`;
+  return `
+    <div id="admStudyBlock" style="background:#F0FDF4;padding:12px;border-radius:14px;border:1px solid #BBF7D0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <div style="font-weight:800;font-size:13px;">✏️ 방과후 공부 관리 · ${escapeHtml(prof.name)}</div>
+        <div style="font-size:11.5px;color:#166534;font-weight:700;">${isDefault ? `기본값 ${defs.length}개` : `직접 설정 ${list.length}개`}</div>
+      </div>
+      <div style="font-size:11.5px;color:#166534;font-weight:700;margin-bottom:8px;">제목 · 보석 · 경험치를 바꿀 수 있어요. 수정해도 항목 id는 그대로라 오늘 체크와 보석 기록이 이어져요.</div>
+      <div class="stud-kid-tabs">${kidTabs}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.3fr) 52px 52px;gap:4px;font-size:10.5px;font-weight:800;color:#166534;padding:0 6px 2px;"><span>제목</span><span>보석</span><span>XP</span></div>
+      <div style="margin-bottom:6px;">${rows}</div>
+      <div class="study-add" style="grid-template-columns:minmax(0,1.3fr) 52px 52px;">
+        <input id="admStudyAdd_title" class="wb-input alog-in" type="text" maxlength="${STUDY_TITLE_MAX}" placeholder="새 공부 제목" aria-label="새 공부 제목" />
+        <input id="admStudyAdd_gems" class="wb-input alog-in" type="number" inputmode="numeric" min="0" step="1" placeholder="보석" aria-label="새 공부 보석" />
+        <input id="admStudyAdd_xp" class="wb-input alog-in" type="number" inputmode="numeric" min="0" step="1" placeholder="XP" aria-label="새 공부 XP" />
+        <button type="button" class="btn-sm alog-add-btn" onclick="adminStudyAddItem()">+ 공부 추가</button>
+      </div>
+      ${admStudyResetArmed ? `<div class="stud-confirm">
+        ${escapeHtml(prof.name)} 방과후 공부를 기본값 ${defs.length}개로 되돌릴까요? 지금 목록은 사라져요.
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn-sm btn-danger" onclick="adminStudyResetConfirm()">✅ 되돌리기</button>
+          <button type="button" class="btn-sm" onclick="adminStudyResetCancel()">취소</button>
+        </div>
+      </div>` : `<div style="margin-top:8px;">
+        <button type="button" class="btn-sm" onclick="adminStudyResetAsk()">↩️ 기본값으로 되돌리기</button>
+      </div>`}
+    </div>`;
+}
+
+function parseStudyCount(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (s === '') return { ok: true, value: 0 };
+  const n = Number(s);
+  if (!Number.isFinite(n) || n < 0 || Math.floor(n) !== n) return { ok: false, value: 0 };
+  return { ok: true, value: Math.floor(n) };
+}
+
+function readStudyInputs(titleRaw, gemsRaw, xpRaw) {
+  const title = String(titleRaw == null ? '' : titleRaw).trim().slice(0, STUDY_TITLE_MAX);
+  if (!title) return { error: '공부 제목을 입력해 주세요' };
+  const g = parseStudyCount(gemsRaw);
+  if (!g.ok) return { error: '보석은 0 이상의 정수로 입력해 주세요' };
+  const x = parseStudyCount(xpRaw);
+  if (!x.ok) return { error: '경험치는 0 이상의 정수로 입력해 주세요' };
+  return { title, gems: g.value, xp: x.value };
+}
+
+function adminStudySetKid(kid) {
+  if (!KIDS_PROFILES[kid]) return;
+  ensureAdminUnlocked(() => {
+    admStudyKid = kid;
+    admStudyResetArmed = false;
+    renderAdminModal();
+  });
+}
+
+function adminStudyAddItem() {
+  const v = readStudyInputs(adminInputVal('admStudyAdd_title'), adminInputVal('admStudyAdd_gems'), adminInputVal('admStudyAdd_xp'));
+  if (v.error) { showToast(v.error); return; }
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const cur = getStudyList(kid).slice();
+    let id = newStudyId();
+    while (cur.some(s => s.id === id)) id = newStudyId();
+    cur.push({ id, title: v.title, gems: v.gems, xp: v.xp });
+    saveStudyList(cur, kid);
+    showToast(`'${v.title}' 공부를 추가했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminStudySaveItem(idx) {
+  const i = Number(idx);
+  const v = readStudyInputs(adminInputVal(`admStudy_title_${i}`), adminInputVal(`admStudy_gems_${i}`), adminInputVal(`admStudy_xp_${i}`));
+  if (v.error) { showToast(v.error); return; }
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const cur = getStudyList(kid).slice();
+    if (!cur[i]) return;
+    // 기존 id 반드시 유지 (오늘 체크·quest:<날짜>:<id> 장부 ref 보존)
+    cur[i] = { id: cur[i].id, title: v.title, gems: v.gems, xp: v.xp };
+    saveStudyList(cur, kid);
+    showToast('공부 항목을 수정했어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminStudyMove(idx, dir) {
+  const i = Number(idx);
+  const d = Number(dir);
+  if (!Number.isInteger(d) || (d !== -1 && d !== 1)) return;
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const cur = getStudyList(kid).slice();
+    const j = i + d;
+    if (!cur[i] || j < 0 || j >= cur.length) return;
+    const tmp = cur[i]; cur[i] = cur[j]; cur[j] = tmp;
+    saveStudyList(cur, kid);
+    showToast(d < 0 ? '위로 옮겼어요' : '아래로 옮겼어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminStudyDeleteItem(idx) {
+  const i = Number(idx);
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const cur = getStudyList(kid).slice();
+    if (!cur[i]) return;
+    const removed = cur.splice(i, 1)[0];
+    // 과거 kid_*_gems_log 기록은 건드리지 않는다.
+    saveStudyList(cur, kid);
+    showToast(`'${removed.title}' 공부를 삭제했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function adminStudyResetAsk() {
+  ensureAdminUnlocked(() => {
+    admStudyResetArmed = true;
+    renderAdminModal();
+    try {
+      const el = document.getElementById('admStudyBlock');
+      if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (e) {}
+  });
+}
+
+function adminStudyResetCancel() {
+  ensureAdminUnlocked(() => {
+    admStudyResetArmed = false;
+    renderAdminModal();
+  });
+}
+
+function adminStudyResetConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const prof = KIDS_PROFILES[kid];
+    saveStudyList(normalizeStudyList(prof.defaultStudy), kid);
+    admStudyResetArmed = false;
+    showToast(`${prof.name} 방과후 공부를 기본값으로 되돌렸어요`);
     renderAll();
     renderAdminModal();
   });
