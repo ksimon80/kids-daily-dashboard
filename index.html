@@ -914,6 +914,68 @@
   @media (min-width: 560px) and (max-width: 900px) {
     .m-sticker { font-size: clamp(12px, 2.2vw, 20px); }
   }
+
+  /* ===== ⚙️ 관리: 항목별 초기화 2단계 인라인 확인 ===== */
+  .adm-reset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; }
+  .adm-confirm {
+    flex: 1 1 100%; background: #FFFFFF; border: 1.5px solid #FCA5A5; border-radius: 12px; padding: 8px;
+    font-size: 12px; font-weight: 700; color: #991B1B; line-height: 1.45;
+  }
+  .adm-reset-btn { color: #B91C1C; }
+
+  /* ===== 🕒 학원 시간 스크롤 피커 ===== */
+  .time-field { display: flex; gap: 2px; align-items: stretch; min-width: 0; }
+  .time-field .alog-in, .time-field .txt-input { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .time-pick-btn {
+    flex: 0 0 30px; min-height: 36px; padding: 0; border-radius: 8px;
+    border: 1px solid var(--border); background: #FFF7ED; font-size: 14px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .time-pick-btn:active { background: #FED7AA; }
+  .time-picker-modal { z-index: 220; align-items: flex-end; padding: 0; }
+  .time-picker-sheet {
+    background: #FFFFFF; width: 100%; max-width: 460px; margin: 0 auto;
+    border-radius: 22px 22px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
+  }
+  @media (min-width: 560px) {
+    .time-picker-modal { align-items: center; padding: 16px; }
+    .time-picker-sheet { border-radius: 22px; padding-bottom: 16px; }
+  }
+  .tp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .tp-title { font-weight: 800; font-size: 15px; color: #9A3412; }
+  .tp-preview {
+    text-align: center; font-weight: 800; font-size: 26px; letter-spacing: 0.04em; color: #C2410C;
+    margin: 2px 0 6px; font-variant-numeric: tabular-nums;
+  }
+  .tp-wheels { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .tp-wheel-wrap {
+    position: relative; width: 96px; height: 180px; overflow: hidden;
+    border-radius: 16px; background: #FFF7ED; border: 1.5px solid #FED7AA;
+  }
+  .tp-highlight {
+    position: absolute; left: 6px; right: 6px; top: 50%; height: 36px; transform: translateY(-50%);
+    border-radius: 10px; background: #FFEDD5; border: 1.5px solid #FDBA74; pointer-events: none; z-index: 1;
+  }
+  .tp-wheel {
+    position: relative; z-index: 2; height: 100%; overflow-y: auto; box-sizing: border-box;
+    padding: 72px 0; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; scrollbar-width: none;
+  }
+  .tp-wheel::-webkit-scrollbar { display: none; }
+  .tp-item {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 36px; margin: 0; padding: 0; border: none; background: transparent;
+    font: inherit; font-size: 20px; font-weight: 700; color: #9A3412; cursor: pointer;
+    scroll-snap-align: center; scroll-snap-stop: always; opacity: 0.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .tp-item.selected { opacity: 1; color: #C2410C; font-weight: 800; }
+  .tp-colon { font-size: 24px; font-weight: 800; color: #C2410C; }
+  .tp-hint { text-align: center; font-size: 11.5px; color: #9A3412; font-weight: 700; margin-top: 8px; }
+  .tp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .tp-actions .btn-sm { min-height: 44px; padding: 8px 16px; border-radius: 12px; }
+  .tp-actions .btn-primary { min-height: 44px; padding: 8px 22px; border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -1044,6 +1106,33 @@
       <button type="button" class="pin-key" onclick="parentPinBack()">⌫</button>
     </div>
     <button type="button" class="btn-pin-cancel" onclick="closeParentPinModal()">취소</button>
+  </div>
+</div>
+
+<!-- 🕒 학원 시간 스크롤 피커 시트 (시 00~23 · 분 00~59, 위아래 스크롤로 선택) -->
+<div class="modal-backdrop time-picker-modal" id="timePickerModal" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle" onclick="if(event.target===this)closeTimePicker()">
+  <div class="time-picker-sheet" id="timePickerSheet">
+    <div class="tp-head">
+      <div class="tp-title" id="timePickerTitle">🕒 시간 고르기</div>
+      <button type="button" class="btn-sm" onclick="closeTimePicker()">취소</button>
+    </div>
+    <div class="tp-preview" id="tpPreview" aria-live="polite">14:00</div>
+    <div class="tp-wheels">
+      <div class="tp-wheel-wrap">
+        <div class="tp-highlight" aria-hidden="true"></div>
+        <div class="tp-wheel" id="tpHourWheel" role="listbox" aria-label="시"></div>
+      </div>
+      <div class="tp-colon" aria-hidden="true">:</div>
+      <div class="tp-wheel-wrap">
+        <div class="tp-highlight" aria-hidden="true"></div>
+        <div class="tp-wheel" id="tpMinWheel" role="listbox" aria-label="분"></div>
+      </div>
+    </div>
+    <div class="tp-hint">위아래로 스크롤해서 시·분을 고르세요 · 1분 단위</div>
+    <div class="tp-actions">
+      <button type="button" class="btn-sm" onclick="closeTimePicker()">취소</button>
+      <button type="button" class="btn-primary" onclick="confirmTimePicker()">확인</button>
+    </div>
   </div>
 </div>
 
@@ -2329,8 +2418,11 @@ function renderTimetableTab() {
       <div class="tt-day">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
           <b>${DAY_NAMES[dow]}요일</b>
-          <div style="display:flex;gap:4px;">
-            <input id="ttTime_${dow}" class="txt-input" style="width:74px;padding:4px 6px;font-size:12px;" placeholder="14:00" />
+          <div style="display:flex;gap:4px;align-items:center;">
+            <span class="time-field" style="width:102px;flex:0 0 auto;">
+              <input id="ttTime_${dow}" class="txt-input" style="width:68px;padding:4px 6px;font-size:12px;" placeholder="14:00" aria-label="학원 시간" />
+              <button type="button" class="time-pick-btn" style="flex-basis:28px;min-height:30px;font-size:12px;" onclick="openTimePicker('ttTime_${dow}')" aria-label="시간 스크롤로 고르기">🕒</button>
+            </span>
             <input id="ttName_${dow}" class="txt-input" style="width:96px;padding:4px 6px;font-size:12px;" placeholder="학원 이름" />
             <button class="btn-sm" onclick="addScheduleItem(${dow})">+ 추가</button>
           </div>
@@ -2840,6 +2932,9 @@ let admSchedMonthDows = [1, 2, 3, 4, 5];
 // 방과후 공부 관리 UI 상태
 let admStudyKid = null;
 let admStudyResetArmed = false;
+// 항목별 초기화 2단계 인라인 확인 상태 (한 번에 하나만 무장)
+// 'gems' | 'xp' | 'time_min' | 'sched_clear' | 'sched_default' | 'study_clear' | 'shop_clear' | 'gems_log' | 'yellow_log'
+let admResetArmed = null;
 
 function openAdminModal() {
   requestParentPin(() => {
@@ -2851,6 +2946,7 @@ function openAdminModal() {
     admSchedMonth = todayKey().slice(0, 7);
     admStudyKid = activeKid;
     admStudyResetArmed = false;
+    admResetArmed = null;
     renderAdminModal();
   });
 }
@@ -2889,6 +2985,9 @@ function renderAdminModal() {
           <button class="btn-sm" onclick="adminAdjust('gems', -10)">-10</button>
           <button class="btn-sm" onclick="adminAdjust('gems', -50)">-50</button>
         </div>
+        <div class="adm-reset-row">
+          ${admResetControl('gems', '0💎으로 초기화', `💎 ${escapeHtml(prof.name)} 보석을 0으로 초기화할까요? 현재 ${st.gems}💎 → 0💎, 보석 이력에 '관리자 초기화'로 기록돼요.`, '✅ 0💎으로 초기화', 'admResetGemsConfirm')}
+        </div>
       </div>
 
       <div style="background:#F0FDF4;padding:12px;border-radius:14px;border:1px solid #BBF7D0;">
@@ -2907,6 +3006,9 @@ function renderAdminModal() {
           <input id="xpSetInput" type="number" inputmode="numeric" min="0" class="txt-input" style="width:118px;padding:6px 8px;font-size:12px;" placeholder="목표 XP" aria-label="목표 XP" />
           <button class="btn-sm" onclick="adminSetXpFromInput()">직접 설정</button>
         </div>
+        <div class="adm-reset-row">
+          ${admResetControl('xp', '0 XP로 초기화', `⭐ ${escapeHtml(prof.name)} 경험치를 0 XP(Lv.1)로 초기화할까요? 현재 ${st.xp} XP → 0 XP.`, '✅ 0 XP로 초기화', 'admResetXpConfirm')}
+        </div>
         <div style="font-size:11.5px;color:#166534;font-weight:700;margin-top:6px;">100 XP마다 레벨 +1 · 0 미만으로는 내려가지 않아요</div>
       </div>
 
@@ -2917,6 +3019,9 @@ function renderAdminModal() {
           <button class="btn-sm" onclick="adminAdjust('time_min', 10)">+10분</button>
           <button class="btn-sm" onclick="adminAdjust('time_min', -10)">-10분</button>
           <button class="btn-sm" onclick="adminAdjust('time_min', -30)">-30분</button>
+        </div>
+        <div class="adm-reset-row">
+          ${admResetControl('time_min', '0분으로 초기화', `⏱️ ${escapeHtml(prof.name)} 사용 가능 시간을 0분으로 초기화할까요? 현재 ${st.timeMin}분 → 0분.`, '✅ 0분으로 초기화', 'admResetTimeConfirm')}
         </div>
       </div>
 
@@ -2945,10 +3050,16 @@ function renderAdminModal() {
         <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;">💎 보석 이력 (${gemsLogList.length}건)</div>
         ${adminLogAddHtml('gems', logKid)}
         <div class="alog-list">${gemsLogList.length ? gemsLogList.map(e => adminLogRowHtml('gems', logKid, e)).join('') : '<div class="alog-empty">보석 이력이 없어요.</div>'}</div>
+        <div class="adm-reset-row">
+          ${admResetControl('gems_log', '💎 이력 비우기', `💎 ${escapeHtml(logProf.name)} 보석 이력 ${gemsLogList.length}건을 모두 지울까요? 현재 보유 보석 ${logSt.gems}💎(잔액)은 그대로 유지돼요.`, '✅ 이력 비우기', 'admClearGemsLogConfirm')}
+        </div>
 
         <div style="font-weight:800;font-size:12.5px;margin:10px 0 4px;">🟨 옐로카드 이력 (${yellowLogList.length}건)</div>
         ${adminLogAddHtml('yellow', logKid)}
         <div class="alog-list">${yellowLogList.length ? yellowLogList.map(e => adminLogRowHtml('yellow', logKid, e)).join('') : '<div class="alog-empty">옐로카드 이력이 없어요.</div>'}</div>
+        <div class="adm-reset-row">
+          ${admResetControl('yellow_log', '🟨 이력 비우기', `🟨 ${escapeHtml(logProf.name)} 옐로카드 이력 ${yellowLogList.length}건을 모두 지울까요? 현재 누적 ${logSt.yellow}/3(개수)은 그대로 유지돼요.`, '✅ 이력 비우기', 'admClearYellowLogConfirm')}
+        </div>
       </div>
 
       <div style="background:#EFF6FF;padding:12px;border-radius:14px;border:1px solid #BFDBFE;">
@@ -2966,6 +3077,305 @@ function renderAdminModal() {
     </div>
   `;
   document.getElementById('adminModal').classList.add('open');
+}
+
+// ==================== ⚙️ 관리: 항목별 초기화 (2단계 인라인 확인) ====================
+// 브라우저 기본 확인창은 iOS/PWA·미니앱에서 막히거나 불편해서, 버튼을 누르면 그 자리에
+// [확인]/[취소]가 인라인으로 나타난다. 한 번에 하나만 무장한다(admResetArmed).
+function admResetControl(key, label, confirmText, confirmLabel, confirmFnName) {
+  if (admResetArmed === key) {
+    return `<div class="adm-confirm" data-adm-confirm="${escapeHtml(key)}">
+      <div>${confirmText}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <button type="button" class="btn-sm btn-danger" onclick="${confirmFnName}()">${confirmLabel || '✅ 초기화'}</button>
+        <button type="button" class="btn-sm" onclick="admResetCancel()">취소</button>
+      </div>
+    </div>`;
+  }
+  return `<button type="button" class="btn-sm adm-reset-btn" onclick="admResetAsk('${key}')">${label}</button>`;
+}
+
+function admResetAsk(key) {
+  ensureAdminUnlocked(() => {
+    admResetArmed = key;
+    admStudyResetArmed = false;
+    renderAdminModal();
+  });
+}
+
+function admResetCancel() {
+  ensureAdminUnlocked(() => {
+    admResetArmed = null;
+    renderAdminModal();
+  });
+}
+
+function admKidName(kid) {
+  return (KIDS_PROFILES[kid] && KIDS_PROFILES[kid].name) || kid;
+}
+
+// 💎 보석 0으로 초기화: 잔액을 0으로 만들고, 빠진 만큼을 장부에 '관리자 초기화'로 남겨 일관성 유지
+function admResetGemsConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = activeKid;
+    const before = getNum('gems', 100, kid);
+    if (before > 0) recordGemChange(kid, -before, { reason: '관리자 초기화', kind: 'admin' });
+    admResetArmed = null;
+    showToast(before > 0 ? `💎 ${admKidName(kid)} 보석을 0💎으로 초기화했어요` : '이미 보석이 0💎이에요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// ⭐ 경험치 0으로 초기화 (Lv.1)
+function admResetXpConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = activeKid;
+    setNum('xp', 0, kid);
+    admResetArmed = null;
+    showToast(`⭐ ${admKidName(kid)} 경험치를 0 XP (Lv.1)로 초기화했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// ⏱️ 사용 가능 시간 0분으로 초기화 (돌고 있던 타이머도 멈줌)
+function admResetTimeConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = activeKid;
+    setNum('time_min', 0, kid);
+    try {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      timerSec = 0;
+    } catch (e) {}
+    admResetArmed = null;
+    showToast(`⏱️ ${admKidName(kid)} 사용 가능 시간을 0분으로 초기화했어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// 🏫 학원 일정: 전체 비우기 / 기본값 복원
+function emptyScheduleTemplate() {
+  return { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+}
+
+function defaultScheduleTemplate(kid) {
+  const prof = KIDS_PROFILES[kid] || {};
+  const def = (prof && prof.defaultSchedule) || {};
+  const out = emptyScheduleTemplate();
+  for (let d = 0; d < 7; d++) out[d] = sortAcademyList(normalizeAcademyList(def[d]));
+  return out;
+}
+
+function admSchedClearAllConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const prof = KIDS_PROFILES[kid];
+    setJSON('schedule', emptyScheduleTemplate(), kid);
+    saveScheduleOverrides({}, kid);
+    admResetArmed = null;
+    showToast(`${prof.name} 학원 일정을 모두 비웠어요. 처음부터 새로 입력해 주세요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+function admSchedRestoreDefaultConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admSchedKid;
+    const prof = KIDS_PROFILES[kid];
+    setJSON('schedule', defaultScheduleTemplate(kid), kid);
+    saveScheduleOverrides({}, kid);
+    admResetArmed = null;
+    showToast(`${prof.name} 학원 일정을 기본값으로 되돌렸어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// ✏️ 방과후 공부: 전체 비우기 (과거 보석 이력은 보존, 항목 0개라 놀이터는 열림)
+function admStudyClearConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admStudyKid;
+    const prof = KIDS_PROFILES[kid];
+    saveStudyList([], kid);
+    admStudyResetArmed = false;
+    admResetArmed = null;
+    showToast(`${prof.name} 방과후 공부 항목을 모두 비웠어요`);
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// 🎮 보상 교환소: 전체 비우기
+function admShopClearConfirm() {
+  ensureAdminUnlocked(() => {
+    saveShopRewardsCustom([]);
+    admResetArmed = null;
+    showToast('보상 교환소를 모두 비웠어요. 처음부터 직접 추가할 수 있어요');
+    renderAll();
+    renderAdminModal();
+  });
+}
+
+// 📒 보석·옐로카드 이력만 비우기 (현재 잔액·누적 개수는 그대로 유지)
+function admLogKidForReset() {
+  return (adminLogKid && KIDS_PROFILES[adminLogKid]) ? adminLogKid : activeKid;
+}
+
+function admClearGemsLogConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admLogKidForReset();
+    saveRewardLog('gems', [], kid);
+    admResetArmed = null;
+    showToast(`${admKidName(kid)} 보석 이력을 비웠어요 (현재 잔액 ${getNum('gems', 100, kid)}💎 유지)`);
+    renderAll();
+    renderAdminModal();
+    refreshLogModalIfOpen();
+  });
+}
+
+function admClearYellowLogConfirm() {
+  ensureAdminUnlocked(() => {
+    const kid = admLogKidForReset();
+    saveRewardLog('yellow', [], kid);
+    admResetArmed = null;
+    showToast(`${admKidName(kid)} 옐로카드 이력을 비웠어요 (현재 누적 ${getNum('yellow', 0, kid)}/3 유지)`);
+    renderAll();
+    renderAdminModal();
+    refreshLogModalIfOpen();
+  });
+}
+
+// ==================== 🕒 학원 시간 스크롤 피커 (시 00~23 · 분 00~59) ====================
+// 입력칸에 직접 타이핑해도 되고, 옆의 🕒 버튼을 누르면 시·분을 위아래로 스크롤해
+// 고르는 시트가 뜼다. 확인을 누르면 대상 입력칸에 "HH:MM"으로 채워 넣는다.
+const TP_ITEM_H = 36;
+let timePickerState = null; // { targetId, hour, minute }
+let timePickerScrollTimer = null;
+
+function parseTimeHHMM(raw) {
+  const m = /^(\d{1,2}):(\d{1,2})$/.exec(String(raw == null ? '' : raw).trim());
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return { hour: hh, minute: mm };
+}
+
+function timePickerValueStr(hour, minute) {
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+function timePickerItemsHtml(kind) {
+  const st = timePickerState || { hour: 14, minute: 0 };
+  const max = kind === 'hour' ? 23 : 59;
+  const label = kind === 'hour' ? '시' : '분';
+  const sel = kind === 'hour' ? st.hour : st.minute;
+  const out = [];
+  for (let v = 0; v <= max; v++) {
+    out.push(`<button type="button" class="tp-item ${v === sel ? 'selected' : ''}" data-tp-val="${v}" onclick="timePickerPick('${kind}',${v})" aria-label="${String(v).padStart(2, '0')}${label}">${String(v).padStart(2, '0')}</button>`);
+  }
+  return out.join('');
+}
+
+function tpWheelEl(kind) {
+  return document.getElementById(kind === 'hour' ? 'tpHourWheel' : 'tpMinWheel');
+}
+
+function tpScrollToSelected(kind, smooth) {
+  const st = timePickerState;
+  const wheel = tpWheelEl(kind);
+  if (!st || !wheel) return;
+  const idx = kind === 'hour' ? st.hour : st.minute;
+  const top = idx * TP_ITEM_H;
+  try {
+    if (smooth && typeof wheel.scrollTo === 'function') wheel.scrollTo({ top, behavior: 'smooth' });
+    else wheel.scrollTop = top;
+  } catch (e) {
+    try { wheel.scrollTop = top; } catch (e2) {}
+  }
+}
+
+function tpUpdateHighlight(kind, idx) {
+  const wheel = tpWheelEl(kind);
+  if (!wheel) return;
+  const items = wheel.querySelectorAll('.tp-item');
+  items.forEach((el, i) => el.classList.toggle('selected', i === idx));
+}
+
+function updateTimePickerPreview() {
+  const el = document.getElementById('tpPreview');
+  if (el && timePickerState) el.textContent = timePickerValueStr(timePickerState.hour, timePickerState.minute);
+}
+
+function openTimePicker(targetId) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  const cur = parseTimeHHMM(target.value) || { hour: 14, minute: 0 };
+  timePickerState = { targetId: String(targetId), hour: cur.hour, minute: cur.minute };
+  const hw = tpWheelEl('hour');
+  const mw = tpWheelEl('minute');
+  if (hw) { hw.innerHTML = timePickerItemsHtml('hour'); hw.onscroll = () => timePickerOnScroll('hour'); }
+  if (mw) { mw.innerHTML = timePickerItemsHtml('minute'); mw.onscroll = () => timePickerOnScroll('minute'); }
+  updateTimePickerPreview();
+  const modal = document.getElementById('timePickerModal');
+  if (modal) modal.classList.add('open');
+  // 레이아웃이 잡힌 뒤 현재 값이 가운데 오도록 스크롤 위치를 맞춘다.
+  const center = () => { tpScrollToSelected('hour', false); tpScrollToSelected('minute', false); };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(center); else setTimeout(center, 0);
+}
+
+function closeTimePicker() {
+  timePickerState = null;
+  clearTimeout(timePickerScrollTimer);
+  const modal = document.getElementById('timePickerModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function timePickerPick(kind, val) {
+  if (!timePickerState) return;
+  const max = kind === 'hour' ? 23 : 59;
+  const v = Math.max(0, Math.min(max, Math.round(Number(val) || 0)));
+  if (kind === 'hour') timePickerState.hour = v; else timePickerState.minute = v;
+  tpUpdateHighlight(kind, v);
+  tpScrollToSelected(kind, false);
+  updateTimePickerPreview();
+}
+
+function timePickerOnScroll(kind) {
+  if (!timePickerState) return;
+  const wheel = tpWheelEl(kind);
+  if (!wheel) return;
+  const max = kind === 'hour' ? 23 : 59;
+  let idx = Math.round(Number(wheel.scrollTop || 0) / TP_ITEM_H);
+  idx = Math.max(0, Math.min(max, idx));
+  if (kind === 'hour') timePickerState.hour = idx; else timePickerState.minute = idx;
+  tpUpdateHighlight(kind, idx);
+  updateTimePickerPreview();
+  // 스크롤이 잠깐 멈추면 가까운 항목에 정확히 스냅한다.
+  clearTimeout(timePickerScrollTimer);
+  timePickerScrollTimer = setTimeout(() => {
+    if (!timePickerState) return;
+    const w = tpWheelEl(kind);
+    if (!w) return;
+    const cur = kind === 'hour' ? timePickerState.hour : timePickerState.minute;
+    if (Math.round(Number(w.scrollTop || 0) / TP_ITEM_H) !== cur) tpScrollToSelected(kind, false);
+  }, 120);
+}
+
+function confirmTimePicker() {
+  if (!timePickerState) return;
+  const st = timePickerState;
+  const target = document.getElementById(st.targetId);
+  if (target) {
+    target.value = timePickerValueStr(st.hour, st.minute);
+    try {
+      if (typeof Event === 'function') target.dispatchEvent(new Event('input', { bubbles: true }));
+    } catch (e) {}
+  }
+  closeTimePicker();
 }
 
 function adminAdjust(field, delta) {
@@ -3087,6 +3497,13 @@ function renderAdminScheduleBlock() {
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">${modeTabs}</div>
       <div class="sched-kid-tabs">${kidTabs}</div>
       ${body}
+      <div style="border-top:1px dashed #FDBA74;margin-top:10px;padding-top:8px;">
+        <div style="font-size:11.5px;color:#9A3412;font-weight:800;">처음부터 다시 입력하려면</div>
+        <div class="adm-reset-row">
+          ${admResetControl('sched_clear', '🧹 전체 초기화', `🏫 ${escapeHtml(prof.name)} 학원 일정을 모두 비울까요? 요일 기본 시간표와 날짜별 변경 ${ovCount}건이 모두 지워지고, 처음부터 새로 입력할 수 있어요.`, '✅ 전체 초기화', 'admSchedClearAllConfirm')}
+          ${admResetControl('sched_default', '↩️ 기본값으로 되돌리기', `🏫 ${escapeHtml(prof.name)} 학원 일정을 원래 기본값(피아노·검도·미술·발레)으로 되돌릴까요? 요일 기본 시간표와 날짜별 변경 ${ovCount}건이 모두 기본값으로 바뀌어요.`, '✅ 기본값으로 되돌리기', 'admSchedRestoreDefaultConfirm')}
+        </div>
+      </div>
     </div>`;
 }
 
@@ -3098,8 +3515,11 @@ function renderAdminSchedDay() {
   const list = getAcademiesForDate(kid, dateStr);
   const ov = hasScheduleOverride(kid, dateStr);
   const rows = list.length ? list.map((it, idx) => `
-    <div class="sched-row" data-sched-idx="${idx}" style="grid-template-columns:64px minmax(0,1fr) 46px;">
-      <input id="admSd_time_${idx}" class="wb-input alog-in" type="text" maxlength="5" value="${escapeHtml(it.time)}" placeholder="14:00" aria-label="학원 시간" />
+    <div class="sched-row" data-sched-idx="${idx}" style="grid-template-columns:104px minmax(0,1fr) 46px;">
+      <div class="time-field">
+        <input id="admSd_time_${idx}" class="wb-input alog-in" type="text" maxlength="5" value="${escapeHtml(it.time)}" placeholder="14:00" aria-label="학원 시간" />
+        <button type="button" class="time-pick-btn" onclick="openTimePicker('admSd_time_${idx}')" aria-label="시간 스크롤로 고르기">🕒</button>
+      </div>
       <input id="admSd_name_${idx}" class="wb-input alog-in" type="text" maxlength="40" value="${escapeHtml(it.name)}" placeholder="학원 이름" aria-label="학원 이름" />
       <div class="alog-btns">
         <button type="button" class="btn-sm" onclick="adminSchedDaySaveItem(${idx})">수정</button>
@@ -3114,10 +3534,13 @@ function renderAdminSchedDay() {
       <button type="button" class="btn-sm" onclick="adminSchedSetDayDate(todayKey())">오늘</button>
     </div>
     <div style="font-size:12.5px;font-weight:800;color:#9A3412;margin-bottom:6px;">${m}월 ${d}일 (${DAY_NAMES[dow]}) · ${schedSourceTag(kid, dateStr)}</div>
-    ${list.length ? `<div style="display:grid;grid-template-columns:64px minmax(0,1fr) 46px;gap:4px;font-size:10.5px;font-weight:800;color:#9A3412;padding:0 6px 2px;"><span>시간</span><span>학원 이름</span><span></span></div>` : ''}
+    ${list.length ? `<div style="display:grid;grid-template-columns:104px minmax(0,1fr) 46px;gap:4px;font-size:10.5px;font-weight:800;color:#9A3412;padding:0 6px 2px;"><span>시간</span><span>학원 이름</span><span></span></div>` : ''}
     <div style="margin-bottom:6px;">${rows}</div>
-    <div class="sched-add" style="grid-template-columns:64px minmax(0,1fr) 46px;">
-      <input id="admSdAddTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="추가할 학원 시간" />
+    <div class="sched-add" style="grid-template-columns:104px minmax(0,1fr) 46px;">
+      <div class="time-field">
+        <input id="admSdAddTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="추가할 학원 시간" />
+        <button type="button" class="time-pick-btn" onclick="openTimePicker('admSdAddTime')" aria-label="시간 스크롤로 고르기">🕒</button>
+      </div>
       <input id="admSdAddName" class="wb-input alog-in" type="text" maxlength="40" placeholder="학원 이름" aria-label="추가할 학원 이름" />
       <button type="button" class="btn-sm alog-add-btn" onclick="adminSchedDayAddItem()">+ 추가</button>
     </div>
@@ -3207,8 +3630,11 @@ function renderAdminSchedMonth() {
         <button type="button" class="btn-sm" onclick="adminSchedMonthDowPreset('all')">전체</button>
         <button type="button" class="btn-sm" onclick="adminSchedMonthDowPreset('none')">선택 해제</button>
       </div>
-      <div class="sched-add" style="grid-template-columns:64px minmax(0,1fr);margin-bottom:8px;">
-        <input id="admSmTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="일괄 학원 시간" />
+      <div class="sched-add" style="grid-template-columns:104px minmax(0,1fr);margin-bottom:8px;">
+        <div class="time-field">
+          <input id="admSmTime" class="wb-input alog-in" type="text" maxlength="5" placeholder="14:00" aria-label="일괄 학원 시간" />
+          <button type="button" class="time-pick-btn" onclick="openTimePicker('admSmTime')" aria-label="시간 스크롤로 고르기">🕒</button>
+        </div>
         <input id="admSmName" class="wb-input alog-in" type="text" maxlength="40" placeholder="학원 이름" aria-label="일괄 학원 이름" />
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3227,7 +3653,7 @@ function adminSchedSetMode(mode) {
 
 function adminSchedSetKid(kid) {
   if (!KIDS_PROFILES[kid]) return;
-  ensureAdminUnlocked(() => { admSchedKid = kid; renderAdminModal(); });
+  ensureAdminUnlocked(() => { admSchedKid = kid; admResetArmed = null; renderAdminModal(); });
 }
 
 function adminSchedSetDayDate(dateStr) {
@@ -3559,15 +3985,16 @@ function renderAdminStudyBlock() {
         <input id="admStudyAdd_xp" class="wb-input alog-in" type="number" inputmode="numeric" min="0" step="1" placeholder="XP" aria-label="새 공부 XP" />
         <button type="button" class="btn-sm alog-add-btn" onclick="adminStudyAddItem()">+ 공부 추가</button>
       </div>
-      ${admStudyResetArmed ? `<div class="stud-confirm">
-        ${escapeHtml(prof.name)} 방과후 공부를 기본값 ${defs.length}개로 되돌릴까요? 지금 목록은 사라져요.
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          <button type="button" class="btn-sm btn-danger" onclick="adminStudyResetConfirm()">✅ 되돌리기</button>
-          <button type="button" class="btn-sm" onclick="adminStudyResetCancel()">취소</button>
-        </div>
-      </div>` : `<div style="margin-top:8px;">
-        <button type="button" class="btn-sm" onclick="adminStudyResetAsk()">↩️ 기본값으로 되돌리기</button>
-      </div>`}
+      <div class="adm-reset-row">
+        ${admStudyResetArmed ? `<div class="stud-confirm" style="flex:1 1 100%;margin-top:0;">
+          ${escapeHtml(prof.name)} 방과후 공부를 기본값 ${defs.length}개로 되돌릴까요? 지금 목록은 사라져요.
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn-sm btn-danger" onclick="adminStudyResetConfirm()">✅ 되돌리기</button>
+            <button type="button" class="btn-sm" onclick="adminStudyResetCancel()">취소</button>
+          </div>
+        </div>` : `<button type="button" class="btn-sm" onclick="adminStudyResetAsk()">↩️ 기본값으로 되돌리기</button>`}
+        ${admResetControl('study_clear', '🧹 전체 비우기(초기화)', `✏️ ${escapeHtml(prof.name)} 방과후 공부 항목 ${list.length}개를 모두 비울까요? 과거 보석 이력은 그대로 남고, 한 눈에 보기·퀘스트에서 공부 항목이 사라져 처음부터 새로 추가할 수 있어요.`, '✅ 전체 비우기', 'admStudyClearConfirm')}
+      </div>
     </div>`;
 }
 
@@ -3594,6 +4021,7 @@ function adminStudySetKid(kid) {
   ensureAdminUnlocked(() => {
     admStudyKid = kid;
     admStudyResetArmed = false;
+    admResetArmed = null;
     renderAdminModal();
   });
 }
@@ -3666,6 +4094,7 @@ function adminStudyDeleteItem(idx) {
 function adminStudyResetAsk() {
   ensureAdminUnlocked(() => {
     admStudyResetArmed = true;
+    admResetArmed = null;
     renderAdminModal();
     try {
       const el = document.getElementById('admStudyBlock');
@@ -3721,7 +4150,10 @@ function renderAdminShopBlock() {
         <input id="admShopAdd_addmin" class="wb-input alog-in" type="number" min="0" placeholder="분" aria-label="새 보상 추가 시간" />
         <button type="button" class="btn-sm alog-add-btn" onclick="adminShopAddItem()">+ 보상 추가</button>
       </div>
-      <button type="button" class="btn-sm" onclick="adminShopResetDefault()">↩️ 기본값으로 되돌리기</button>
+      <div class="adm-reset-row">
+        <button type="button" class="btn-sm" onclick="adminShopResetDefault()">↩️ 기본값으로 되돌리기</button>
+        ${admResetControl('shop_clear', '🧹 전체 비우기(초기화)', `🎮 보상 교환소의 보상 ${rewards.length}개를 모두 비울까요? 교환소가 비워지고 처음부터 직접 추가할 수 있어요.`, '✅ 전체 비우기', 'admShopClearConfirm')}
+      </div>
     </div>`;
 }
 
@@ -3858,6 +4290,7 @@ let adminLogKid = null;
 function adminSwitchLogKid(kid) {
   if (!KIDS_PROFILES[kid]) return;
   adminLogKid = kid;
+  admResetArmed = null;
   renderAdminModal();
 }
 
@@ -4105,7 +4538,12 @@ function adminAddLogRow(type, kid) {
 }
 
 function closeModal(id) {
-  if (id === 'adminModal') lockAdminSession();
+  if (id === 'adminModal') {
+    lockAdminSession();
+    admResetArmed = null;
+    admStudyResetArmed = false;
+    closeTimePicker();
+  }
   document.getElementById(id).classList.remove('open');
 }
 
@@ -4344,7 +4782,10 @@ function renderParentTab(role) {
          <button class="btn-sm" onclick="saveMomPhone()">번호 저장</button>
        </div>`;
 
-  const promptMsg = encodeURIComponent(`우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 도착했어요! 확인해 주세요.`);
+  // 쪽지 알림: 독립 웹앱(Safari/iPad)에서는 prompt: 가 "주소가 유효하지 않습니다" 오류를 내므로
+  // 전화번호가 있으면 문자 앱(sms:...&body=...)으로, 없으면 문구 복사 버튼으로 동작한다.
+  // 피클 미니앱 안에서는 기존처럼 prompt: 로 채팅을 연다.
+  const noteAlertHtml = buildNoteAlertHtml(role, label);
   const askBanners = askBannerHtml(role);
 
   // 이준이에게 FaceTime 통화 (both dad & mom tabs): link when saved, PIN-gated input when not.
@@ -4431,7 +4872,7 @@ function renderParentTab(role) {
           <button class="btn-primary" onclick="addParentMsg('${role}')">남기기</button>
         </div>
         <div style="margin-bottom:12px;">
-          <a href="prompt:우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 도착했어요! 확인해 주세요." class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#8B5CF6;">🔔 채팅으로 바로 알리기</a>
+          ${noteAlertHtml}
         </div>
         <div class="q-list">
           ${msgs.length ? msgs.map((m, i) => `
@@ -4528,6 +4969,95 @@ function buildAskSmsUrl(role, kind) {
   if (!digits) return null;
   // iOS/iPadOS Safari takes "&body=" ("?body=" can open an empty message on iPhone/iPad).
   return `sms:${digits}&body=${encodeURIComponent(buildAskSmsBody(role, kind))}`;
+}
+
+// ==================== 쪽지 알림(문자/복사) ====================
+// prompt: links work only inside the Pickle mini-app. In the standalone web app (Safari/iPad)
+// they show "주소가 유효하지 않습니다", so there the note alert opens the SMS app when the
+// parent's number is known, and otherwise copies the alert text for pasting in SMS/KakaoTalk.
+function getLatestNoteText(role) {
+  let msgs = [];
+  try { msgs = JSON.parse(localStorage.getItem(`${role}_messages`) || '[]'); } catch (e) { msgs = []; }
+  if (!Array.isArray(msgs)) return '';
+  const valid = msgs.filter(m => m && typeof m === 'object' && String(m.text || '').trim());
+  const pick = valid.find(m => !m.read) || valid[0] || null; // 목록은 최신이 앞(unshift)
+  return pick ? String(pick.text).trim().slice(0, 100) : '';
+}
+
+function buildNoteAlertBody(role) {
+  const label = role === 'mom' ? '엄마' : '아빠';
+  const text = getLatestNoteText(role);
+  return text
+    ? `우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 왔어요: "${text}"`
+    : `우리 집 일상생활 대시보드에서 ${label}에게 새 쪽지가 도착했어요! 확인해 주세요.`;
+}
+
+function buildNoteAlertSmsUrl(role) {
+  if (role !== 'dad' && role !== 'mom') return null;
+  const digits = getParentPhoneDigits(role);
+  if (!digits) return null;
+  return `sms:${digits}&body=${encodeURIComponent(buildNoteAlertBody(role))}`;
+}
+
+function buildNoteAlertHtml(role, label) {
+  const body = buildNoteAlertBody(role);
+  if (!isExternalWebApp()) {
+    // 피클 미니앱: 네이티브 prompt: 링크로 채팅을 연다.
+    return `<a href="prompt:${escapeHtml(body)}" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#8B5CF6;">🔔 채팅으로 바로 알리기</a>`;
+  }
+  const smsUrl = buildNoteAlertSmsUrl(role);
+  if (smsUrl) {
+    // sms: URL은 escapeHtml한 뒤 클릭 시 location.href로 연다(기존 요청 문자 링크와 같은 방식).
+    return `<button type="button" class="btn-primary" data-note-sms="${escapeHtml(smsUrl)}" style="display:block;width:100%;text-align:center;border:none;cursor:pointer;background:#8B5CF6;" onclick="openNoteAlertSms('${role}')">💬 문자로 바로 알리기</button>`;
+  }
+  const hint = role === 'mom'
+    ? '엄마 전화번호를 위에서 저장하면 문자 앱이 바로 열려요.'
+    : '문자나 카톡에 붙여 넣어 보내 주세요.';
+  return `<button type="button" class="btn-primary" style="display:block;width:100%;text-align:center;border:none;cursor:pointer;background:#8B5CF6;" onclick="copyNoteAlertText('${role}')">📋 알림 문구 복사</button>
+    <div style="font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px;text-align:center;">${hint}</div>`;
+}
+
+function openNoteAlertSms(role) {
+  if (role !== 'dad' && role !== 'mom') return;
+  const url = buildNoteAlertSmsUrl(role);
+  if (!url) { copyNoteAlertText(role); return; }
+  showToast('문자 앱을 열어요');
+  try { location.href = url; } catch (e) {}
+}
+
+function legacyCopyText(text) {
+  try {
+    if (typeof document.createElement !== 'function') return false;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    if (typeof ta.select === 'function') ta.select();
+    if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, text.length);
+    const ok = typeof document.execCommand === 'function' ? !!document.execCommand('copy') : false;
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return Promise.resolve(navigator.clipboard.writeText(text)).then(() => true, () => legacyCopyText(text));
+    }
+  } catch (e) {}
+  return Promise.resolve(legacyCopyText(text));
+}
+
+function copyNoteAlertText(role) {
+  if (role !== 'dad' && role !== 'mom') return;
+  const body = buildNoteAlertBody(role);
+  copyTextToClipboard(body).then(ok => {
+    if (ok) showToast('문구를 복사했어요. 문자나 카톡에 붙여 넣어 주세요!');
+    else showToast('문구를 복사하지 못했어요. 쪽지 내용을 길게 눌러 복사해 주세요');
+  });
 }
 
 function askKey(role, kind) {
