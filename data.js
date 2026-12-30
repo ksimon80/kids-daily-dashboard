@@ -270,3 +270,56 @@ const HANJA_QUIZ = {
     ]
   }
 };
+
+// ==================== 🏭 포켓몬볼 공장 · 야생 포켓몬 포획 ====================
+// 아이가 손글씨로 쓴 기획서(IMG_2604)를 그대로 반영한 데이터.
+
+// 포켓몬볼 4종 가격 (보석 💎)
+const POKEBALLS = [
+  { id: 'monster', name: '몬스터볼', price: 50, desc: '가장 기본인 빨간 볼!' },
+  { id: 'super', name: '슈퍼볼', price: 100, desc: '파란 슈퍼볼!' },
+  { id: 'hyper', name: '하이퍼볼', price: 150, desc: '검정+노랑 하이퍼볼!' },
+  { id: 'master', name: '마스터볼', price: 300, desc: '절대 놓치지 않는 마스터볼!' }
+];
+
+// 볼 × 레벨별 포획 확률 (단위 %, [LV1, LV2, LV3, LV4, LV5])
+const POKEBALL_CATCH_RATES = {
+  monster: [70, 60, 50, 40, 30],
+  super: [80, 70, 60, 50, 40],
+  hyper: [90, 80, 70, 60, 50],
+  master: [100, 100, 100, 90, 80]
+};
+
+// 야생 포켓몬 22종 (레벨별 · 기획서 타입 표기 그대로)
+const POKEDEX_LIST = [
+  // LV1 (5종)
+  { id: 'squirtle', name: '꼬부기', level: 1, types: '물' },
+  { id: 'charmander', name: '파이리', level: 1, types: '불꽃' },
+  { id: 'bulbasaur', name: '이상해씨', level: 1, types: '풀, 독' },
+  { id: 'jigglypuff', name: '푸린', level: 1, types: '노말, 페어리' },
+  { id: 'sprigatito', name: '나오하', level: 1, types: '풀' },
+  // LV2 (2종)
+  { id: 'pikachu', name: '피카츄', level: 2, types: '전기' },
+  { id: 'eevee', name: '이브이', level: 2, types: '노말' },
+  // LV3 (4종)
+  { id: 'snorlax', name: '잠만보', level: 3, types: '노말' },
+  { id: 'sylveon', name: '님피아', level: 3, types: '페어리' },
+  { id: 'umbreon', name: '블래키', level: 3, types: '악' },
+  { id: 'espeon', name: '에브이', level: 3, types: '에스퍼' },
+  // LV4 (4종)
+  { id: 'lucario', name: '루카리오', level: 4, types: '격투, 강철' },
+  { id: 'charizard', name: '리자몽', level: 4, types: '불꽃, 비행' },
+  { id: 'blastoise', name: '거북왕', level: 4, types: '물' },
+  { id: 'venusaur', name: '이상해꽃', level: 4, types: '풀, 독' },
+  // LV5 (7종)
+  { id: 'mew', name: '뮤', level: 5, types: '에스퍼' },
+  { id: 'groudon', name: '그란돈', level: 5, types: '땅, 격투' },
+  { id: 'rayquaza', name: '레쿠쟈', level: 5, types: '비행, 드래곤' },
+  { id: 'kyogre', name: '가이오가', level: 5, types: '물' },
+  { id: 'solgaleo', name: '솔가레오', level: 5, types: '강철' },
+  { id: 'lunala', name: '루나아라', level: 5, types: '에스퍼' },
+  { id: 'ho-oh', name: '칠색조', level: 5, types: '불꽃, 비행' }
+];
+
+// 야생 등장 확률 (레벨별 가중치, 합 100%) — LV1이 잘 나오고 LV5 전설은 드물게!
+const POKEDEX_LEVEL_WEIGHTS = { 1: 45, 2: 25, 3: 15, 4: 10, 5: 5 };

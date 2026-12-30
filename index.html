@@ -976,6 +976,170 @@
   .tp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
   .tp-actions .btn-sm { min-height: 44px; padding: 8px 16px; border-radius: 12px; }
   .tp-actions .btn-primary { min-height: 44px; padding: 8px 22px; border-radius: 12px; }
+
+  /* ===== 🏭 포켓몬볼 공장 · 야생 포획 · 도감 ===== */
+  .pb-wrap { display: flex; flex-direction: column; gap: 14px; }
+  .pb-shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 560px) { .pb-shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pb-ball-card {
+    border: 1.5px solid var(--border); border-radius: 18px; padding: 12px 8px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+    background: #F8FAFC; min-width: 0;
+  }
+  .pb-ball-art { width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; }
+  .pb-ball-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; line-height: 1.15; color: var(--text); }
+  .pb-ball-own { font-size: 12px; font-weight: 800; color: #475569; }
+  .pb-ball-own b { color: #0369A1; }
+  .pb-buy-btn { width: 100%; min-height: 44px; font-size: 14.5px; font-weight: 800; border-radius: 13px; margin-top: 2px; }
+  .pb-ball-card.monster { background: #FEF2F2; border-color: #FECACA; }
+  .pb-ball-card.super { background: #EFF6FF; border-color: #BFDBFE; }
+  .pb-ball-card.hyper { background: #F1F5F9; border-color: #CBD5E1; }
+  .pb-ball-card.master { background: #F5F3FF; border-color: #DDD6FE; }
+  .pb-tip { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+
+  .pb-wild-idle { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 4px 0 2px; }
+  .pb-wild-emojis { font-size: 30px; letter-spacing: 4px; }
+  .pb-wild-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 21px; color: #166534; }
+  .pb-wild-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .pb-encounter-btn {
+    margin-top: 6px; width: 100%; max-width: 420px; min-height: 58px; border: none; border-radius: 18px;
+    background: linear-gradient(135deg, #22C55E, #16A34A); color: #FFF;
+    font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+  }
+  .pb-encounter-btn:active { transform: scale(0.98); filter: brightness(0.96); }
+  .pb-enc-chances {
+    font-size: 11.5px; font-weight: 800; color: #15803D; background: #F0FDF4;
+    border: 1px solid #BBF7D0; border-radius: 999px; padding: 4px 10px; margin-top: 4px; text-align: center;
+  }
+  .pb-enc-chances.empty { color: #B91C1C; background: #FEF2F2; border-color: #FECACA; }
+
+  .pb-enc { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pb-enc-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .pb-lv-chip { font-size: 11px; font-weight: 800; color: #FFF; border-radius: 999px; padding: 2px 9px; background: #64748B; white-space: nowrap; }
+  .pb-lv-chip.lv1 { background: #22C55E; }
+  .pb-lv-chip.lv2 { background: #3B82F6; }
+  .pb-lv-chip.lv3 { background: #8B5CF6; }
+  .pb-lv-chip.lv4 { background: #F59E0B; }
+  .pb-lv-chip.lv5 { background: #E11D48; }
+  .pb-enc-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 22px; color: var(--text); }
+  .pb-enc-stage {
+    position: relative; width: 100%; max-width: 340px; border-radius: 22px; padding: 12px 8px;
+    background: radial-gradient(circle at 50% 45%, #F0FDF4 0%, #DCFCE7 55%, #BBF7D0 100%);
+    border: 2px solid #86EFAC; display: flex; align-items: center; justify-content: center; min-height: 150px;
+  }
+  .pb-enc-stage.lv3 { background: radial-gradient(circle at 50% 45%, #F5F3FF 0%, #EDE9FE 55%, #DDD6FE 100%); border-color: #C4B5FD; }
+  .pb-enc-stage.lv4 { background: radial-gradient(circle at 50% 45%, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%); border-color: #FCD34D; }
+  .pb-enc-stage.lv5 { background: radial-gradient(circle at 50% 45%, #FFF1F2 0%, #FFE4E6 55%, #FECDD3 100%); border-color: #FDA4AF; }
+  .pb-enc-art { animation: pbBob 1.6s ease-in-out infinite; }
+  .pb-enc-types { font-size: 12.5px; font-weight: 800; color: #475569; background: #F1F5F9; border-radius: 999px; padding: 3px 12px; }
+  .pb-enc-result-note { width: 100%; max-width: 420px; border-radius: 14px; padding: 10px 12px; font-size: 13.5px; font-weight: 800; text-align: center; }
+  .pb-miss-note { background: #FFF1F2; border: 1.5px solid #FDA4AF; color: #9F1239; animation: pbShake 0.45s ease-in-out; }
+  .pb-catch-note { background: #ECFDF5; border: 1.5px solid #6EE7B7; color: #065F46; animation: pbPop 0.5s ease-out; }
+  .pb-throw-label { font-size: 14px; font-weight: 800; color: #334155; margin-top: 2px; }
+  .pb-throw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  @media (min-width: 520px) { .pb-throw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pb-throw-btn {
+    display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer;
+    border: 1.5px solid var(--border); background: #FFF; border-radius: 15px; padding: 7px 8px; min-height: 56px; min-width: 0;
+    color: var(--text); font: inherit;
+  }
+  .pb-throw-btn:active { transform: scale(0.97); background: var(--soft-blue); }
+  .pb-throw-btn[disabled] { opacity: 0.42; cursor: not-allowed; }
+  .pb-throw-mid { display: flex; flex-direction: column; min-width: 0; }
+  .pb-throw-name { font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .pb-throw-meta { font-size: 11px; font-weight: 800; color: #0369A1; white-space: nowrap; }
+  .pb-flee-btn {
+    min-height: 44px; border-radius: 13px; border: 1.5px solid var(--border); background: #FFF;
+    color: var(--muted); font-weight: 800; font-size: 13.5px; padding: 8px 16px; cursor: pointer;
+  }
+  .pb-flee-btn:active { transform: scale(0.98); background: #F8FAFC; }
+  .pb-result-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+  .pb-result-actions button { min-height: 46px; border-radius: 13px; padding: 8px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .pb-again-btn { border: none; background: linear-gradient(135deg, #22C55E, #16A34A); color: #FFF; }
+  .pb-profile-btn { border: 1.5px solid #FCD34D; background: #FEF3C7; color: #92400E; }
+  .pb-safe-note { font-size: 12px; font-weight: 800; color: #166534; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 5px 10px; text-align: center; }
+
+  .pb-profile-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pb-profile-art {
+    width: 68px; height: 68px; border-radius: 22px; background: #FFFBEB; border: 2px solid #FDE68A;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .pb-profile-info { flex: 1; min-width: 0; }
+  .pb-profile-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .pb-profile-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; line-height: 1.2; }
+  .pb-revert-btn {
+    min-height: 44px; border-radius: 13px; border: 1.5px solid #CBD5E1; background: #FFF;
+    color: #334155; font-weight: 800; font-size: 13px; padding: 8px 12px; cursor: pointer;
+  }
+  .pb-revert-btn:active { transform: scale(0.97); background: #F1F5F9; }
+
+  .pb-dex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+  .pb-dex-card {
+    border: 1.5px solid var(--border); border-radius: 16px; background: #F8FAFC; padding: 8px 6px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; min-width: 0;
+    position: relative;
+  }
+  .pb-dex-card.caught { background: #F0FDF4; border-color: #86EFAC; }
+  .pb-dex-card.is-profile { border-color: #F59E0B; box-shadow: 0 0 0 2px #FDE68A; background: #FFFBEB; }
+  .pb-dex-art { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; }
+  .pb-dex-card.locked .pb-dex-art { filter: grayscale(1) brightness(0.25); opacity: 0.55; }
+  .pb-dex-name { font-size: 14.5px; font-weight: 800; line-height: 1.15; }
+  .pb-dex-card.locked .pb-dex-name { color: #64748B; letter-spacing: 1px; }
+  .pb-dex-meta { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
+  .pb-dex-meta .pb-lv-chip { font-size: 10px; padding: 1px 6px; }
+  .pb-type-chip { font-size: 10px; font-weight: 800; color: #475569; background: #FFF; border: 1px solid #CBD5E1; border-radius: 999px; padding: 1px 6px; }
+  .pb-dex-own { font-size: 11px; font-weight: 800; color: #166534; }
+  .pb-dex-date { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .pb-dex-safe { font-size: 10px; font-weight: 800; color: #15803D; }
+  .pb-dex-btn {
+    width: 100%; min-height: 38px; margin-top: 3px; border-radius: 10px; border: 1.5px solid #FCD34D;
+    background: #FEF3C7; color: #92400E; font-weight: 800; font-size: 11.5px; padding: 4px 4px; cursor: pointer;
+  }
+  .pb-dex-btn:active { transform: scale(0.97); }
+  .pb-dex-profile-tag { font-size: 11px; font-weight: 800; color: #B45309; background: #FEF3C7; border-radius: 999px; padding: 3px 8px; }
+  .pb-dex-hint { font-size: 10.5px; font-weight: 700; color: #94A3B8; }
+
+  .pb-rates-box summary {
+    cursor: pointer; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; color: #334155;
+    padding: 4px 2px; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px;
+  }
+  .pb-rates-box summary::-webkit-details-marker { display: none; }
+  .pb-rates-box summary::after { content: '▾'; margin-left: auto; color: #94A3B8; font-size: 16px; }
+  .pb-rates-box[open] summary::after { content: '▴'; }
+  .pb-rates-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+  .pb-rates-table th, .pb-rates-table td { border: 1px solid #E2E8F0; padding: 6px 2px; text-align: center; font-weight: 700; }
+  .pb-rates-table thead th { background: #F1F5F9; color: #334155; font-size: 11.5px; }
+  .pb-rates-table tbody th { background: #F8FAFC; color: #334155; text-align: left; padding-left: 6px; }
+  .pb-rates-table td.rate-hi { background: #ECFDF5; color: #166534; font-weight: 800; }
+  .pb-rates-table td.rate-lo { color: #B91C1C; }
+  .pb-rates-note { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+
+  .pb-factory-link {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px;
+    border: 1.5px solid #FECACA; background: #FEF2F2; color: #991B1B; border-radius: 16px;
+    font-size: 14.5px; font-weight: 800; cursor: pointer; text-align: left; margin-bottom: 10px;
+  }
+  .pb-factory-link:active { transform: scale(0.98); background: #FEE2E2; }
+  .pb-factory-link .pb-fl-ico { font-size: 26px; line-height: 1; flex-shrink: 0; }
+  .pb-factory-link .pb-fl-arrow { margin-left: auto; font-size: 22px; font-weight: 800; color: #DC2626; }
+  .ov-factory-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 8px 12px;
+    border: 1.5px solid #FECACA; background: #FEF2F2; color: #991B1B; border-radius: 16px;
+    font-size: 15px; font-weight: 800; cursor: pointer; text-align: left;
+  }
+  .ov-factory-btn:active { transform: scale(0.98); background: #FEE2E2; }
+  .ov-factory-btn .ov-factory-cnt {
+    margin-left: auto; font-size: 12px; font-weight: 800; color: #B91C1C; background: #FFF;
+    border: 1px solid #FECACA; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+  }
+
+  @keyframes pbBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes pbShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
+  @keyframes pbPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  @keyframes pbWiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-7deg); } }
+  .pb-catch-anim { animation: pbWiggle 0.9s ease-in-out; }
+  .pb-miss-anim { animation: pbShake 0.5s ease-in-out; }
 </style>
 </head>
 <body>
@@ -1022,6 +1186,7 @@
       <button class="menu-tab kid-only" data-tab="playground" onclick="switchTab('playground')">🕹️ 놀이터</button>
       <button class="menu-tab kid-only" data-tab="shop" onclick="switchTab('shop')">🎮 교환소</button>
       <button class="menu-tab kid-only" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
+      <button class="menu-tab kid-only" data-tab="pokeball" onclick="switchTab('pokeball')">🏭 포켓몬볼 공장</button>
       <button class="menu-tab kid-only" data-tab="timetable" onclick="switchTab('timetable')">📅 시간표</button>
       <button class="menu-tab kid-only" data-tab="workbooks" onclick="switchTab('workbooks')">📚 문제집</button>
       <button class="menu-tab kid-only" data-tab="calendar" onclick="switchTab('calendar')">📅 달력</button>
@@ -1138,8 +1303,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="svg.js?v=20261224b"></script>
-<script src="data.js?v=20261224b"></script>
+<script src="svg.js?v=20261230a"></script>
+<script src="data.js?v=20261230a"></script>
 <script>
 // ==================== STATE & STORAGE (key-per-item) ====================
 function dateKeyOf(d) {
@@ -1592,6 +1757,7 @@ function renderStatusCard() {
   const st = getKidState();
   const level = Math.floor(st.xp / 100) + 1;
   const xpInLv = st.xp % 100;
+  const avatarPoke = getProfilePokemonId(activeKid);
 
   const qGroups = getAllTodayQuestItems(st, activeKid);
   const totalQ = qGroups.morning.length + qGroups.academies.length + qGroups.study.length + qGroups.evening.length;
@@ -1616,8 +1782,8 @@ function renderStatusCard() {
 
   document.getElementById('statusCard').innerHTML = `
     <div class="status-head">
-      <div class="avatar-box" onclick="switchTab('pokemon')" title="포켓몬 마을에서 대표 포켓몬 변경">
-        ${renderPokemonSVG(st.repPoke, 68)}
+      <div class="avatar-box" data-poke="${avatarPoke}" onclick="goKidTab('${activeKid}', 'pokeball')" title="포켓몬볼 공장에서 내 프로필 포켓몬 바꾸기">
+        ${renderPokemonSVG(avatarPoke, 68)}
         <span class="lv-badge">Lv.${level}</span>
       </div>
       <div class="status-info">
@@ -1646,7 +1812,7 @@ function renderStatusCard() {
       </div>
       <div class="track-rail">
         <div class="track-fill" style="width:${mPct}%"></div>
-        <div class="track-walker" style="left:${walkerLeft}%">${renderPokemonSVG(st.repPoke, 32)}</div>
+        <div class="track-walker" style="left:${walkerLeft}%">${renderPokemonSVG(avatarPoke, 32)}</div>
         <span class="track-school">🏫</span>
       </div>
     </div>
@@ -1669,6 +1835,10 @@ function renderKidOverviewCard(prof) {
   const st = getKidState(kid);
   const level = Math.floor(st.xp / 100) + 1;
   const xpInLv = st.xp % 100;
+  const avatarPoke = getProfilePokemonId(kid);
+  const ovInv = getPokeballs(kid);
+  const ovBallTotal = POKEBALLS.reduce((a, b) => a + (ovInv[b.id] || 0), 0);
+  const ovCaughtCount = countCaughtSpecies(kid);
   const qGroups = getAllTodayQuestItems(st, kid);
   const morningItems = qGroups.morning.map(m => ({ id: m.id, title: m.label, gems: m.gems, xp: m.xp }));
   const allItems = [...morningItems, ...qGroups.academies, ...qGroups.study, ...qGroups.evening];
@@ -1709,8 +1879,8 @@ function renderKidOverviewCard(prof) {
     <section class="ov-card">
       <div class="ov-head">
         <div class="ov-head-main" onclick="goKidTab('${kid}', 'quests')" title="${prof.name} 자세히 보기">
-          <div class="ov-avatar">
-            ${renderPokemonSVG(st.repPoke, 60)}
+          <div class="ov-avatar" data-poke="${avatarPoke}">
+            ${renderPokemonSVG(avatarPoke, 60)}
             <span class="lv-badge">Lv.${level}</span>
           </div>
           <div class="ov-info">
@@ -1757,6 +1927,11 @@ function renderKidOverviewCard(prof) {
         <button type="button" onclick="goKidTab('${kid}', 'pokemon')"><span class="ov-act-ico">🏡</span>포켓몬</button>
         <button type="button" onclick="goKidTab('${kid}', 'timetable')"><span class="ov-act-ico">📅</span>시간표</button>
       </div>
+
+      <button type="button" class="ov-factory-btn" onclick="goKidTab('${kid}', 'pokeball')">
+        <span class="ov-quick-ico">🏭</span> 포켓몬볼 공장
+        <span class="ov-factory-cnt">볼 ${ovBallTotal}개 · 도감 ${ovCaughtCount}/22</span>
+      </button>
 
       <div class="ov-wb">
         <button type="button" class="ov-wb-btn" aria-label="📚 문제집 ${workbookCount}권 · 문제집 탭 열기" onclick="goKidTab('${kid}', 'workbooks')"><span class="ov-quick-ico">📚</span> 문제집 ${workbookCount}권</button>
@@ -2275,6 +2450,10 @@ function renderShopTab() {
 
   return `
     <section class="card">
+      <button type="button" class="pb-factory-link" onclick="goKidTab('${activeKid}', 'pokeball')">
+        <span class="pb-fl-ico">🏭</span>포켓몬볼 공장에서 볼 사기 · 야생 포획
+        <span class="pb-fl-arrow">›</span>
+      </button>
       <div class="timer-box">
         <div style="font-size:13px;font-weight:700;color:#4338CA;">⏱️ 보상 시간 타이머 · 보유 ${st.timeMin}분</div>
         <div class="timer-digits mono" id="timerDigits">${formatSec(timerRunning ? timerSec : st.timeMin * 60)}</div>
@@ -2296,6 +2475,8 @@ function adoptPokemon(id) {
   const st = getKidState();
   if (st.ownedPokes.includes(id)) {
     localStorage.setItem(kKey('rep_poke'), id);
+    // 마을 대표 포켓몬을 고르면 공장에서 정한 프로필 포켓몬은 기본(마을 대표)으로 돌아간다.
+    localStorage.setItem(kKey('profile_pokemon'), '');
     showToast(`${p.name}을(를) 대표 포켓몬으로 정했어요!`);
     renderAll();
     return;
@@ -2307,6 +2488,7 @@ function adoptPokemon(id) {
   recordGemChange(activeKid, -p.cost, { reason: `포켓몬: ${p.name}`, kind: 'pokemon' });
   setJSON('owned_pokes', [...st.ownedPokes, id]);
   localStorage.setItem(kKey('rep_poke'), id);
+  localStorage.setItem(kKey('profile_pokemon'), '');
   showToast(`🎉 ${p.name} 친구가 마을에 왔어요!`);
   renderAll();
 }
@@ -2334,6 +2516,10 @@ function renderPokemonTab() {
 
   return `
     <section class="card">
+      <button type="button" class="pb-factory-link" onclick="goKidTab('${activeKid}', 'pokeball')">
+        <span class="pb-fl-ico">🏭</span>포켓몬볼 공장 · 야생 포켓몬 잡으러 가기
+        <span class="pb-fl-arrow">›</span>
+      </button>
       <h2 class="card-title"><span>🏡 포켓몬 마을 도감</span><span style="font-size:12px;color:#16A34A;">모은 친구 ${st.ownedPokes.length}/12</span></h2>
       <div class="poke-grid">${cards}</div>
     </section>
@@ -5462,6 +5648,389 @@ function renderCalendarTab() {
     </div>`;
 }
 
+// ==================== 🏭 포켓몬볼 공장 · 야생 포켓몬 포획 ====================
+// 아이 손글씨 기획서(IMG_2604) 규칙 그대로:
+//  - 볼 4종(몬스터 50 · 슈퍼 100 · 하이퍼 150 · 마스터 300💎)을 보석으로 사서 kid_<kid>_pokeballs에 저장
+//  - 야생 포켓몬은 22종 중 랜덤(레벨 가중) 등장, 볼을 던지면 먼저 1개 차감되고 확률표대로 성공/실패
+//  - 못 잡은 볼은 사라짐 · 도망가기(안 던지고 닫기)는 볼 미소모
+//  - 잡은 포켓몬은 도망가거나 삭제되지 않고 kid_<kid>_caught_pokemon에 영구 보관
+//  - 잡은 포켓몬을 내 프로필로 쓰면 kid_<kid>_profile_pokemon에 저장되어 아바타가 바뀜
+// 모든 키는 localStorage(kv_sync 자동 동기화)에 아이별로 저장. 부모 PIN 없이 아이가 직접 사용.
+let wildEncounter = null; // { kid, pokemonId, level, phase: 'choose'|'caught', ballUsed, missedBall }
+
+function getPokedexEntry(id) {
+  return POKEDEX_LIST.find(p => p.id === id) || null;
+}
+function getPokeballInfo(id) {
+  return POKEBALLS.find(b => b.id === id) || null;
+}
+function getPokeballs(kid = activeKid) {
+  const raw = getJSON('pokeballs', null, kid);
+  const out = { monster: 0, super: 0, hyper: 0, master: 0 };
+  POKEBALLS.forEach(b => {
+    const n = raw && typeof raw === 'object' ? Number(raw[b.id]) : 0;
+    out[b.id] = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  });
+  return out;
+}
+function savePokeballs(inv, kid = activeKid) {
+  const out = {};
+  POKEBALLS.forEach(b => {
+    const n = inv && typeof inv === 'object' ? Number(inv[b.id]) : 0;
+    out[b.id] = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  });
+  setJSON('pokeballs', out, kid);
+  return out;
+}
+function getCaughtPokemon(kid = activeKid) {
+  const raw = getJSON('caught_pokemon', {}, kid);
+  const out = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    Object.keys(raw).forEach(id => {
+      const e = raw[id];
+      if (!e || typeof e !== 'object' || !getPokedexEntry(id)) return;
+      const count = Math.floor(Number(e.count) || 0);
+      if (count <= 0) return;
+      const balls = {};
+      if (e.balls && typeof e.balls === 'object') {
+        Object.keys(e.balls).forEach(b => {
+          const bn = Math.floor(Number(e.balls[b]) || 0);
+          if (bn > 0 && getPokeballInfo(b)) balls[b] = bn;
+        });
+      }
+      out[id] = {
+        count,
+        firstAt: Number(e.firstAt) || 0,
+        lastAt: Number(e.lastAt) || 0,
+        firstBall: getPokeballInfo(e.firstBall) ? e.firstBall : '',
+        lastBall: getPokeballInfo(e.lastBall) ? e.lastBall : '',
+        balls
+      };
+    });
+  }
+  return out;
+}
+function recordCaughtPokemon(kid, pokeId, ballId) {
+  const map = getCaughtPokemon(kid);
+  const prev = map[pokeId] || { count: 0, firstAt: 0, lastAt: 0, firstBall: '', lastBall: '', balls: {} };
+  const ts = nowTs();
+  const balls = Object.assign({}, prev.balls || {});
+  balls[ballId] = (Number(balls[ballId]) || 0) + 1;
+  map[pokeId] = {
+    count: prev.count + 1,
+    firstAt: prev.firstAt || ts,
+    lastAt: ts,
+    firstBall: prev.firstBall || ballId,
+    lastBall: ballId,
+    balls
+  };
+  setJSON('caught_pokemon', map, kid);
+  return map[pokeId];
+}
+function countCaughtSpecies(kid = activeKid) {
+  return Object.keys(getCaughtPokemon(kid)).length;
+}
+function isCustomProfilePokemon(kid = activeKid) {
+  const saved = localStorage.getItem(kKey('profile_pokemon', kid)) || '';
+  return !!(saved && getPokedexEntry(saved));
+}
+// 아바타에 그릴 포켓몬: 공장에서 정한 프로필 포켓몬 > 마을 대표 포켓몬(기본값 피카츄)
+function getProfilePokemonId(kid = activeKid) {
+  const saved = localStorage.getItem(kKey('profile_pokemon', kid)) || '';
+  if (saved && getPokedexEntry(saved)) return saved;
+  return localStorage.getItem(kKey('rep_poke', kid)) || 'pikachu';
+}
+
+// 보석으로 볼 1개 구매 — 기존 gems_log 장부(recordGemChange)에 기록
+function buyPokeball(ballId) {
+  const b = getPokeballInfo(ballId);
+  if (!b) { showToast('없는 볼이에요'); return false; }
+  const kid = activeKid;
+  const gems = getNum('gems', 100, kid);
+  if (gems < b.price) {
+    showToast(`보석이 ${b.price - gems}💎 부족해요!`);
+    return false;
+  }
+  const applied = recordGemChange(kid, -b.price, { reason: `포켓몬볼: ${b.name}`, kind: 'pokeball' });
+  if (applied !== -b.price) {
+    if (applied) recordGemChange(kid, -applied, { reason: `포켓몬볼 구매 취소: ${b.name}`, kind: 'pokeball' });
+    showToast('보석이 부족해서 볼을 살 수 없어요!');
+    return false;
+  }
+  const inv = getPokeballs(kid);
+  inv[ballId] += 1;
+  savePokeballs(inv, kid);
+  showToast(`${b.name} 1개를 샀어요! (지금 ×${inv[ballId]}개)`);
+  renderAll();
+  return true;
+}
+
+// 야생 포켓몬 뽑기: 레벨 가중 랜덤(rand) → 같은 레벨 안에서는 균등(speciesRand)
+function pickWildPokemon(rand, speciesRand) {
+  const weights = POKEDEX_LEVEL_WEIGHTS;
+  const levels = [1, 2, 3, 4, 5];
+  const total = levels.reduce((a, lv) => a + (Number(weights[lv]) || 0), 0);
+  let r = Number(rand);
+  if (!Number.isFinite(r)) r = 0;
+  r = Math.max(0, Math.min(0.999999, r)) * total;
+  let acc = 0;
+  let level = 1;
+  for (const lv of levels) {
+    acc += Number(weights[lv]) || 0;
+    if (r < acc) { level = lv; break; }
+  }
+  const pool = POKEDEX_LIST.filter(p => p.level === level);
+  let sr = Number(speciesRand);
+  if (!Number.isFinite(sr)) sr = Math.random();
+  sr = Math.max(0, Math.min(0.999999, sr));
+  return pool[Math.floor(sr * pool.length)] || pool[0];
+}
+function catchRateFor(ballId, level) {
+  const row = POKEBALL_CATCH_RATES[ballId];
+  if (!row) return 0;
+  const lv = Math.max(1, Math.min(5, Math.floor(Number(level) || 1)));
+  return Number(row[lv - 1]) || 0;
+}
+// rand 0~1: rand*100 < 확률% 이면 성공 (100%는 항상 성공)
+function rollCatchSuccess(ballId, level, rand) {
+  const rate = catchRateFor(ballId, level);
+  const r = typeof rand === 'number' ? rand : Math.random();
+  return r * 100 < rate;
+}
+
+function startWildEncounter() {
+  const kid = activeKid;
+  const poke = pickWildPokemon(Math.random());
+  wildEncounter = { kid, pokemonId: poke.id, level: poke.level, phase: 'choose', ballUsed: '', missedBall: '' };
+  renderTab();
+  return wildEncounter;
+}
+// 도망가기: 던지지 않고 닫으면 볼은 소모되지 않는다
+function fleeWildEncounter() {
+  if (!wildEncounter) return;
+  const threw = wildEncounter.phase === 'caught' || !!wildEncounter.missedBall;
+  wildEncounter = null;
+  showToast(threw ? '야생 포켓몬과 작별했어요' : '살금살금 도망쳤어요! 볼은 그대로예요');
+  renderTab();
+}
+function closeWildEncounter() {
+  wildEncounter = null;
+  renderTab();
+}
+function throwPokeball(ballId) {
+  if (!wildEncounter || wildEncounter.kid !== activeKid || wildEncounter.phase !== 'choose') return;
+  const b = getPokeballInfo(ballId);
+  if (!b) { showToast('없는 볼이에요'); return; }
+  const kid = wildEncounter.kid;
+  const inv = getPokeballs(kid);
+  if (inv[ballId] <= 0) {
+    showToast(`${b.name}이(가) 없어요! 공장에서 사 오세요`);
+    return;
+  }
+  // 1) 던진 볼은 먼저 1개 사라진다 (실패해도 돌아오지 않음)
+  inv[ballId] -= 1;
+  savePokeballs(inv, kid);
+  wildEncounter.missedBall = '';
+  const success = rollCatchSuccess(ballId, wildEncounter.level, Math.random());
+  if (success) {
+    recordCaughtPokemon(kid, wildEncounter.pokemonId, ballId);
+    wildEncounter.phase = 'caught';
+    wildEncounter.ballUsed = ballId;
+    const p = getPokedexEntry(wildEncounter.pokemonId);
+    showToast(`🎉 ${p ? p.name : ''} 잡았다!`);
+  } else {
+    wildEncounter.missedBall = ballId;
+    showToast('아쉽지만 놓쳤어요! 볼이 사라졌어요');
+  }
+  renderAll();
+}
+function setProfilePokemon(pokeId) {
+  const kid = activeKid;
+  const p = getPokedexEntry(pokeId);
+  const caught = getCaughtPokemon(kid);
+  if (!p || !caught[pokeId]) {
+    showToast('아직 잡지 못한 포켓몬은 프로필로 쓸 수 없어요');
+    return false;
+  }
+  localStorage.setItem(kKey('profile_pokemon', kid), pokeId);
+  showToast(`⭐ ${p.name}을(를) 내 프로필로 정했어요!`);
+  renderAll();
+  return true;
+}
+// 기본 프로필(마을 대표 포켓몬, 처음엔 피카츄)로 되돌리기 — ''를 저장해 다른 기기에도 비움을 전파
+function resetProfilePokemon() {
+  localStorage.setItem(kKey('profile_pokemon', activeKid), '');
+  showToast('기본 프로필로 되돌렸어요');
+  renderAll();
+}
+
+function renderPokeballTab() {
+  const kid = activeKid;
+  const gems = getNum('gems', 100, kid);
+  const inv = getPokeballs(kid);
+  const caught = getCaughtPokemon(kid);
+  const caughtCount = Object.keys(caught).length;
+  const profileId = getProfilePokemonId(kid);
+  const customProfile = isCustomProfilePokemon(kid);
+  const profilePoke = getPokedexEntry(profileId);
+  const totalBalls = POKEBALLS.reduce((a, b) => a + (inv[b.id] || 0), 0);
+
+  const ballCards = POKEBALLS.map(b => `
+    <div class="pb-ball-card ${b.id}">
+      <div class="pb-ball-art">${renderPokeballSVG(b.id, 66)}</div>
+      <div class="pb-ball-name">${b.name}</div>
+      <div class="pb-ball-own">내 볼 <b>×${inv[b.id]}</b></div>
+      <button type="button" class="btn-primary pb-buy-btn" onclick="buyPokeball('${b.id}')">💎 ${b.price} 사기</button>
+    </div>`).join('');
+
+  const enc = (wildEncounter && wildEncounter.kid === kid) ? wildEncounter : null;
+  let wildHtml = '';
+  if (!enc) {
+    wildHtml = `
+      <div class="pb-wild-idle">
+        <div class="pb-wild-emojis">🌿👀🌿</div>
+        <div class="pb-wild-title">풀숲에서 야생 포켓몬이?!</div>
+        <div class="pb-wild-sub">야생 포켓몬을 만나서 볼을 던져 잡아 보세요!</div>
+        <button type="button" class="pb-encounter-btn" onclick="startWildEncounter()">🌿 야생 포켓몬 만나기!</button>
+        <div class="pb-enc-chances">만날 확률 LV1 ${POKEDEX_LEVEL_WEIGHTS[1]}% · LV2 ${POKEDEX_LEVEL_WEIGHTS[2]}% · LV3 ${POKEDEX_LEVEL_WEIGHTS[3]}% · LV4 ${POKEDEX_LEVEL_WEIGHTS[4]}% · LV5 ${POKEDEX_LEVEL_WEIGHTS[5]}%</div>
+      </div>`;
+  } else {
+    const poke = getPokedexEntry(enc.pokemonId) || POKEDEX_LIST[0];
+    const stageCls = enc.level >= 5 ? 'lv5' : (enc.level === 4 ? 'lv4' : (enc.level === 3 ? 'lv3' : ''));
+    const typeChips = String(poke.types).split(',').map(t => `<span class="pb-type-chip">${escapeHtml(t.trim())}</span>`).join('');
+    if (enc.phase === 'caught') {
+      const usedBall = getPokeballInfo(enc.ballUsed);
+      const isProfile = customProfile && profileId === poke.id;
+      wildHtml = `
+        <div class="pb-enc pb-enc-caught">
+          <div class="pb-enc-top">
+            <span class="pb-lv-chip lv${enc.level}">LV${enc.level}</span>
+            <span class="pb-enc-name">${escapeHtml(poke.name)}을(를) 잡았다!</span>
+          </div>
+          <div class="pb-enc-stage ${stageCls} pb-catch-anim">${renderPokemonSVG(poke.id, 122)}</div>
+          <div class="pb-enc-result-note pb-catch-note">🎉 잡았다! ${escapeHtml(poke.name)}!<br>${usedBall ? usedBall.name : '볼'} 1개를 사용했어요</div>
+          <div class="pb-safe-note">🔒 잡은 포켓몬은 볼 안에 안전하게 보관돼요 (사라지지 않아요!)</div>
+          <div class="pb-result-actions">
+            ${isProfile
+              ? `<span class="pb-dex-profile-tag">⭐ 지금 내 프로필</span>`
+              : `<button type="button" class="pb-profile-btn" onclick="setProfilePokemon('${poke.id}')">⭐ 내 프로필로 쓰기</button>`}
+            <button type="button" class="pb-again-btn" onclick="startWildEncounter()">🌿 다시 만나기</button>
+            <button type="button" class="pb-flee-btn" onclick="closeWildEncounter()">닫기</button>
+          </div>
+        </div>`;
+    } else {
+      const missedBall = enc.missedBall ? getPokeballInfo(enc.missedBall) : null;
+      const missNote = missedBall
+        ? `<div class="pb-enc-result-note pb-miss-note">😢 아쉽지만 놓쳤어요! 볼이 사라졌어요<div style="font-size:11.5px;font-weight:700;margin-top:2px;">${missedBall.name} 1개 사용 · 남은 ${inv[missedBall.id]}개</div></div>`
+        : '';
+      const throwBtns = POKEBALLS.map(b => {
+        const rate = catchRateFor(b.id, enc.level);
+        const disabled = inv[b.id] <= 0;
+        return `<button type="button" class="pb-throw-btn" ${disabled ? 'disabled' : ''} onclick="throwPokeball('${b.id}')">
+            ${renderPokeballSVG(b.id, 38)}
+            <span class="pb-throw-mid">
+              <span class="pb-throw-name">${b.name} ×${inv[b.id]}</span>
+              <span class="pb-throw-meta">성공 ${rate}%</span>
+            </span>
+          </button>`;
+      }).join('');
+      wildHtml = `
+        <div class="pb-enc">
+          <div class="pb-enc-top">
+            <span class="pb-lv-chip lv${enc.level}">LV${enc.level}</span>
+            <span class="pb-enc-name">야생 ${escapeHtml(poke.name)} 등장!</span>
+          </div>
+          <div class="pb-enc-stage ${stageCls} ${enc.missedBall ? 'pb-miss-anim' : ''}">${renderPokemonSVG(poke.id, 122)}</div>
+          <div class="pb-enc-types">${typeChips}</div>
+          ${missNote}
+          ${totalBalls === 0 ? `<div class="pb-enc-chances empty">볼이 없어요! 위 공장에서 먼저 볼을 사 오세요.</div>` : ''}
+          <div class="pb-throw-label">어떤 볼을 던질까요?</div>
+          <div class="pb-throw-grid">${throwBtns}</div>
+          <button type="button" class="pb-flee-btn" onclick="fleeWildEncounter()">🏃 도망가기 (볼 안 씀)</button>
+        </div>`;
+    }
+  }
+
+  const dexCards = POKEDEX_LIST.map(p => {
+    const c = caught[p.id];
+    const isProfile = customProfile && profileId === p.id;
+    if (!c) {
+      return `
+        <div class="pb-dex-card locked" data-poke="${p.id}">
+          <div class="pb-dex-art">${renderPokemonSVG(p.id, 72)}</div>
+          <div class="pb-dex-name">???</div>
+          <div class="pb-dex-meta"><span class="pb-lv-chip lv${p.level}">LV${p.level}</span></div>
+          <div class="pb-dex-hint">아직 못 만났어요</div>
+        </div>`;
+    }
+    const ballName = (getPokeballInfo(c.lastBall) || {}).name || '볼';
+    const firstDate = c.firstAt ? dateKeyOf(new Date(c.firstAt)).slice(5).replace('-', '/') : '';
+    return `
+      <div class="pb-dex-card caught ${isProfile ? 'is-profile' : ''}" data-poke="${p.id}">
+        <div class="pb-dex-art">${renderPokemonSVG(p.id, 72)}</div>
+        <div class="pb-dex-name">${escapeHtml(p.name)}</div>
+        <div class="pb-dex-meta"><span class="pb-lv-chip lv${p.level}">LV${p.level}</span><span class="pb-type-chip">${escapeHtml(p.types)}</span></div>
+        <div class="pb-dex-own">×${c.count}마리 · ${ballName}로 잡음</div>
+        ${firstDate ? `<div class="pb-dex-date">${firstDate} 첫 포획</div>` : ''}
+        <div class="pb-dex-safe">🔒 볼 속에 안전 보관</div>
+        ${isProfile
+          ? `<span class="pb-dex-profile-tag">⭐ 내 프로필</span>`
+          : `<button type="button" class="pb-dex-btn" onclick="setProfilePokemon('${p.id}')">⭐ 내 프로필로 쓰기</button>`}
+      </div>`;
+  }).join('');
+
+  const rateRows = POKEBALLS.map(b => {
+    const row = POKEBALL_CATCH_RATES[b.id] || [];
+    const tds = row.map(r => `<td class="${r >= 80 ? 'rate-hi' : (r <= 40 ? 'rate-lo' : '')}">${r}%</td>`).join('');
+    return `<tr><th scope="row">${b.name}</th>${tds}</tr>`;
+  }).join('');
+
+  return `
+    <div class="pb-wrap">
+      <section class="card">
+        <h2 class="card-title"><span>🏭 포켓몬볼 공장</span><span class="title-cnt">💎 ${gems}</span></h2>
+        <div class="pb-shop-grid">${ballCards}</div>
+        <div class="pb-tip">보석을 내고 볼을 사요 · 던졌는데 못 잡은 볼은 사라져요!</div>
+      </section>
+
+      <section class="card pb-wild">
+        <h2 class="card-title"><span>🌿 야생 포켓몬 포획</span><span class="title-cnt">도감 ${caughtCount}/22</span></h2>
+        ${wildHtml}
+      </section>
+
+      <section class="card pb-profile-card">
+        <h2 class="card-title"><span>⭐ 내 프로필 포켓몬</span></h2>
+        <div class="pb-profile-row">
+          <div class="pb-profile-art" data-poke="${profileId}">${renderPokemonSVG(profileId, 56)}</div>
+          <div class="pb-profile-info">
+            <div class="pb-profile-lbl">${customProfile ? '잡은 포켓몬으로 정한 내 프로필' : '기본 프로필 (포켓몬 마을 대표 포켓몬)'}</div>
+            <div class="pb-profile-name">${escapeHtml(profilePoke ? profilePoke.name : profileId)}</div>
+          </div>
+          ${customProfile ? `<button type="button" class="pb-revert-btn" onclick="resetProfilePokemon()">↩ 기본 프로필로 되돌리기</button>` : ''}
+        </div>
+        <div class="pb-tip" style="text-align:left;margin-top:8px;">도감에서 잡은 포켓몬의 「⭐ 내 프로필로 쓰기」를 누르면 한눈에 보기와 이름 옆 아바타가 그 포켓몬으로 바뀌어요!</div>
+      </section>
+
+      <section class="card pb-dex">
+        <h2 class="card-title"><span>📕 내 포켓몬 도감</span><span class="title-cnt">${caughtCount}/22</span></h2>
+        <div class="pb-dex-grid">${dexCards}</div>
+        <div class="pb-tip" style="text-align:left;">한 번 잡은 포켓몬은 도망가거나 사라지지 않고 볼 안에 안전하게 보관돼요.</div>
+      </section>
+
+      <section class="card">
+        <details class="pb-rates-box">
+          <summary>📊 포획 확률표 · 만날 확률 보기</summary>
+          <table class="pb-rates-table">
+            <thead><tr><th scope="col">볼</th><th>LV1</th><th>LV2</th><th>LV3</th><th>LV4</th><th>LV5</th></tr></thead>
+            <tbody>${rateRows}</tbody>
+          </table>
+          <div class="pb-rates-note">🌿 만날 확률: LV1 ${POKEDEX_LEVEL_WEIGHTS[1]}% · LV2 ${POKEDEX_LEVEL_WEIGHTS[2]}% · LV3 ${POKEDEX_LEVEL_WEIGHTS[3]}% · LV4 ${POKEDEX_LEVEL_WEIGHTS[4]}% · LV5 ${POKEDEX_LEVEL_WEIGHTS[5]}% (같은 레벨 안에서는 모두 같은 확률!)</div>
+          <div class="pb-rates-note">못 잡은 볼은 사라져요 · 도망가기는 볼을 쓰지 않아요 · 잡은 포켓몬은 안전하게 보관돼요.</div>
+        </details>
+      </section>
+    </div>`;
+}
+
 // ==================== RENDER ORCHESTRATOR ====================
 function updateAskPickleBar() {
   const bar = document.getElementById('askPickleBar');
@@ -5483,6 +6052,7 @@ function renderTab() {
   else if (currentTab === 'playground') el.innerHTML = renderPlaygroundTab();
   else if (currentTab === 'shop') el.innerHTML = renderShopTab();
   else if (currentTab === 'pokemon') el.innerHTML = renderPokemonTab();
+  else if (currentTab === 'pokeball') el.innerHTML = renderPokeballTab();
   else if (currentTab === 'timetable') el.innerHTML = renderTimetableTab();
   else if (currentTab === 'workbooks') el.innerHTML = renderWorkbooksTab();
   else if (currentTab === 'calendar') el.innerHTML = renderCalendarTab();
