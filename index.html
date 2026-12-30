@@ -990,7 +990,32 @@
   .pb-ball-name { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; line-height: 1.15; color: var(--text); }
   .pb-ball-own { font-size: 12px; font-weight: 800; color: #475569; }
   .pb-ball-own b { color: #0369A1; }
-  .pb-buy-btn { width: 100%; min-height: 44px; font-size: 14.5px; font-weight: 800; border-radius: 13px; margin-top: 2px; }
+  .pb-buy-btn { width: 100%; min-height: 44px; font-size: 14.5px; font-weight: 800; border-radius: 13px; }
+  .pb-ball-actions { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+  .pb-refund-btn {
+    width: 100%; min-height: 44px; padding: 6px 4px; font-size: 12.5px; line-height: 1.2; font-weight: 800;
+    border-radius: 12px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer;
+  }
+  .pb-refund-btn:active { transform: scale(0.97); background: #F1F5F9; }
+  .pb-refund-btn[disabled] { opacity: 0.38; cursor: not-allowed; }
+  .pb-refund-confirm {
+    width: 100%; border: 1.5px solid #FDBA74; border-radius: 12px; padding: 8px 6px 7px;
+    background: #FFFFFF; display: flex; flex-direction: column; gap: 6px; text-align: center;
+    animation: pbPop 0.25s ease-out;
+  }
+  .pb-refund-q { font-size: 12px; font-weight: 800; color: #9A3412; line-height: 1.3; }
+  .pb-refund-q b { color: #C2410C; }
+  .pb-refund-actions { display: flex; flex-direction: column; gap: 5px; }
+  .pb-refund-yes {
+    width: 100%; min-height: 44px; padding: 6px 4px; border: none; border-radius: 11px; cursor: pointer;
+    background: linear-gradient(135deg, #F59E0B, #EA580C); color: #FFF; font-weight: 800; font-size: 13px;
+  }
+  .pb-refund-yes:active { transform: scale(0.97); filter: brightness(0.96); }
+  .pb-refund-no {
+    width: 100%; min-height: 44px; padding: 5px 4px; border: 1.5px solid #CBD5E1; border-radius: 11px; cursor: pointer;
+    background: #F8FAFC; color: #475569; font-weight: 800; font-size: 12.5px;
+  }
+  .pb-refund-no:active { background: #E2E8F0; }
   .pb-ball-card.monster { background: #FEF2F2; border-color: #FECACA; }
   .pb-ball-card.super { background: #EFF6FF; border-color: #BFDBFE; }
   .pb-ball-card.hyper { background: #F1F5F9; border-color: #CBD5E1; }
@@ -1641,6 +1666,7 @@ function selectKid(id) {
   setViewMode('kid');
   if (currentTab === 'dad' || currentTab === 'mom') currentTab = 'quests';
   ijunFaceTimeEditing = false;
+  pokeballRefundArmed = null;
   renderAll();
 }
 
@@ -1648,6 +1674,7 @@ function selectOverview() {
   setViewMode('all');
   currentTab = 'quests';
   ijunFaceTimeEditing = false;
+  pokeballRefundArmed = null;
   renderAll();
 }
 
@@ -1658,6 +1685,7 @@ function goKidTab(kid, tab) {
   setViewMode('kid');
   currentTab = tab;
   if (tab === 'calendar') calView = null;
+  pokeballRefundArmed = null;
   renderAll();
   window.scrollTo(0, 0);
 }
@@ -1665,6 +1693,7 @@ function goKidTab(kid, tab) {
 function switchTab(tab) {
   if (tab === 'calendar') calView = null;
   ijunFaceTimeEditing = false;
+  pokeballRefundArmed = null;
   currentTab = tab;
   document.querySelectorAll('.menu-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   renderTab();
@@ -5657,6 +5686,8 @@ function renderCalendarTab() {
 //  - 잡은 포켓몬을 내 프로필로 쓰면 kid_<kid>_profile_pokemon에 저장되어 아바타가 바뀜
 // 모든 키는 localStorage(kv_sync 자동 동기화)에 아이별로 저장. 부모 PIN 없이 아이가 직접 사용.
 let wildEncounter = null; // { kid, pokemonId, level, phase: 'choose'|'caught', ballUsed, missedBall }
+// ↩️ 포켓몬볼 구매 취소 2단계 인라인 확인: 무장된 볼 id 하나만 (한 번에 하나만)
+let pokeballRefundArmed = null;
 
 function getPokedexEntry(id) {
   return POKEDEX_LIST.find(p => p.id === id) || null;
@@ -5765,6 +5796,54 @@ function buyPokeball(ballId) {
   return true;
 }
 
+// 볼 구매 취소(환불) — 인벤토리에 아직 남아 있는(안 던진) 볼 1개만 취소한다.
+// 던져서 사라진 볼·이미 잡은 포켓몬(caught_pokemon)은 절대 건드리지 않는다.
+// 실수 클릭 방지를 위해 브라우저 기본 확인창 없이 버튼 탭 → 카드 안 [취소 +N💎]/[그만두기] 2단계로 확인한다.
+function askPokeballRefund(ballId) {
+  const b = getPokeballInfo(ballId);
+  if (!b) { showToast('없는 볼이에요'); return false; }
+  const kid = activeKid;
+  const inv = getPokeballs(kid);
+  if (inv[ballId] <= 0) {
+    pokeballRefundArmed = null;
+    showToast(`취소할 ${b.name}이 없어요!`);
+    renderAll();
+    return false;
+  }
+  pokeballRefundArmed = ballId;
+  renderTab();
+  return true;
+}
+function cancelPokeballRefund() {
+  pokeballRefundArmed = null;
+  renderTab();
+  return true;
+}
+function refundPokeball(ballId) {
+  const b = getPokeballInfo(ballId);
+  if (!b) { showToast('없는 볼이에요'); return false; }
+  const kid = activeKid;
+  pokeballRefundArmed = null;
+  const inv = getPokeballs(kid);
+  if (inv[ballId] <= 0) {
+    showToast(`취소할 ${b.name}이 없어요!`);
+    renderAll();
+    return false;
+  }
+  const applied = recordGemChange(kid, b.price, { reason: `포켓몬볼 구매 취소: ${b.name}`, kind: 'pokeball_refund' });
+  if (applied !== b.price) {
+    if (applied) recordGemChange(kid, -applied, { reason: `포켓몬볼 구매 취소 되돌림: ${b.name}`, kind: 'pokeball_refund' });
+    showToast('환불을 처리하지 못했어요!');
+    renderAll();
+    return false;
+  }
+  inv[ballId] -= 1;
+  savePokeballs(inv, kid);
+  showToast(`${b.name} 1개 취소! +${b.price}💎 돌려받았어요`);
+  renderAll();
+  return true;
+}
+
 // 야생 포켓몬 뽑기: 레벨 가중 랜덤(rand) → 같은 레벨 안에서는 균등(speciesRand)
 function pickWildPokemon(rand, speciesRand) {
   const weights = POKEDEX_LEVEL_WEIGHTS;
@@ -5802,6 +5881,7 @@ function startWildEncounter() {
   const kid = activeKid;
   const poke = pickWildPokemon(Math.random());
   wildEncounter = { kid, pokemonId: poke.id, level: poke.level, phase: 'choose', ballUsed: '', missedBall: '' };
+  pokeballRefundArmed = null;
   renderTab();
   return wildEncounter;
 }
@@ -5810,15 +5890,18 @@ function fleeWildEncounter() {
   if (!wildEncounter) return;
   const threw = wildEncounter.phase === 'caught' || !!wildEncounter.missedBall;
   wildEncounter = null;
+  pokeballRefundArmed = null;
   showToast(threw ? '야생 포켓몬과 작별했어요' : '살금살금 도망쳤어요! 볼은 그대로예요');
   renderTab();
 }
 function closeWildEncounter() {
   wildEncounter = null;
+  pokeballRefundArmed = null;
   renderTab();
 }
 function throwPokeball(ballId) {
   if (!wildEncounter || wildEncounter.kid !== activeKid || wildEncounter.phase !== 'choose') return;
+  pokeballRefundArmed = null;
   const b = getPokeballInfo(ballId);
   if (!b) { showToast('없는 볼이에요'); return; }
   const kid = wildEncounter.kid;
@@ -5874,14 +5957,36 @@ function renderPokeballTab() {
   const customProfile = isCustomProfilePokemon(kid);
   const profilePoke = getPokedexEntry(profileId);
   const totalBalls = POKEBALLS.reduce((a, b) => a + (inv[b.id] || 0), 0);
+  const refundArmed = (pokeballRefundArmed && inv[pokeballRefundArmed] > 0) ? pokeballRefundArmed : null;
 
-  const ballCards = POKEBALLS.map(b => `
+  const ballCards = POKEBALLS.map(b => {
+    const own = inv[b.id] || 0;
+    let refundHtml;
+    if (own > 0 && refundArmed === b.id) {
+      refundHtml = `
+        <div class="pb-refund-confirm" data-pb-confirm="${b.id}">
+          <div class="pb-refund-q"><b>${b.name}</b> 1개를 취소할까요?<br>+${b.price}💎 돌려받아요</div>
+          <div class="pb-refund-actions">
+            <button type="button" class="pb-refund-yes" onclick="refundPokeball('${b.id}')">취소 +${b.price}💎</button>
+            <button type="button" class="pb-refund-no" onclick="cancelPokeballRefund()">그만두기</button>
+          </div>
+        </div>`;
+    } else if (own > 0) {
+      refundHtml = `<button type="button" class="pb-refund-btn" onclick="askPokeballRefund('${b.id}')">↩️ 취소 (+${b.price}💎)</button>`;
+    } else {
+      refundHtml = `<button type="button" class="pb-refund-btn" disabled aria-label="${b.name} 취소 불가 (보유 0개)">↩️ 취소 (+${b.price}💎)</button>`;
+    }
+    return `
     <div class="pb-ball-card ${b.id}">
       <div class="pb-ball-art">${renderPokeballSVG(b.id, 66)}</div>
       <div class="pb-ball-name">${b.name}</div>
-      <div class="pb-ball-own">내 볼 <b>×${inv[b.id]}</b></div>
-      <button type="button" class="btn-primary pb-buy-btn" onclick="buyPokeball('${b.id}')">💎 ${b.price} 사기</button>
-    </div>`).join('');
+      <div class="pb-ball-own">내 볼 <b>×${own}</b></div>
+      <div class="pb-ball-actions">
+        <button type="button" class="btn-primary pb-buy-btn" onclick="buyPokeball('${b.id}')">💎 ${b.price} 사기</button>
+        ${refundHtml}
+      </div>
+    </div>`;
+  }).join('');
 
   const enc = (wildEncounter && wildEncounter.kid === kid) ? wildEncounter : null;
   let wildHtml = '';
@@ -5990,7 +6095,7 @@ function renderPokeballTab() {
       <section class="card">
         <h2 class="card-title"><span>🏭 포켓몬볼 공장</span><span class="title-cnt">💎 ${gems}</span></h2>
         <div class="pb-shop-grid">${ballCards}</div>
-        <div class="pb-tip">보석을 내고 볼을 사요 · 던졌는데 못 잡은 볼은 사라져요!</div>
+        <div class="pb-tip">보석을 내고 볼을 사요 · 남아 있는 볼은 ↩️ 취소로 돌려받을 수 있어요 · 던진 볼은 사라져요!</div>
       </section>
 
       <section class="card pb-wild">
