@@ -1094,7 +1094,7 @@
   .pb-dex-safe { font-size: 10px; font-weight: 800; color: #15803D; }
   .pb-dex-btn {
     width: 100%; min-height: 38px; margin-top: 3px; border-radius: 10px; border: 1.5px solid #FCD34D;
-    background: #FEF3C7; color: #92400E; font-weight: 800; font-size: 11.5px; padding: 4px 4px; cursor: pointer;
+    background: #FEF3C7; color: #92400E; font-weight: 800; font-size: 11.5px; padding: 4px 2px; cursor: pointer; white-space: nowrap;
   }
   .pb-dex-btn:active { transform: scale(0.97); }
   .pb-dex-profile-tag { font-size: 11px; font-weight: 800; color: #B45309; background: #FEF3C7; border-radius: 999px; padding: 3px 8px; }
@@ -5975,7 +5975,7 @@ function renderPokeballTab() {
         <div class="pb-dex-safe">🔒 볼 속에 안전 보관</div>
         ${isProfile
           ? `<span class="pb-dex-profile-tag">⭐ 내 프로필</span>`
-          : `<button type="button" class="pb-dex-btn" onclick="setProfilePokemon('${p.id}')">⭐ 내 프로필로 쓰기</button>`}
+          : `<button type="button" class="pb-dex-btn" onclick="setProfilePokemon('${p.id}')">⭐ 프로필로 쓰기</button>`}
       </div>`;
   }).join('');
 
@@ -6008,7 +6008,7 @@ function renderPokeballTab() {
           </div>
           ${customProfile ? `<button type="button" class="pb-revert-btn" onclick="resetProfilePokemon()">↩ 기본 프로필로 되돌리기</button>` : ''}
         </div>
-        <div class="pb-tip" style="text-align:left;margin-top:8px;">도감에서 잡은 포켓몬의 「⭐ 내 프로필로 쓰기」를 누르면 한눈에 보기와 이름 옆 아바타가 그 포켓몬으로 바뀌어요!</div>
+        <div class="pb-tip" style="text-align:left;margin-top:8px;">도감에서 잡은 포켓몬의 「⭐ 프로필로 쓰기」를 누르면 한눈에 보기와 이름 옆 아바타가 그 포켓몬으로 바뀌어요!</div>
       </section>
 
       <section class="card pb-dex">
