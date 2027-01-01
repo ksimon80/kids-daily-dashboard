@@ -277,33 +277,7 @@
   }
   .q-item.done .q-box { background: #22C55E; border-color: #22C55E; }
 
-  /* Playground Lock & Games */
-  .lock-banner {
-    background: #FEF2F2; border: 1.5px solid #FECACA; border-radius: 16px;
-    padding: 20px; text-align: center;
-  }
-  .game-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .g-pill {
-    border: 1.5px solid var(--border); background: #F8FAFC; border-radius: 13px;
-    padding: 9px 13px; font-size: 14px; font-weight: 800; cursor: pointer;
-  }
-  .g-pill.active { background: #EEF2FF; border-color: #6366F1; color: #4338CA; }
-  .quiz-box { background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; }
-  .quiz-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .opt-btn {
-    border: 1.5px solid var(--border); background: #FFF; border-radius: 12px;
-    padding: 11px 10px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center;
-  }
-  .opt-btn:hover { border-color: var(--primary); background: var(--soft-blue); }
-
-  /* Word Chain */
-  .wc-log {
-    max-height: 180px; overflow-y: auto; background: #FFF; border: 1.5px solid var(--border);
-    border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
-  }
-  .wc-chip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-  .wc-chip.ai { background: #EDE9FE; color: #5B21B6; }
-  .wc-chip.me { background: #DCFCE7; color: #166534; }
+  /* Input */
   .input-row { display: flex; gap: 8px; }
   .txt-input {
     flex: 1; min-width: 0; border: 1.5px solid var(--border); border-radius: 12px;
@@ -1208,7 +1182,6 @@
     <!-- 5 Menu Tabs -->
     <nav class="menu-tabs" id="menuTabs">
       <button class="menu-tab active kid-only" data-tab="quests" onclick="switchTab('quests')">✅ 퀘스트</button>
-      <button class="menu-tab kid-only" data-tab="playground" onclick="switchTab('playground')">🕹️ 놀이터</button>
       <button class="menu-tab kid-only" data-tab="shop" onclick="switchTab('shop')">🎮 교환소</button>
       <button class="menu-tab kid-only" data-tab="pokemon" onclick="switchTab('pokemon')">🏡 포켓몬 마을</button>
       <button class="menu-tab kid-only" data-tab="pokeball" onclick="switchTab('pokeball')">🏭 포켓몬볼 공장</button>
@@ -1239,7 +1212,6 @@
       <ul class="rule-list">
         <li><b>아침 출발 목표</b>: 이준 <b>08:20</b> · 세은·세아 <b>08:50</b></li>
         <li><b>올클리어 보너스</b>: 오늘 퀘스트 모두 완료 시 <b>+30💎</b></li>
-        <li><b>놀이터 잠금 해제</b>: 방과후 공부 <b>1개 이상</b> 체크! (하루 최대 10💎, XP 무제한)</li>
         <li><b>독서 나무</b>: 1권 읽을 때마다 +15💎·+20XP, <b>5권마다 비밀 선물 뽑기!</b></li>
         <li><b>옐로카드</b>: 약속 어기면 🟨 +1 (3번 누적 시 <b>-100💎 & 포켓몬 1마리 차감</b>)</li>
       </ul>
@@ -1441,7 +1413,6 @@ function getKidState(kid = activeKid) {
     books: getJSON('books', [], kid),
     coupons: getJSON('coupons', [], kid),
     quests: getJSON(tKey, { checked: [], allClear: false }, kid),
-    playGemsToday: getNum(`play_gems_${todayKey()}`, 0, kid),
     shopGameToday: getNum(`shop_game_${todayKey()}`, 0, kid),
     schedule: getJSON('schedule', prof.defaultSchedule, kid),
     studyList: getStudyList(kid)
@@ -1680,6 +1651,7 @@ function selectOverview() {
 
 function goKidTab(kid, tab) {
   if (!KIDS_PROFILES[kid]) return;
+  if (tab === 'playground') tab = 'quests';
   activeKid = kid;
   localStorage.setItem('active_kid', kid);
   setViewMode('kid');
@@ -1691,6 +1663,7 @@ function goKidTab(kid, tab) {
 }
 
 function switchTab(tab) {
+  if (tab === 'playground') tab = 'quests';
   if (tab === 'calendar') calView = null;
   ijunFaceTimeEditing = false;
   pokeballRefundArmed = null;
@@ -1951,7 +1924,6 @@ function renderKidOverviewCard(prof) {
       ${group('저녁 마무리', '🌙', qGroups.evening)}
 
       <div class="ov-actions">
-        <button type="button" onclick="goKidTab('${kid}', 'playground')"><span class="ov-act-ico">🕹️</span>놀이터</button>
         <button type="button" onclick="goKidTab('${kid}', 'shop')"><span class="ov-act-ico">🎮</span>교환소</button>
         <button type="button" onclick="goKidTab('${kid}', 'pokemon')"><span class="ov-act-ico">🏡</span>포켓몬</button>
         <button type="button" onclick="goKidTab('${kid}', 'timetable')"><span class="ov-act-ico">📅</span>시간표</button>
@@ -2126,209 +2098,6 @@ function renderQuestsTab() {
       </section>
     </div>
   `;
-}
-
-// ==================== TAB 2: PLAYGROUND ====================
-let pgGame = 'wordchain';
-let wcHistory = [{ who: 'ai', word: '사과' }];
-let wcCombo = 0;
-
-let engMode = 'vocab';
-let engIdx = 0;
-
-let hanjaGrade = 8;
-let hanjaMode = 'compound';
-let hanjaIdx = 0;
-
-function awardPlayground(gemsWant, xpGain, msg) {
-  const st = getKidState();
-  const cap = 10;
-  const remain = Math.max(0, cap - st.playGemsToday);
-  const actualGems = Math.min(gemsWant, remain);
-  if (actualGems > 0) {
-    setNum(`play_gems_${todayKey()}`, st.playGemsToday + actualGems);
-  }
-  if (actualGems > 0) {
-    recordGemChange(activeKid, actualGems, { reason: `놀이터: ${String(msg).replace(/^[^\w가-힣]+\s*/, '')}`, kind: 'playground' });
-  }
-  recordXpChange(activeKid, xpGain);
-  renderStatusCard();
-  const gemNote = actualGems > 0 ? `+${actualGems}💎` : `오늘 보석 상한(10💎) 달성!`;
-  showToast(`${msg} (${gemNote} · +${xpGain}XP)`);
-}
-
-function renderPlaygroundTab() {
-  const st = getKidState();
-  const checked = new Set(st.quests.checked);
-  const studyTotal = st.studyList.length;
-  const studyDoneCount = st.studyList.filter(s => checked.has(s.id)).length;
-
-  // 방과후 공부 항목이 하나도 없으면(관리자가 전부 지운 경우) 놀이터가 영원히 잠기지 않게 열어 둔다.
-  if (studyTotal > 0 && studyDoneCount < 1) {
-    return `
-      <section class="card">
-        <div class="lock-banner">
-          <div style="font-size:40px;">🔒</div>
-          <h2 style="margin:6px 0;">놀이터가 잠겨 있어요!</h2>
-          <p style="font-size:14px;color:#7F1D1D;margin:0 0 14px;">
-            <b>[✅ 퀘스트]</b>에서 <b>매일 방과후 공부</b> 미션을 1개 이상 완료하면 놀이터 문이 열려요!
-          </p>
-          <button class="btn-primary" onclick="switchTab('quests')">공부 체크하러 가기</button>
-        </div>
-      </section>
-    `;
-  }
-
-  let body = '';
-  if (pgGame === 'wordchain') {
-    const lastWord = wcHistory[wcHistory.length - 1].word;
-    const lastChar = lastWord[lastWord.length - 1];
-    const dueum = DUEUM_MAP[lastChar] || [];
-    const hintChars = [lastChar, ...dueum].join(' / ');
-    body = `
-      <div class="quiz-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
-          <b>⚡ 끝말잇기</b>
-          <span style="font-size:12px;font-weight:700;color:#7C3AED;">콤보 ${wcCombo}</span>
-        </div>
-        <div class="wc-log" id="wcLog">
-          ${wcHistory.map(h => `<span class="wc-chip ${h.who}">${h.who === 'ai' ? '🤖 ' : '🙋 '}${h.word}</span>`).join('')}
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">다음 시작 글자: <b>${hintChars}</b></div>
-        <div class="input-row">
-          <input id="wcInput" class="txt-input" placeholder="'${lastChar}'(으)로 시작하는 단어 입력" onkeydown="if(event.key==='Enter')submitWordChain()" />
-          <button class="btn-primary" onclick="submitWordChain()">제출</button>
-          <button class="btn-sm" onclick="resetWordChain()">새 게임</button>
-        </div>
-      </div>
-    `;
-  } else if (pgGame === 'english') {
-    const list = ENGLISH_QUIZ[engMode];
-    const item = list[engIdx % list.length];
-    body = `
-      <div class="quiz-box">
-        <div class="game-pills">
-          <button class="g-pill ${engMode==='vocab'?'active':''}" onclick="engMode='vocab';engIdx=0;renderTab()">어휘·뜻</button>
-          <button class="g-pill ${engMode==='blank'?'active':''}" onclick="engMode='blank';engIdx=0;renderTab()">빈칸 채우기</button>
-          <button class="g-pill ${engMode==='reading'?'active':''}" onclick="engMode='reading';engIdx=0;renderTab()">독해·문장</button>
-        </div>
-        ${item.passage ? `<p style="background:#FFF;border:1px solid var(--border);padding:10px;border-radius:10px;font-size:14px;margin:0 0 10px;">${item.passage}</p>` : ''}
-        <div style="font-size:18px;font-weight:800;">${item.q}</div>
-        <div class="quiz-opts">
-          ${item.opts.map(o => `<button class="opt-btn" onclick="answerEng('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
-        </div>
-      </div>
-    `;
-  } else {
-    const list = HANJA_QUIZ[hanjaGrade][hanjaMode];
-    const item = list[hanjaIdx % list.length];
-    body = `
-      <div class="quiz-box">
-        <div class="game-pills" style="margin-bottom:8px;">
-          <button class="g-pill ${hanjaGrade===8?'active':''}" onclick="hanjaGrade=8;hanjaIdx=0;renderTab()">8급</button>
-          <button class="g-pill ${hanjaGrade===7?'active':''}" onclick="hanjaGrade=7;hanjaIdx=0;renderTab()">7급</button>
-        </div>
-        <div class="game-pills">
-          <button class="g-pill ${hanjaMode==='compound'?'active':''}" onclick="hanjaMode='compound';hanjaIdx=0;renderTab()">단어 합체</button>
-          <button class="g-pill ${hanjaMode==='sentence'?'active':''}" onclick="hanjaMode='sentence';hanjaIdx=0;renderTab()">문장 완성</button>
-          <button class="g-pill ${hanjaMode==='char'?'active':''}" onclick="hanjaMode='char';hanjaIdx=0;renderTab()">한 글자 뜻·음</button>
-        </div>
-        <div style="font-size:20px;font-weight:800;">${item.q}</div>
-        <div class="quiz-opts">
-          ${item.opts.map(o => `<button class="opt-btn" onclick="answerHanja('${o.replace(/'/g,"\\'")}')">${o}</button>`).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  return `
-    <section class="card">
-      <h2 class="card-title">
-        <span>🕹️ 학습 놀이터</span>
-        <span class="title-cnt">오늘 ${st.playGemsToday}/10💎</span>
-      </h2>
-      <div class="game-pills">
-        <button class="g-pill ${pgGame==='wordchain'?'active':''}" onclick="pgGame='wordchain';renderTab()">⚡ 끝말잇기</button>
-        <button class="g-pill ${pgGame==='english'?'active':''}" onclick="pgGame='english';renderTab()">🍎 영어 퀴즈</button>
-        <button class="g-pill ${pgGame==='hanja'?'active':''}" onclick="pgGame='hanja';renderTab()">🀄 한자 퀴즈</button>
-      </div>
-      ${studyTotal === 0 ? `<div class="q-empty" style="margin-bottom:8px;">방과후 공부 항목이 없어서 놀이터가 열려 있어요</div>` : ''}
-      ${body}
-    </section>
-  `;
-}
-
-function submitWordChain() {
-  const inp = document.getElementById('wcInput');
-  const word = (inp.value || '').trim();
-  if (word.length < 2) { showToast('두 글자 이상 단어를 입력해 주세요!'); return; }
-  if (wcHistory.some(h => h.word === word)) { showToast('이미 나온 단어예요!'); return; }
-
-  const lastWord = wcHistory[wcHistory.length - 1].word;
-  const lastChar = lastWord[lastWord.length - 1];
-  const validStarts = [lastChar, ...(DUEUM_MAP[lastChar] || [])];
-  if (!validStarts.includes(word[0])) {
-    showToast(`'${validStarts.join("' 또는 '")}'(으)로 시작해야 해요!`);
-    return;
-  }
-  if (!WORD_CHAIN_DICT.has(word)) {
-    showToast('사전에 없는 단어예요. 다른 단어를 써 볼까요?');
-    return;
-  }
-
-  wcHistory.push({ who: 'me', word });
-  wcCombo += 1;
-
-  // AI reply
-  const nextChar = word[word.length - 1];
-  const aiStarts = [nextChar, ...(DUEUM_MAP[nextChar] || [])];
-  const used = new Set(wcHistory.map(h => h.word));
-  const candidates = Array.from(WORD_CHAIN_DICT).filter(w => aiStarts.includes(w[0]) && !used.has(w));
-
-  if (candidates.length === 0) {
-    awardPlayground(5, 30, '🏆 끝말잇기 승리!');
-    wcHistory.push({ who: 'ai', word: '(항복! 대단해!)' });
-    wcCombo = 0;
-  } else {
-    const pick = candidates[Math.floor(Math.random() * candidates.length)];
-    wcHistory.push({ who: 'ai', word: pick });
-    if (wcCombo >= 5 && wcCombo % 5 === 0) {
-      awardPlayground(3, 25, `🔥 ${wcCombo}콤보 달성!`);
-    } else {
-      awardPlayground(1, 10, '정답!');
-    }
-  }
-  renderTab();
-}
-
-function resetWordChain() {
-  const starters = ['사과', '바다', '기차', '우주', '학교', '무지개', '도서관'];
-  wcHistory = [{ who: 'ai', word: starters[Math.floor(Math.random() * starters.length)] }];
-  wcCombo = 0;
-  renderTab();
-}
-
-function answerEng(choice) {
-  const item = ENGLISH_QUIZ[engMode][engIdx % ENGLISH_QUIZ[engMode].length];
-  if (choice === item.ans) {
-    awardPlayground(2, 15, '🍎 영어 정답!');
-    engIdx += 1;
-    renderTab();
-  } else {
-    showToast('아쉬워요! 다시 한 번 골라 볼까요?');
-  }
-}
-
-function answerHanja(choice) {
-  const list = HANJA_QUIZ[hanjaGrade][hanjaMode];
-  const item = list[hanjaIdx % list.length];
-  if (choice === item.ans) {
-    awardPlayground(2, 15, '🀄 한자 정답!');
-    hanjaIdx += 1;
-    renderTab();
-  } else {
-    showToast('조금만 더 생각해 볼까요?');
-  }
 }
 
 // ==================== TAB 3: EXCHANGE SHOP & TIMER ====================
@@ -3409,7 +3178,7 @@ function admSchedRestoreDefaultConfirm() {
   });
 }
 
-// ✏️ 방과후 공부: 전체 비우기 (과거 보석 이력은 보존, 항목 0개라 놀이터는 열림)
+// ✏️ 방과후 공부: 전체 비우기 (과거 보석 이력은 보존)
 function admStudyClearConfirm() {
   ensureAdminUnlocked(() => {
     const kid = admStudyKid;
@@ -5129,7 +4898,7 @@ const ASK_SMS_TEXT = {
 
 // Standalone web app base + deep-link tabs (?tab=...) opened straight from the SMS link.
 const WEBAPP_BASE_URL = 'https://ksimon80.github.io/kids-daily-dashboard/';
-const DEEP_LINK_TABS = ['overview', 'dad', 'mom', 'quests', 'playground', 'shop', 'pokemon', 'schedule', 'workbooks', 'calendar'];
+const DEEP_LINK_TABS = ['overview', 'dad', 'mom', 'quests', 'shop', 'pokemon', 'schedule', 'workbooks', 'calendar'];
 
 function webappTabUrl(tab) {
   return `${WEBAPP_BASE_URL}?tab=${encodeURIComponent(tab)}`;
@@ -5143,6 +4912,8 @@ function getDeepLinkTab() {
     }
   } catch (e) { raw = ''; }
   raw = String(raw).trim();
+  // 예전 북마크/링크에 남은 제거된 탭은 안전하게 퀘스트 탭으로 보낸다.
+  if (raw === 'playground') return 'quests';
   if (!DEEP_LINK_TABS.includes(raw)) return null;
   return raw === 'schedule' ? 'timetable' : raw;
 }
@@ -6147,6 +5918,7 @@ function updateAskPickleBar() {
 }
 
 function renderTab() {
+  if (currentTab === 'playground') currentTab = 'quests';
   updateAskPickleBar();
   const el = document.getElementById('tabContent');
   if (viewMode === 'all' && currentTab !== 'dad' && currentTab !== 'mom') {
@@ -6154,7 +5926,6 @@ function renderTab() {
     return;
   }
   if (currentTab === 'quests') el.innerHTML = renderQuestsTab();
-  else if (currentTab === 'playground') el.innerHTML = renderPlaygroundTab();
   else if (currentTab === 'shop') el.innerHTML = renderShopTab();
   else if (currentTab === 'pokemon') el.innerHTML = renderPokemonTab();
   else if (currentTab === 'pokeball') el.innerHTML = renderPokeballTab();
@@ -6162,7 +5933,8 @@ function renderTab() {
   else if (currentTab === 'workbooks') el.innerHTML = renderWorkbooksTab();
   else if (currentTab === 'calendar') el.innerHTML = renderCalendarTab();
   else if (currentTab === 'dad') el.innerHTML = renderParentTab('dad');
-  else el.innerHTML = renderParentTab('mom');
+  else if (currentTab === 'mom') el.innerHTML = renderParentTab('mom');
+  else el.innerHTML = renderQuestsTab();
 }
 
 function renderAll() {
